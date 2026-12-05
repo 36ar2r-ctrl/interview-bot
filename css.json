@@ -1,0 +1,987 @@
+[
+    {
+        "category": "CSS",
+        "subcategory": "Основы CSS, селекторы, каскад, специфичность и наследование",
+        "question": "What are the main types of CSS selectors and combinators?",
+        "translation": "Какие основные типы CSS-селекторов и комбинаторов существуют?",
+        "answer": "A selector says which elements a rule applies to. The basic ones are the type selector (p), the class selector (.card), the id selector (#header) and the universal selector (*), plus attribute selectors such as [type=\"email\"]. Combinators describe relationships between elements: a space selects any descendant, > selects direct children, + selects the next sibling and ~ selects all following siblings. Pseudo-classes such as :hover and :focus-visible select elements by their state.",
+        "answer_translation": "Селектор указывает, к каким элементам применяется правило. Основные из них: селектор типа (p), селектор класса (.card), селектор идентификатора (#header) и универсальный селектор (*), а также селекторы атрибутов, например [type=\"email\"]. Комбинаторы описывают отношения между элементами: пробел выбирает любого потомка, > выбирает прямых потомков, + выбирает следующего соседа, а ~ выбирает всех последующих соседей. Псевдоклассы, такие как :hover и :focus-visible, выбирают элементы по их состоянию.",
+        "example": "/* HTML: <nav class=\"menu\"><ul><li><a href=\"/\" aria-current=\"page\">Home</a></li></ul></nav>\n         <h2>Title</h2><p>First</p><p>Second</p> */\n.menu a { text-decoration: none; }\n.menu > ul { display: flex; gap: 1rem; }\na[aria-current=\"page\"] { font-weight: 700; }\nh2 + p { margin-top: 0; }\nh2 ~ p { color: #444; }\ninput[type=\"email\"]:focus-visible { outline: 2px solid royalblue; }",
+        "explanation_en": "The first rule uses a descendant combinator, so every link inside .menu is styled at any depth. The second uses > and affects only the ul that is a direct child. The attribute selector highlights the current page link. h2 + p matches only the first paragraph after the heading, while h2 ~ p matches both. The last rule adds an outline only when an email field is focused with the keyboard.",
+        "explanation_ru": "Первое правило использует комбинатор потомка, поэтому оформляется каждая ссылка внутри .menu на любой глубине. Второе использует > и затрагивает только ul, являющийся прямым потомком. Селектор атрибута выделяет ссылку текущей страницы. h2 + p выбирает только первый абзац после заголовка, а h2 ~ p выбирает оба. Последнее правило добавляет контур, только когда поле email получает фокус с клавиатуры.",
+        "tips_en": "Prefer class selectors for styling because they are reusable and have moderate specificity. A descendant selector with a space matches at any depth, which is a common source of accidental styling, while > is exact. The browser matches selectors from right to left.",
+        "tips_ru": "Предпочитайте селекторы классов для оформления, потому что они переиспользуемы и имеют умеренную специфичность. Селектор потомка с пробелом срабатывает на любой глубине, что часто приводит к случайному оформлению, а > точен. Браузер сопоставляет селекторы справа налево.",
+        "terms": [
+            {
+                "term": "Combinator",
+                "type": "CSS selector concept (Понятие CSS-селектора)",
+                "description": "A symbol that defines the relationship between selectors. (Символ, определяющий отношение между селекторами.)"
+            },
+            {
+                "term": "Class selector",
+                "type": "CSS selector (CSS-селектор)",
+                "description": "Selects elements by a class name, written with a dot. (Выбирает элементы по имени класса, записывается с точкой.)"
+            },
+            {
+                "term": "Attribute selector",
+                "type": "CSS selector (CSS-селектор)",
+                "description": "Selects elements by an attribute or its value. (Выбирает элементы по атрибуту или его значению.)"
+            },
+            {
+                "term": "Pseudo-class",
+                "type": "CSS selector (CSS-селектор)",
+                "description": "Selects an element in a particular state. (Выбирает элемент в определённом состоянии.)"
+            }
+        ]
+    },
+    {
+        "category": "CSS",
+        "subcategory": "Основы CSS, селекторы, каскад, специфичность и наследование",
+        "question": "How is CSS specificity calculated, and which rule wins when several match?",
+        "translation": "Как вычисляется специфичность CSS и какое правило побеждает, когда подходит несколько?",
+        "answer": "Specificity is a weight that the browser calculates for each selector to decide which rule wins when several set the same property. It is compared in three columns: IDs first, then classes, attributes and pseudo-classes, then type selectors and pseudo-elements. For example #nav a is (1,0,1) and .menu .link is (0,2,0), so the first wins even though it has fewer parts. Inline styles beat all selectors, the universal selector adds nothing, and when specificity is equal, the later rule wins.",
+        "answer_translation": "Специфичность — это вес, который браузер вычисляет для каждого селектора, чтобы решить, какое правило побеждает, когда несколько правил задают одно свойство. Сравнение идёт по трём столбцам: сначала идентификаторы, затем классы, атрибуты и псевдоклассы, затем селекторы типов и псевдоэлементы. Например, #nav a равно (1,0,1), а .menu .link равно (0,2,0), поэтому побеждает первое, хотя в нём меньше частей. Встроенные стили побеждают все селекторы, универсальный селектор ничего не добавляет, а при равной специфичности побеждает более позднее правило.",
+        "example": "/* HTML: <nav id=\"nav\" class=\"menu\"><a class=\"link\" href=\"/\">Home</a></nav> */\na            { color: black; }    /* (0,0,1) */\n.link        { color: green; }    /* (0,1,0) */\n.menu .link  { color: blue; }     /* (0,2,0) */\nnav a.link   { color: purple; }   /* (0,1,2) */\n#nav a       { color: red; }      /* (1,0,1) wins */",
+        "explanation_en": "All five rules target the same link. The last rule contains an ID, so its first column is 1 and it beats all others regardless of their order. Among the rest, .menu .link has two classes and wins over nav a.link, which has one class and two type selectors. The link becomes red. If the ID rule were removed, the link would be blue.",
+        "explanation_ru": "Все пять правил нацелены на одну ссылку. Последнее правило содержит идентификатор, поэтому его первый столбец равен 1, и оно побеждает все остальные независимо от порядка. Среди остальных .menu .link имеет два класса и побеждает nav a.link, у которого один класс и два селектора типа. Ссылка становится красной. Если убрать правило с идентификатором, ссылка стала бы синей.",
+        "tips_en": "Columns are compared from left to right and never carry over: eleven classes do not beat one ID. Fight specificity with flat class-based selectors, not with !important or IDs. Remember that :where() adds zero specificity, while :is() takes the specificity of its most specific argument.",
+        "tips_ru": "Столбцы сравниваются слева направо и никогда не переносятся: одиннадцать классов не побеждают один идентификатор. Боритесь со специфичностью плоскими селекторами на классах, а не через !important или идентификаторы. Помните, что :where() даёт нулевую специфичность, а :is() берёт специфичность самого специфичного аргумента.",
+        "terms": [
+            {
+                "term": "Specificity",
+                "type": "CSS selector concept (Понятие специфичности CSS-селектора)",
+                "description": "A calculation used to determine which CSS rule takes precedence. (Механизм определения приоритета CSS-правил.)"
+            },
+            {
+                "term": "ID selector",
+                "type": "CSS selector (CSS-селектор)",
+                "description": "Selects an element by id and has high specificity. (Выбирает элемент по id и имеет высокую специфичность.)"
+            },
+            {
+                "term": "Inline style",
+                "type": "Style source (Источник стилей)",
+                "description": "A style written in the style attribute, which beats selectors. (Стиль, записанный в атрибуте style, который побеждает селекторы.)"
+            }
+        ]
+    },
+    {
+        "category": "CSS",
+        "subcategory": "Основы CSS, селекторы, каскад, специфичность и наследование",
+        "question": "What is the cascade, and in what order does the browser resolve conflicting declarations?",
+        "translation": "Что такое каскад и в каком порядке браузер разрешает конфликтующие объявления?",
+        "answer": "The cascade is the algorithm that chooses one value when several declarations target the same property of an element. The browser compares them in order: first origin and importance, where !important reverses the usual order, then cascade layers, then specificity, and finally source order, where the later declaration wins. Properties that no declaration sets are inherited or fall back to their initial values.",
+        "answer_translation": "Каскад — это алгоритм, который выбирает одно значение, когда несколько объявлений нацелены на одно свойство элемента. Браузер сравнивает их по порядку: сначала происхождение и важность, где !important меняет обычный порядок на обратный, затем слои каскада, затем специфичность и, наконец, порядок в исходном коде, где побеждает более позднее объявление. Свойства, которые не задаёт ни одно объявление, наследуются или принимают начальные значения.",
+        "example": "/* HTML: <a class=\"link\" href=\"#\">Link</a> <button class=\"btn\">Save</button> */\n@layer base, components;\n\n@layer components {\n  .link { color: teal; }\n}\na { color: crimson; }\n\n.btn { color: white !important; }\n.btn { color: black; }",
+        "explanation_en": "The link is crimson, not teal: styles outside any layer beat styles inside layers, even though .link has higher specificity than a. Both .btn rules have the same specificity, so the later one would normally win, but the first has !important, which outranks normal declarations, so the button text is white.",
+        "explanation_ru": "Ссылка становится малиновой, а не бирюзовой: стили вне слоёв побеждают стили внутри слоёв, хотя у .link специфичность выше, чем у a. Оба правила .btn имеют одинаковую специфичность, поэтому обычно победило бы более позднее, но у первого есть !important, которое приоритетнее обычных объявлений, поэтому текст кнопки белый.",
+        "tips_en": "Learn the order: importance and origin, layers, specificity, source order. A common interview question is why a later rule does not apply: usually an earlier one is more specific or has !important. Use !important only for utility classes or to override inline styles of third-party code.",
+        "tips_ru": "Выучите порядок: важность и происхождение, слои, специфичность, порядок в коде. Частый вопрос на собеседовании — почему более позднее правило не применяется: обычно более раннее специфичнее или имеет !important. Используйте !important только для утилитарных классов или для переопределения встроенных стилей стороннего кода.",
+        "terms": [
+            {
+                "term": "Cascade",
+                "type": "CSS algorithm (Алгоритм CSS)",
+                "description": "Resolves conflicts between several declarations. (Разрешает конфликты между несколькими объявлениями.)"
+            },
+            {
+                "term": "@layer",
+                "type": "CSS at-rule (At-правило CSS)",
+                "description": "Defines cascade layers with a controlled priority order. (Определяет слои каскада с управляемым порядком приоритета.)"
+            },
+            {
+                "term": "!important",
+                "type": "CSS flag (Флаг CSS)",
+                "description": "Raises the priority of a declaration in the cascade. (Повышает приоритет объявления в каскаде.)"
+            },
+            {
+                "term": "Source order",
+                "type": "Cascade criterion (Критерий каскада)",
+                "description": "The later rule wins when other criteria are equal. (Более позднее правило побеждает, когда остальные критерии равны.)"
+            }
+        ]
+    },
+    {
+        "category": "CSS",
+        "subcategory": "Основы CSS, селекторы, каскад, специфичность и наследование",
+        "question": "How does inheritance work in CSS, and what do inherit, initial, unset and revert do?",
+        "translation": "Как работает наследование в CSS и что делают inherit, initial, unset и revert?",
+        "answer": "Some properties, mostly text-related ones such as color, font-family, line-height and visibility, are inherited by children from their parent when no value is set, while layout and box properties such as margin, padding, border and background are not. The keyword inherit forces inheritance, initial resets a property to its specification default, unset acts as inherit for inherited properties and as initial for the others, and revert returns to the browser default style. The shorthand all resets every property at once.",
+        "answer_translation": "Некоторые свойства, в основном связанные с текстом, такие как color, font-family, line-height и visibility, наследуются потомками от родителя, когда значение не задано, а свойства раскладки и блока, такие как margin, padding, border и background, не наследуются. Ключевое слово inherit принудительно включает наследование, initial сбрасывает свойство к значению по умолчанию из спецификации, unset действует как inherit для наследуемых свойств и как initial для остальных, а revert возвращает стиль браузера по умолчанию. Сокращение all сбрасывает все свойства сразу.",
+        "example": "body { font-family: system-ui, sans-serif; color: #222; line-height: 1.5; }\n.card { border: 1px solid #ccc; padding: 1rem; }\n.card a { color: inherit; }\nbutton, input, select, textarea { font: inherit; }\n.reset-me { all: unset; display: block; }",
+        "explanation_en": "The text properties on body are inherited by all descendants, so no element needs its own font or color. The border and padding of .card are not inherited by its children. Links normally get their own color from the browser stylesheet, so color: inherit makes them use the card text color. Form controls do not inherit fonts by default, and font: inherit fixes it. The last rule wipes all styles of an element.",
+        "explanation_ru": "Свойства текста у body наследуются всеми потомками, поэтому ни одному элементу не нужны собственные шрифт и цвет. Рамка и отступы .card не наследуются его потомками. Ссылки обычно получают свой цвет из таблицы стилей браузера, поэтому color: inherit заставляет их использовать цвет текста карточки. Элементы форм по умолчанию не наследуют шрифты, и font: inherit это исправляет. Последнее правило стирает все стили элемента.",
+        "tips_en": "A frequent practical question is why form controls ignore the page font: browsers apply their own font to them, and font: inherit fixes it. A unitless line-height is inherited as a multiplier, while a percentage is inherited as a computed value, so prefer unitless numbers.",
+        "tips_ru": "Частый практический вопрос — почему элементы форм игнорируют шрифт страницы: браузеры применяют к ним собственный шрифт, а font: inherit это исправляет. Безразмерный line-height наследуется как множитель, а процентное значение наследуется как вычисленное, поэтому предпочитайте безразмерные числа.",
+        "terms": [
+            {
+                "term": "Inheritance",
+                "type": "CSS mechanism (Механизм CSS)",
+                "description": "Child elements take some property values from their parent. (Дочерние элементы берут значения некоторых свойств у родителя.)"
+            },
+            {
+                "term": "inherit",
+                "type": "CSS keyword (Ключевое слово CSS)",
+                "description": "Takes the value from the parent element. (Берёт значение у родительского элемента.)"
+            },
+            {
+                "term": "initial",
+                "type": "CSS keyword (Ключевое слово CSS)",
+                "description": "Resets a property to its default from the specification. (Сбрасывает свойство к значению по умолчанию из спецификации.)"
+            },
+            {
+                "term": "unset",
+                "type": "CSS keyword (Ключевое слово CSS)",
+                "description": "Acts as inherit or initial depending on the property. (Действует как inherit или initial в зависимости от свойства.)"
+            }
+        ]
+    },
+    {
+        "category": "CSS",
+        "subcategory": "Основы CSS, селекторы, каскад, специфичность и наследование",
+        "question": "What do :is(), :where() and :has() do, and how do pseudo-classes differ from pseudo-elements?",
+        "translation": "Что делают :is(), :where() и :has() и чем псевдоклассы отличаются от псевдоэлементов?",
+        "answer": "A pseudo-class selects an element in a certain state or position, such as :hover or :nth-child(), while a pseudo-element, written with two colons, such as ::before or ::placeholder, selects a part of an element or creates a virtual one. :is() matches any selector from a list and shortens repetitive rules, and its specificity equals its most specific argument, while :where() does the same with zero specificity. :has() is the relational selector, often called the parent selector, which matches an element that contains a given element or is followed by one.",
+        "answer_translation": "Псевдокласс выбирает элемент в определённом состоянии или положении, например :hover или :nth-child(), а псевдоэлемент, записываемый с двумя двоеточиями, например ::before или ::placeholder, выбирает часть элемента или создаёт виртуальный. :is() подходит для любого селектора из списка и сокращает повторяющиеся правила, а его специфичность равна самому специфичному аргументу, тогда как :where() делает то же самое с нулевой специфичностью. :has() — реляционный селектор, часто называемый родительским, который выбирает элемент, содержащий заданный элемент или за которым он следует.",
+        "example": ":is(h1, h2, h3):hover { text-decoration: underline; }\n:where(.prose) a { color: royalblue; }\n.card:has(img) { display: grid; grid-template-columns: 120px 1fr; gap: 1rem; }\nlabel:has(input:checked) { font-weight: 600; }\n.note::before { content: \"Note: \"; font-weight: 700; }\np::first-line { font-variant: small-caps; }",
+        "explanation_en": "The first rule replaces three separate selectors. In the second, :where() keeps the specificity low, so any later class can override the link color easily. Cards that contain an image get a two-column layout, and a label becomes bold when its checkbox is checked, both without JavaScript. The last two rules use pseudo-elements: one inserts generated text, the other styles the first line of a paragraph.",
+        "explanation_ru": "Первое правило заменяет три отдельных селектора. Во втором :where() сохраняет низкую специфичность, поэтому любой более поздний класс легко переопределит цвет ссылки. Карточки, содержащие изображение, получают раскладку в две колонки, а метка становится жирной, когда её флажок отмечен, и всё это без JavaScript. Последние два правила используют псевдоэлементы: один вставляет сгенерированный текст, другой оформляет первую строку абзаца.",
+        "tips_en": "Use :where() in resets and library styles so that they are easy to override. :has() replaces many parent-based JavaScript tricks, but keep its selectors simple. ::before and ::after need the content property, and generated text is not reliably read by assistive technology, so do not put important content there.",
+        "tips_ru": "Используйте :where() в сбросах и стилях библиотек, чтобы их было легко переопределять. :has() заменяет многие приёмы с JavaScript, основанные на родителе, но делайте его селекторы простыми. ::before и ::after требуют свойство content, а сгенерированный текст ненадёжно читается вспомогательными технологиями, поэтому не помещайте туда важное содержимое.",
+        "terms": [
+            {
+                "term": "Pseudo-element",
+                "type": "CSS selector (CSS-селектор)",
+                "description": "Selects a part of an element or creates generated content. (Выбирает часть элемента или создаёт сгенерированное содержимое.)"
+            },
+            {
+                "term": ":has()",
+                "type": "Relational pseudo-class (Реляционный псевдокласс)",
+                "description": "Matches an element that contains or precedes a given element. (Выбирает элемент, который содержит заданный элемент или предшествует ему.)"
+            },
+            {
+                "term": ":where()",
+                "type": "Pseudo-class (Псевдокласс)",
+                "description": "Matches a selector list with zero specificity. (Выбирает список селекторов с нулевой специфичностью.)"
+            },
+            {
+                "term": ":is()",
+                "type": "Pseudo-class (Псевдокласс)",
+                "description": "Matches any selector from a list. (Выбирает любой селектор из списка.)"
+            }
+        ]
+    },
+    {
+        "category": "CSS",
+        "subcategory": "Box Model, display, position, z-index и overflow",
+        "question": "How does the CSS box model work, and what does box-sizing change?",
+        "translation": "Как работает блочная модель CSS и что меняет box-sizing?",
+        "answer": "Every element is a rectangular box made of content, padding, border and margin, from the inside out. By default, with box-sizing: content-box, width and height set only the content area, so padding and border are added on top, and a box with width 300px and 20px padding becomes wider than 300px. With box-sizing: border-box the width includes padding and border, which makes sizing predictable. Margins are outside the box and do not count toward its size.",
+        "answer_translation": "Каждый элемент — это прямоугольный блок, состоящий изнутри наружу из содержимого, внутренних отступов (padding), границы и внешних отступов (margin). По умолчанию, при box-sizing: content-box, width и height задают только область содержимого, поэтому padding и border добавляются сверху, и блок с шириной 300px и padding 20px становится шире 300px. При box-sizing: border-box ширина включает padding и border, что делает расчёт размеров предсказуемым. Внешние отступы находятся вне блока и не входят в его размер.",
+        "example": "*, *::before, *::after { box-sizing: border-box; }\n\n.panel {\n  width: 300px;\n  padding: 20px;\n  border: 2px solid #333;\n  margin: 16px auto;\n}",
+        "explanation_en": "The global rule switches all elements to border-box. The panel is then exactly 300px wide on the screen: its content area is 300 minus 2 × 20 for padding and minus 2 × 2 for borders, which is 256px. With content-box it would occupy 344px. The automatic horizontal margin centers the block because its width is set.",
+        "explanation_ru": "Глобальное правило переключает все элементы на border-box. Тогда панель имеет на экране ровно 300px: область её содержимого — это 300 минус 2 × 20 на padding и минус 2 × 2 на границы, то есть 256px. При content-box она занимала бы 344px. Автоматический горизонтальный отступ центрирует блок, потому что его ширина задана.",
+        "tips_en": "Applying border-box globally is a standard reset. Percentage widths combined with padding are the classic reason to prefer it. Remember that vertical margins of adjacent blocks collapse into the larger one, while padding never collapses.",
+        "tips_ru": "Глобальное применение border-box — стандартный сброс. Процентная ширина вместе с padding — классическая причина предпочесть его. Помните, что вертикальные внешние отступы соседних блоков схлопываются в больший, а padding никогда не схлопывается.",
+        "terms": [
+            {
+                "term": "Box model",
+                "type": "CSS layout concept (Понятие раскладки CSS)",
+                "description": "Describes content, padding, border and margin of an element. (Описывает содержимое, padding, границу и margin элемента.)"
+            },
+            {
+                "term": "box-sizing",
+                "type": "CSS property (Свойство CSS)",
+                "description": "Defines whether width includes padding and border. (Определяет, включает ли ширина padding и border.)"
+            },
+            {
+                "term": "Margin collapsing",
+                "type": "Layout behavior (Поведение раскладки)",
+                "description": "Adjacent vertical margins combine into one. (Соседние вертикальные внешние отступы объединяются в один.)"
+            }
+        ]
+    },
+    {
+        "category": "CSS",
+        "subcategory": "Box Model, display, position, z-index и overflow",
+        "question": "What is the difference between display: block, inline and inline-block, and how does display: none differ from visibility: hidden?",
+        "translation": "В чём разница между display: block, inline и inline-block и чем display: none отличается от visibility: hidden?",
+        "answer": "Block elements start on a new line and take the full available width, and they accept width, height, margin and padding in all directions. Inline elements flow within text, ignore width and height, and their vertical margins have no effect. inline-block flows like inline but accepts width, height and vertical spacing. display: none removes the element from the layout and the accessibility tree, while visibility: hidden hides it but keeps its space, and opacity: 0 keeps both the space and the interactivity.",
+        "answer_translation": "Блочные элементы начинаются с новой строки и занимают всю доступную ширину, а также принимают width, height, margin и padding во всех направлениях. Строчные элементы текут внутри текста, игнорируют width и height, а их вертикальные внешние отступы не действуют. inline-block течёт как строчный, но принимает width, height и вертикальные отступы. display: none удаляет элемент из раскладки и из дерева доступности, visibility: hidden скрывает его, но сохраняет занимаемое место, а opacity: 0 сохраняет и место, и интерактивность.",
+        "example": ".badge { display: inline-block; width: 6rem; padding: 0.25rem 0.5rem; text-align: center; }\nspan.label { width: 200px; margin-top: 20px; }   /* ignored on a plain inline span */\n.is-gone { display: none; }\n.is-invisible { visibility: hidden; }\n.is-transparent { opacity: 0; }",
+        "explanation_en": "The badge stays in the text line but obeys its width and padding, which a plain inline element would not. The size and the top margin of the span are ignored because it is inline. The last three classes hide elements in three different ways: the first frees the space, the second keeps the space, and the third keeps the space and the element can still be clicked.",
+        "explanation_ru": "Бейдж остаётся в строке текста, но подчиняется своим ширине и padding, чего обычный строчный элемент не делал бы. Размер и верхний отступ у span игнорируются, потому что он строчный. Последние три класса скрывают элементы тремя разными способами: первый освобождает место, второй сохраняет место, а третий сохраняет место, и по элементу всё ещё можно щёлкнуть.",
+        "tips_en": "Whitespace between inline-block elements creates small gaps, which flex and grid avoid. In modern layouts you mostly choose between block, flex, grid and none. For hiding content from everyone, display: none is right, but remember that it also removes it from screen readers.",
+        "tips_ru": "Пробелы между inline-block элементами создают небольшие промежутки, которых избегают flex и grid. В современных раскладках вы в основном выбираете между block, flex, grid и none. Чтобы скрыть содержимое от всех, display: none подходит, но помните, что он удаляет его и для скринридеров.",
+        "terms": [
+            {
+                "term": "display",
+                "type": "CSS property (Свойство CSS)",
+                "description": "Defines how an element generates boxes in the layout. (Определяет, как элемент создаёт блоки в раскладке.)"
+            },
+            {
+                "term": "inline-block",
+                "type": "display value (Значение display)",
+                "description": "Flows like text but accepts width and height. (Течёт как текст, но принимает ширину и высоту.)"
+            },
+            {
+                "term": "visibility",
+                "type": "CSS property (Свойство CSS)",
+                "description": "Hides an element but keeps its space. (Скрывает элемент, но сохраняет его место.)"
+            }
+        ]
+    },
+    {
+        "category": "CSS",
+        "subcategory": "Box Model, display, position, z-index и overflow",
+        "question": "How do the position values static, relative, absolute, fixed and sticky differ?",
+        "translation": "Чем отличаются значения position: static, relative, absolute, fixed и sticky?",
+        "answer": "static is the default: the element follows the normal flow and top, left and z-index have no effect. relative keeps the element in the flow but lets you offset it and makes it a positioning reference for absolute children. absolute removes the element from the flow and places it relative to the nearest positioned ancestor, or to the initial containing block if there is none. fixed positions it relative to the viewport, and sticky behaves like relative until a scroll threshold is reached and then sticks.",
+        "answer_translation": "static — значение по умолчанию: элемент следует обычному потоку, а top, left и z-index не действуют. relative оставляет элемент в потоке, но позволяет сместить его и делает его точкой отсчёта для абсолютно позиционированных потомков. absolute удаляет элемент из потока и размещает его относительно ближайшего позиционированного предка или начального содержащего блока, если такого нет. fixed позиционирует его относительно области просмотра, а sticky ведёт себя как relative, пока не будет достигнут порог прокрутки, а затем «прилипает».",
+        "example": ".card { position: relative; }\n.card .badge { position: absolute; top: 0.5rem; right: 0.5rem; }\n\n.toolbar { position: fixed; bottom: 0; left: 0; right: 0; }\n\n.table-head { position: sticky; top: 0; background: white; }",
+        "explanation_en": "The card is relative, so the badge is positioned inside its top right corner rather than the page corner. The toolbar sticks to the bottom of the viewport and stays there while scrolling. The table head scrolls normally until it reaches the top of the viewport, then it sticks there while its container is visible.",
+        "explanation_ru": "Карточка имеет relative, поэтому бейдж позиционируется в её правом верхнем углу, а не в углу страницы. Панель инструментов прикреплена к нижней границе области просмотра и остаётся там при прокрутке. Шапка таблицы прокручивается обычно, пока не достигнет верха области просмотра, а затем «прилипает» там, пока виден её контейнер.",
+        "tips_en": "Absolute children need a positioned parent, otherwise they jump to the page corner, which is a classic bug. Sticky does not work if an ancestor has overflow hidden or auto, or if no top value is set. Fixed and sticky elements always create a stacking context.",
+        "tips_ru": "Абсолютным потомкам нужен позиционированный родитель, иначе они «улетают» в угол страницы — классическая ошибка. Sticky не работает, если у предка overflow равен hidden или auto либо не задано значение top. Элементы fixed и sticky всегда создают контекст наложения.",
+        "terms": [
+            {
+                "term": "position",
+                "type": "CSS property (Свойство CSS)",
+                "description": "Chooses how an element is positioned. (Выбирает способ позиционирования элемента.)"
+            },
+            {
+                "term": "Containing block",
+                "type": "CSS layout concept (Понятие раскладки CSS)",
+                "description": "The box used as a reference for positioning and percentages. (Блок, используемый как точка отсчёта для позиционирования и процентов.)"
+            },
+            {
+                "term": "sticky",
+                "type": "position value (Значение position)",
+                "description": "Switches between relative and fixed while scrolling. (Переключается между relative и fixed при прокрутке.)"
+            }
+        ]
+    },
+    {
+        "category": "CSS",
+        "subcategory": "Box Model, display, position, z-index и overflow",
+        "question": "How does z-index work, and what is a stacking context?",
+        "translation": "Как работает z-index и что такое контекст наложения?",
+        "answer": "z-index controls the stacking order of positioned elements and of flex or grid items along the z-axis, but it works only within a stacking context. A stacking context is created by the root element and by elements with, for example, a positioned z-index value, an opacity below 1, a transform, a filter or isolation: isolate. Children are stacked inside the context of their parent, so a child with z-index 9999 can never appear above an element from a higher context outside its parent.",
+        "answer_translation": "z-index управляет порядком наложения позиционированных элементов, а также элементов flex и grid по оси z, но работает только внутри контекста наложения. Контекст наложения создаётся корневым элементом и элементами, например, с позиционированным z-index, opacity меньше 1, transform, filter или isolation: isolate. Потомки накладываются внутри контекста родителя, поэтому потомок с z-index 9999 никогда не окажется выше элемента из более высокого контекста вне его родителя.",
+        "example": ".modal-backdrop { position: fixed; inset: 0; z-index: 100; }\n.sidebar { position: relative; z-index: 1; }\n.sidebar .tooltip { position: absolute; z-index: 9999; }  /* stays inside the sidebar context */\n.widget { isolation: isolate; }",
+        "explanation_en": "The tooltip has a huge z-index, but it lives inside the sidebar context whose own z-index is 1, so the backdrop with 100 still covers it. The widget uses isolation: isolate, which creates a new stacking context without positioning, so the z-index values of its children never leak out and cannot conflict with the rest of the page.",
+        "explanation_ru": "У всплывающей подсказки огромный z-index, но она находится внутри контекста боковой панели, чей собственный z-index равен 1, поэтому подложка со значением 100 всё равно её перекрывает. Виджет использует isolation: isolate, что создаёт новый контекст наложения без позиционирования, поэтому значения z-index его потомков не выходят наружу и не конфликтуют с остальной страницей.",
+        "tips_en": "When z-index seems ignored, look for an ancestor that creates a stacking context, for example through transform or opacity. Keep a scale of z-index values in CSS variables instead of random large numbers. The layers view in DevTools helps to debug the stacking.",
+        "tips_ru": "Когда z-index кажется проигнорированным, ищите предка, создающего контекст наложения, например через transform или opacity. Храните шкалу значений z-index в CSS-переменных вместо случайных больших чисел. Панель слоёв в DevTools помогает отлаживать наложение.",
+        "terms": [
+            {
+                "term": "z-index",
+                "type": "CSS property (Свойство CSS)",
+                "description": "Sets the stacking order of an element. (Задаёт порядок наложения элемента.)"
+            },
+            {
+                "term": "Stacking context",
+                "type": "CSS layout concept (Понятие раскладки CSS)",
+                "description": "An isolated group that is stacked as one unit. (Изолированная группа, накладываемая как единое целое.)"
+            },
+            {
+                "term": "isolation",
+                "type": "CSS property (Свойство CSS)",
+                "description": "Creates a new stacking context on demand. (Создаёт новый контекст наложения по требованию.)"
+            }
+        ]
+    },
+    {
+        "category": "CSS",
+        "subcategory": "Box Model, display, position, z-index и overflow",
+        "question": "How do overflow values work, and how do you truncate text with an ellipsis?",
+        "translation": "Как работают значения overflow и как обрезать текст с многоточием?",
+        "answer": "overflow controls what happens when content is larger than its box: visible, the default, lets it spill out, hidden clips it, scroll always shows scrollbars and auto shows them only when needed. Any value other than visible also makes the box a scroll container and a block formatting context, which contains floats and stops margin collapsing through it. To truncate a single line of text you combine overflow: hidden, white-space: nowrap and text-overflow: ellipsis, and for several lines you use line clamping.",
+        "answer_translation": "overflow управляет тем, что происходит, когда содержимое больше своего блока: visible (по умолчанию) позволяет ему выходить за пределы, hidden обрезает его, scroll всегда показывает полосы прокрутки, а auto показывает их только при необходимости. Любое значение, кроме visible, также делает блок контейнером прокрутки и контекстом форматирования блоков, который содержит float-элементы и прекращает схлопывание внешних отступов сквозь него. Чтобы обрезать одну строку текста, сочетают overflow: hidden, white-space: nowrap и text-overflow: ellipsis, а для нескольких строк используют ограничение числа строк.",
+        "example": ".title {\n  width: 14rem;\n  overflow: hidden;\n  white-space: nowrap;\n  text-overflow: ellipsis;\n}\n.excerpt {\n  display: -webkit-box;\n  -webkit-box-orient: vertical;\n  -webkit-line-clamp: 3;\n  line-clamp: 3;\n  overflow: hidden;\n}\n.scroll-area { max-height: 12rem; overflow-y: auto; }",
+        "explanation_en": "The title is cut at 14rem and ends with an ellipsis instead of wrapping. The excerpt shows only three lines, and the prefixed properties are the widely supported way to do it. The scroll area grows up to 12rem and then gets a vertical scrollbar only if the content is taller.",
+        "explanation_ru": "Заголовок обрезается на 14rem и заканчивается многоточием вместо переноса. Отрывок показывает только три строки, а свойства с префиксом — широко поддерживаемый способ сделать это. Область прокрутки растёт до 12rem, а затем получает вертикальную полосу прокрутки только если содержимое выше.",
+        "tips_en": "overflow: hidden also clips focus outlines and shadows, so use overflow: clip when you only need clipping without a scroll container. Prefer auto over scroll so scrollbars appear only when needed. A flex item with long text needs min-width: 0, otherwise the ellipsis never appears.",
+        "tips_ru": "overflow: hidden также обрезает контуры фокуса и тени, поэтому используйте overflow: clip, когда нужна только обрезка без контейнера прокрутки. Предпочитайте auto вместо scroll, чтобы полосы прокрутки появлялись только при необходимости. Flex-элементу с длинным текстом нужен min-width: 0, иначе многоточие не появится.",
+        "terms": [
+            {
+                "term": "overflow",
+                "type": "CSS property (Свойство CSS)",
+                "description": "Controls content that does not fit in its box. (Управляет содержимым, которое не помещается в блок.)"
+            },
+            {
+                "term": "text-overflow",
+                "type": "CSS property (Свойство CSS)",
+                "description": "Defines how clipped text is shown, for example with an ellipsis. (Определяет, как показывается обрезанный текст, например с многоточием.)"
+            },
+            {
+                "term": "Block formatting context",
+                "type": "CSS layout concept (Понятие раскладки CSS)",
+                "description": "An isolated layout area that contains floats. (Изолированная область раскладки, содержащая float-элементы.)"
+            },
+            {
+                "term": "Scroll container",
+                "type": "CSS layout concept (Понятие раскладки CSS)",
+                "description": "A box whose overflowing content can be scrolled. (Блок, содержимое которого, выходящее за пределы, можно прокручивать.)"
+            }
+        ]
+    },
+    {
+        "category": "CSS",
+        "subcategory": "Flexbox",
+        "question": "How does Flexbox work, and how do justify-content and align-items relate to the main and cross axes?",
+        "translation": "Как работает Flexbox и как justify-content и align-items связаны с главной и поперечной осями?",
+        "answer": "Flexbox is a one-dimensional layout model: display: flex on a container makes its children flex items arranged along the main axis, which is horizontal by default with flex-direction: row, while the cross axis is perpendicular to it. justify-content distributes items along the main axis, align-items aligns them along the cross axis, and gap sets spacing between them. When flex-direction changes to column, the axes swap, so justify-content then works vertically.",
+        "answer_translation": "Flexbox — одномерная модель раскладки: display: flex у контейнера делает его дочерние элементы flex-элементами, расположенными вдоль главной оси, которая по умолчанию горизонтальна при flex-direction: row, а поперечная ось перпендикулярна ей. justify-content распределяет элементы вдоль главной оси, align-items выравнивает их вдоль поперечной оси, а gap задаёт промежутки между ними. Когда flex-direction меняется на column, оси меняются местами, поэтому justify-content начинает работать по вертикали.",
+        "example": ".row {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  gap: 1rem;\n}\n.centered {\n  display: flex;\n  justify-content: center;\n  align-items: center;\n  min-height: 100vh;\n}",
+        "explanation_en": "In the first container items are placed in a row, the first at the left edge and the last at the right edge with equal space between them, and they are centered vertically on the cross axis. The second container centers its only child both horizontally and vertically in the full height of the viewport.",
+        "explanation_ru": "В первом контейнере элементы расположены в ряд: первый у левого края, последний у правого, с равными промежутками между ними, и они центрированы по вертикали вдоль поперечной оси. Второй контейнер центрирует единственный дочерний элемент и по горизонтали, и по вертикали в полной высоте области просмотра.",
+        "tips_en": "The classic question is how to center a div both ways: justify-content and align-items set to center on the flex parent. Remember that the axes follow flex-direction, which is why people confuse justify and align after switching to column.",
+        "tips_ru": "Классический вопрос — как отцентрировать div в обоих направлениях: justify-content и align-items со значением center у flex-родителя. Помните, что оси следуют за flex-direction, поэтому после переключения на column люди путают justify и align.",
+        "terms": [
+            {
+                "term": "Main axis",
+                "type": "Flexbox concept (Понятие Flexbox)",
+                "description": "The primary direction in which flex items are laid out. (Основное направление, в котором располагаются flex-элементы.)"
+            },
+            {
+                "term": "Cross axis",
+                "type": "Flexbox concept (Понятие Flexbox)",
+                "description": "The axis perpendicular to the main axis. (Ось, перпендикулярная главной оси.)"
+            },
+            {
+                "term": "justify-content",
+                "type": "Flexbox property (Свойство Flexbox)",
+                "description": "Aligns items along the main axis. (Выравнивает элементы вдоль главной оси.)"
+            },
+            {
+                "term": "align-items",
+                "type": "Flexbox property (Свойство Flexbox)",
+                "description": "Aligns items along the cross axis. (Выравнивает элементы вдоль поперечной оси.)"
+            }
+        ]
+    },
+    {
+        "category": "CSS",
+        "subcategory": "Flexbox",
+        "question": "What do flex-grow, flex-shrink and flex-basis do, and what does flex: 1 mean?",
+        "translation": "Что делают flex-grow, flex-shrink и flex-basis и что означает flex: 1?",
+        "answer": "flex-basis sets the initial size of an item along the main axis before free space is distributed, flex-grow defines how positive free space is shared among items, and flex-shrink defines how items shrink when there is not enough space. The shorthand flex: 1 means flex-grow 1, flex-shrink 1 and flex-basis 0%, so all such items share the space equally regardless of their content. The default for items is flex: 0 1 auto: they do not grow, can shrink and start from their content size.",
+        "answer_translation": "flex-basis задаёт начальный размер элемента вдоль главной оси до распределения свободного места, flex-grow определяет, как положительное свободное место делится между элементами, а flex-shrink определяет, как элементы сжимаются, когда места не хватает. Сокращение flex: 1 означает flex-grow 1, flex-shrink 1 и flex-basis 0%, поэтому все такие элементы делят место поровну независимо от содержимого. Значение по умолчанию для элементов — flex: 0 1 auto: они не растут, могут сжиматься и начинают с размера содержимого.",
+        "example": ".layout { display: flex; gap: 1rem; }\n.sidebar { flex: 0 0 240px; }\n.content { flex: 1; }\n.tag { flex: 0 0 auto; }",
+        "explanation_en": "The sidebar has a fixed basis of 240px and neither grows nor shrinks, so it keeps its width. The content takes all the remaining space because it may grow from a zero basis. The tag keeps the size of its content and never shrinks, which protects short labels from being squeezed.",
+        "explanation_ru": "У боковой панели фиксированная базовая ширина 240px, и она не растёт и не сжимается, поэтому сохраняет ширину. Основное содержимое занимает всё оставшееся место, потому что может расти от нулевой базы. Тег сохраняет размер своего содержимого и никогда не сжимается, что защищает короткие метки от сдавливания.",
+        "tips_en": "flex: 1 and flex: auto differ: with auto the basis is the content size, so content affects the distribution. A frequent bug is a sidebar that shrinks too much, and flex-shrink: 0 fixes it. In the main axis flex-basis wins over width, but min-width and max-width still apply.",
+        "tips_ru": "flex: 1 и flex: auto различаются: при auto база равна размеру содержимого, поэтому содержимое влияет на распределение. Частая ошибка — слишком сильно сжимающаяся боковая панель, и flex-shrink: 0 её исправляет. По главной оси flex-basis приоритетнее width, но min-width и max-width всё равно действуют.",
+        "terms": [
+            {
+                "term": "flex-grow",
+                "type": "Flexbox property (Свойство Flexbox)",
+                "description": "Defines how an item takes free space. (Определяет, как элемент занимает свободное место.)"
+            },
+            {
+                "term": "flex-shrink",
+                "type": "Flexbox property (Свойство Flexbox)",
+                "description": "Defines how an item shrinks when space is short. (Определяет, как элемент сжимается при нехватке места.)"
+            },
+            {
+                "term": "flex-basis",
+                "type": "Flexbox property (Свойство Flexbox)",
+                "description": "Sets the initial main size of an item. (Задаёт начальный размер элемента по главной оси.)"
+            },
+            {
+                "term": "flex",
+                "type": "Flexbox shorthand (Сокращение Flexbox)",
+                "description": "Combines grow, shrink and basis in one declaration. (Объединяет grow, shrink и basis в одном объявлении.)"
+            }
+        ]
+    },
+    {
+        "category": "CSS",
+        "subcategory": "Flexbox",
+        "question": "Why does a flex item overflow its container with long content, and how do min-width: 0 and flex-wrap fix it?",
+        "translation": "Почему flex-элемент с длинным содержимым выходит за пределы контейнера и как это исправляют min-width: 0 и flex-wrap?",
+        "answer": "A flex item has min-width: auto by default, which means it cannot shrink below the size of its content, such as a long word, an image or a line that does not wrap. As a result the item overflows the container instead of shrinking or showing an ellipsis. Setting min-width: 0 on the item allows it to shrink below its content size. If the items should move to the next line instead of shrinking, use flex-wrap: wrap together with gap.",
+        "answer_translation": "У flex-элемента по умолчанию min-width: auto, что означает, что он не может сжаться меньше размера своего содержимого, например длинного слова, изображения или строки, которая не переносится. В результате элемент выходит за пределы контейнера вместо сжатия или показа многоточия. Установка min-width: 0 у элемента позволяет ему сжиматься меньше размера содержимого. Если элементы должны переходить на следующую строку, а не сжиматься, используйте flex-wrap: wrap вместе с gap.",
+        "example": ".chat-row { display: flex; gap: 0.75rem; }\n.chat-row .name { flex: 0 0 auto; }\n.chat-row .message { flex: 1; min-width: 0; overflow-wrap: anywhere; }\n.chat-row .file-name {\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }",
+        "explanation_en": "The message may now shrink and break long strings, so it no longer pushes the row wider than the container. The file name can shrink to the available width and shows an ellipsis, which would not work without min-width: 0. The chips wrap onto new lines when the line is full, and gap keeps equal spacing between them without margin hacks.",
+        "explanation_ru": "Сообщение теперь может сжиматься и разрывать длинные строки, поэтому больше не раздвигает ряд шире контейнера. Имя файла может сжаться до доступной ширины и показывает многоточие, чего не было бы без min-width: 0. Чипы переносятся на новые строки, когда строка заполнена, а gap сохраняет равные промежутки между ними без хаков с отступами.",
+        "tips_en": "This is the most common real-life flexbox bug in layouts with truncated text. The same issue exists for grid items with 1fr, where minmax(0, 1fr) is the fix. flex-wrap with gap replaces the old negative margin tricks.",
+        "tips_ru": "Это самая частая реальная ошибка flexbox в раскладках с обрезанным текстом. Та же проблема есть у grid-элементов с 1fr, где решение — minmax(0, 1fr). Flex-wrap вместе с gap заменяет старые приёмы с отрицательными отступами.",
+        "terms": [
+            {
+                "term": "min-width: auto",
+                "type": "Flexbox default (Значение Flexbox по умолчанию)",
+                "description": "Prevents a flex item from shrinking below its content. (Не позволяет flex-элементу сжиматься меньше содержимого.)"
+            },
+            {
+                "term": "flex-wrap",
+                "type": "Flexbox property (Свойство Flexbox)",
+                "description": "Lets items move to a new line. (Позволяет элементам переходить на новую строку.)"
+            },
+            {
+                "term": "gap",
+                "type": "Layout property (Свойство раскладки)",
+                "description": "Sets spacing between flex or grid items. (Задаёт промежутки между элементами flex или grid.)"
+            }
+        ]
+    },
+    {
+        "category": "CSS",
+        "subcategory": "Flexbox",
+        "question": "How do auto margins, align-self and order work in Flexbox, and what is the accessibility risk of order?",
+        "translation": "Как работают автоматические отступы, align-self и order во Flexbox и в чём риск order для доступности?",
+        "answer": "In a flex container an auto margin absorbs all free space in its direction, so margin-right: auto on one item pushes the following items to the far end, which is a simple way to split a navigation bar. align-self overrides align-items for a single item on the cross axis. The order property changes only the visual order of items, not the DOM order, so keyboard focus and screen readers still follow the source order, which can create a confusing mismatch.",
+        "answer_translation": "В flex-контейнере автоматический отступ поглощает всё свободное место в своём направлении, поэтому margin-right: auto у одного элемента отодвигает следующие элементы к дальнему краю, что является простым способом разделить панель навигации. align-self переопределяет align-items для одного элемента по поперечной оси. Свойство order меняет только визуальный порядок элементов, а не порядок в DOM, поэтому фокус клавиатуры и скринридеры по-прежнему следуют порядку в исходном коде, что может создать запутанное несоответствие.",
+        "example": ".navbar { display: flex; align-items: center; gap: 1rem; }\n.navbar .logo { margin-right: auto; }\n.navbar .login { align-self: flex-start; }\n\n.page { display: flex; flex-direction: column; }\n.page .summary { order: -1; }",
+        "explanation_en": "The logo has an auto right margin, so it stays at the left while all other items are pushed to the right edge. The login item ignores the center alignment and sits at the top of the cross axis. The summary is shown first on screen thanks to order: -1, but it is still last in the DOM, so a keyboard user reaches it last.",
+        "explanation_ru": "У логотипа автоматический правый отступ, поэтому он остаётся слева, а все остальные элементы отодвигаются к правому краю. Элемент входа игнорирует центрирование и находится в начале поперечной оси. Сводка показывается первой на экране благодаря order: -1, но в DOM она всё ещё последняя, поэтому пользователь клавиатуры доходит до неё последним.",
+        "tips_en": "Auto margins are applied before justify-content distributes space, so they win. Use order for small visual tweaks, and change the HTML order when the sequence matters for reading or tabbing. A mismatch between visual and DOM order is a WCAG issue called meaningful sequence.",
+        "tips_ru": "Автоматические отступы применяются до того, как justify-content распределяет место, поэтому они побеждают. Используйте order для небольших визуальных правок, а когда порядок важен для чтения или табуляции, меняйте порядок в HTML. Несоответствие визуального порядка и порядка в DOM — проблема WCAG, называемая осмысленной последовательностью.",
+        "terms": [
+            {
+                "term": "Auto margin",
+                "type": "Flexbox technique (Приём Flexbox)",
+                "description": "Takes all free space in its direction. (Занимает всё свободное место в своём направлении.)"
+            },
+            {
+                "term": "align-self",
+                "type": "Flexbox property (Свойство Flexbox)",
+                "description": "Overrides the cross-axis alignment of one item. (Переопределяет выравнивание одного элемента по поперечной оси.)"
+            },
+            {
+                "term": "order",
+                "type": "Flexbox property (Свойство Flexbox)",
+                "description": "Changes the visual order of flex items. (Меняет визуальный порядок flex-элементов.)"
+            }
+        ]
+    },
+    {
+        "category": "CSS",
+        "subcategory": "CSS Grid",
+        "question": "How does CSS Grid define columns and rows, and what are the fr unit, repeat() and gap?",
+        "translation": "Как CSS Grid задаёт столбцы и строки и что такое единица fr, repeat() и gap?",
+        "answer": "CSS Grid is a two-dimensional layout system: display: grid on a container creates tracks, meaning columns and rows, defined with grid-template-columns and grid-template-rows, and the children are placed into the cells. The fr unit takes a share of the remaining free space, repeat() avoids repeating track definitions, and gap sets spacing between tracks. Items fill cells automatically in source order, but they can also be placed explicitly.",
+        "answer_translation": "CSS Grid — двумерная система раскладки: display: grid у контейнера создаёт дорожки (tracks), то есть столбцы и строки, определяемые через grid-template-columns и grid-template-rows, а дочерние элементы помещаются в ячейки. Единица fr занимает долю оставшегося свободного места, repeat() позволяет не повторять определения дорожек, а gap задаёт промежутки между дорожками. Элементы заполняют ячейки автоматически в порядке исходного кода, но их можно размещать и явно.",
+        "example": ".dashboard {\n  display: grid;\n  grid-template-columns: 240px 1fr 1fr;\n  grid-template-rows: auto 1fr;\n  gap: 1rem;\n  min-height: 100vh;\n}\n.gallery {\n  display: grid;\n  grid-template-columns: repeat(4, 1fr);\n  gap: 8px;\n}",
+        "explanation_en": "The dashboard has a fixed first column and two columns that share the remaining width equally. The first row is as tall as its content, and the second row takes the remaining height. The gallery uses repeat(4, 1fr) as a short form of four equal columns, and the gap adds 8px between all cells.",
+        "explanation_ru": "У панели управления фиксированный первый столбец и два столбца, делящие оставшуюся ширину поровну. Первая строка имеет высоту своего содержимого, а вторая занимает оставшуюся высоту. Галерея использует repeat(4, 1fr) как краткую запись четырёх равных столбцов, а gap добавляет 8px между всеми ячейками.",
+        "tips_en": "1fr behaves like minmax(auto, 1fr), so long content can still stretch the track, and minmax(0, 1fr) gives truly equal columns. Grid works in both directions at once, which is why it suits page layouts. Use the Grid inspector in DevTools to see lines and areas.",
+        "tips_ru": "1fr ведёт себя как minmax(auto, 1fr), поэтому длинное содержимое всё же может растянуть дорожку, а minmax(0, 1fr) даёт по-настоящему равные столбцы. Grid работает в обоих направлениях одновременно, поэтому подходит для раскладки страниц. Используйте инспектор Grid в DevTools, чтобы видеть линии и области.",
+        "terms": [
+            {
+                "term": "Grid container",
+                "type": "CSS Grid concept (Понятие CSS Grid)",
+                "description": "An element with display: grid. (Элемент с display: grid.)"
+            },
+            {
+                "term": "fr unit",
+                "type": "CSS Grid unit (Единица CSS Grid)",
+                "description": "A fraction of the free space in the grid. (Доля свободного места в сетке.)"
+            },
+            {
+                "term": "Track",
+                "type": "CSS Grid concept (Понятие CSS Grid)",
+                "description": "A column or a row of a grid. (Столбец или строка сетки.)"
+            },
+            {
+                "term": "repeat()",
+                "type": "CSS function (Функция CSS)",
+                "description": "Repeats a track definition several times. (Повторяет определение дорожки несколько раз.)"
+            }
+        ]
+    },
+    {
+        "category": "CSS",
+        "subcategory": "CSS Grid",
+        "question": "How do grid-template-areas and grid-column / grid-row placement work?",
+        "translation": "Как работают grid-template-areas и размещение через grid-column / grid-row?",
+        "answer": "With grid-template-areas you draw the layout as strings of named areas, and each item takes a name with grid-area, which is readable and easy to rearrange in media queries. Alternatively you place items by grid lines with grid-column and grid-row, for example grid-column: 1 / 3 or grid-column: span 2. Line numbers start at 1, and negative numbers count from the end, so 1 / -1 spans the whole row.",
+        "answer_translation": "С помощью grid-template-areas вы рисуете раскладку в виде строк с именованными областями, а каждый элемент получает имя через grid-area, что читаемо и легко перестраивается в медиазапросах. Кроме того, элементы можно размещать по линиям сетки через grid-column и grid-row, например grid-column: 1 / 3 или grid-column: span 2. Нумерация линий начинается с 1, а отрицательные числа считаются с конца, поэтому 1 / -1 охватывает всю строку.",
+        "example": ".page {\n  display: grid;\n  grid-template-columns: 220px 1fr;\n  grid-template-areas:\n    \"header header\"\n    \"sidebar main\"\n    \"footer footer\";\n  gap: 1rem;\n}\n.page > header { grid-area: header; }\n.page > aside  { grid-area: sidebar; }\n.page > main   { grid-area: main; }\n.page > footer { grid-area: footer; }\n\n.featured { grid-column: 1 / -1; }\n.wide { grid-column: span 2; }",
+        "explanation_en": "The strings show the page as a picture: the header and the footer span both columns, and the sidebar sits next to the main content. Each element is assigned to its area by name, so the order in the HTML does not matter. In a different grid, .featured stretches across all columns, and .wide takes two columns from its automatic position.",
+        "explanation_ru": "Строки показывают страницу как картинку: шапка и подвал занимают оба столбца, а боковая панель находится рядом с основным содержимым. Каждый элемент привязан к своей области по имени, поэтому порядок в HTML не важен. В другой сетке .featured растягивается на все столбцы, а .wide занимает два столбца от своей автоматической позиции.",
+        "tips_en": "Every row of grid-template-areas must have the same number of cells, and named areas must form rectangles. Use a dot for an empty cell. Redefine the areas inside a media query to rearrange the layout without touching the HTML.",
+        "tips_ru": "Каждая строка grid-template-areas должна иметь одинаковое число ячеек, а именованные области должны быть прямоугольниками. Используйте точку для пустой ячейки. Переопределите области внутри медиазапроса, чтобы перестроить раскладку, не трогая HTML.",
+        "terms": [
+            {
+                "term": "grid-template-areas",
+                "type": "CSS Grid property (Свойство CSS Grid)",
+                "description": "Defines a layout with named areas. (Определяет раскладку с именованными областями.)"
+            },
+            {
+                "term": "grid-area",
+                "type": "CSS Grid property (Свойство CSS Grid)",
+                "description": "Assigns an item to a named area. (Привязывает элемент к именованной области.)"
+            },
+            {
+                "term": "Grid line",
+                "type": "CSS Grid concept (Понятие CSS Grid)",
+                "description": "A numbered boundary between tracks. (Нумерованная граница между дорожками.)"
+            },
+            {
+                "term": "span",
+                "type": "CSS Grid keyword (Ключевое слово CSS Grid)",
+                "description": "Makes an item cover several tracks. (Заставляет элемент занимать несколько дорожек.)"
+            }
+        ]
+    },
+    {
+        "category": "CSS",
+        "subcategory": "CSS Grid",
+        "question": "How do you build a responsive grid without media queries using repeat(auto-fit, minmax())?",
+        "translation": "Как создать адаптивную сетку без медиазапросов с помощью repeat(auto-fit, minmax())?",
+        "answer": "repeat(auto-fit, minmax(220px, 1fr)) tells the browser to create as many columns as fit, each at least 220px wide and sharing the remaining space equally. When the container gets narrower, the columns drop to new rows automatically, and when it is wider more columns appear. The difference between auto-fit and auto-fill is that auto-fit collapses empty tracks so the existing items stretch, while auto-fill keeps the empty tracks.",
+        "answer_translation": "repeat(auto-fit, minmax(220px, 1fr)) сообщает браузеру создать столько столбцов, сколько поместится, каждый шириной не менее 220px и с равным делением оставшегося места. Когда контейнер сужается, столбцы автоматически переходят на новые строки, а когда он шире, появляется больше столбцов. Разница между auto-fit и auto-fill в том, что auto-fit схлопывает пустые дорожки, поэтому существующие элементы растягиваются, а auto-fill сохраняет пустые дорожки.",
+        "example": ".cards {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));\n  gap: 1.5rem;\n}",
+        "explanation_en": "Each card is at least 220px wide and at most one fraction of the free space. In a 1000px container four cards fit in a row, in a 500px container two fit, and on a phone they form one column, all without a single media query. The min(100%, 220px) part prevents overflow when the container is narrower than 220px.",
+        "explanation_ru": "Каждая карточка имеет ширину не менее 220px и не более одной доли свободного места. В контейнере шириной 1000px в ряд помещаются четыре карточки, в контейнере 500px — две, а на телефоне они образуют один столбец, и всё это без единого медиазапроса. Часть min(100%, 220px) предотвращает переполнение, когда контейнер уже 220px.",
+        "tips_en": "Wrap the minimum in min(100%, 220px) so the grid does not overflow on very narrow screens. With few items auto-fit stretches them, while auto-fill leaves empty columns, so be ready to demonstrate the difference. This pattern is often called RAM: repeat, auto, minmax.",
+        "tips_ru": "Оборачивайте минимум в min(100%, 220px), чтобы сетка не переполнялась на очень узких экранах. При малом числе элементов auto-fit растягивает их, а auto-fill оставляет пустые столбцы, поэтому будьте готовы показать разницу. Этот шаблон часто называют RAM: repeat, auto, minmax.",
+        "terms": [
+            {
+                "term": "auto-fit",
+                "type": "CSS Grid keyword (Ключевое слово CSS Grid)",
+                "description": "Creates tracks and collapses the empty ones. (Создаёт дорожки и схлопывает пустые.)"
+            },
+            {
+                "term": "auto-fill",
+                "type": "CSS Grid keyword (Ключевое слово CSS Grid)",
+                "description": "Creates tracks and keeps the empty ones. (Создаёт дорожки и сохраняет пустые.)"
+            },
+            {
+                "term": "minmax()",
+                "type": "CSS function (Функция CSS)",
+                "description": "Sets a minimum and a maximum size of a track. (Задаёт минимальный и максимальный размер дорожки.)"
+            }
+        ]
+    },
+    {
+        "category": "CSS",
+        "subcategory": "CSS Grid",
+        "question": "When should you choose Grid and when Flexbox?",
+        "translation": "Когда выбирать Grid, а когда Flexbox?",
+        "answer": "Flexbox is one-dimensional: it lays out items in a single row or column and lets the content influence sizes, so it is ideal for components such as toolbars, button groups and the inner content of cards. Grid is two-dimensional: it defines rows and columns together and lets the layout determine where items go, so it fits page layouts and galleries. They are not competitors and are often combined: a grid for the page and flex inside each cell. A good rule is that if you need alignment in both directions, use Grid.",
+        "answer_translation": "Flexbox одномерный: он раскладывает элементы в одну строку или один столбец и позволяет содержимому влиять на размеры, поэтому идеален для компонентов, таких как панели инструментов, группы кнопок и внутреннее содержимое карточек. Grid двумерный: он определяет строки и столбцы вместе и позволяет раскладке определять, куда попадают элементы, поэтому подходит для раскладки страниц и галерей. Они не конкуренты и часто сочетаются: grid для страницы и flex внутри каждой ячейки. Хорошее правило: если нужно выравнивание в обоих направлениях, используйте Grid.",
+        "example": ".page { display: grid; grid-template-columns: 1fr 3fr; gap: 2rem; }\n\n.card { display: flex; flex-direction: column; }\n.card .footer { margin-top: auto; }\n\n.toolbar { display: flex; gap: 0.5rem; }",
+        "explanation_en": "The page grid creates two columns where the second is three times wider than the first. Inside a card, a flex column lets the footer be pushed to the bottom with an auto margin, so all cards in a row look aligned even when their text lengths differ. The toolbar is a simple row of buttons, which is the natural job of flexbox.",
+        "explanation_ru": "Сетка страницы создаёт два столбца, где второй втрое шире первого. Внутри карточки flex-столбец позволяет прижать подвал вниз автоматическим отступом, поэтому все карточки в ряду выглядят выровненными, даже когда длина их текста различается. Панель инструментов — простой ряд кнопок, что является естественной задачей flexbox.",
+        "tips_en": "Do not answer that one is better; explain that Flexbox is content-first and Grid is layout-first. Subgrid lets nested items align to the parent grid, which solves misaligned card rows. Both support gap, so the old margin hacks are no longer needed.",
+        "tips_ru": "Не отвечайте, что одно лучше другого; объясните, что Flexbox ориентирован на содержимое, а Grid — на раскладку. Subgrid позволяет вложенным элементам выравниваться по родительской сетке, что решает проблему несовпадающих строк карточек. Оба поддерживают gap, поэтому старые хаки с отступами больше не нужны.",
+        "terms": [
+            {
+                "term": "One-dimensional layout",
+                "type": "Layout concept (Понятие раскладки)",
+                "description": "A layout along a single row or column. (Раскладка вдоль одной строки или одного столбца.)"
+            },
+            {
+                "term": "Two-dimensional layout",
+                "type": "Layout concept (Понятие раскладки)",
+                "description": "A layout controlled in rows and columns together. (Раскладка, управляемая по строкам и столбцам одновременно.)"
+            },
+            {
+                "term": "Subgrid",
+                "type": "CSS Grid feature (Возможность CSS Grid)",
+                "description": "Lets nested grids use the tracks of the parent grid. (Позволяет вложенным сеткам использовать дорожки родительской сетки.)"
+            }
+        ]
+    },
+    {
+        "category": "CSS",
+        "subcategory": "Адаптивная вёрстка, единицы измерения и Media Queries",
+        "question": "What is the difference between px, em, rem, %, vw and dvh, and when do you use each?",
+        "translation": "В чём разница между px, em, rem, %, vw и dvh и когда использовать каждую единицу?",
+        "answer": "px is an absolute unit that does not follow user font settings. em is relative to the font size of the element itself, or of the parent when used in font-size, so nested ems compound, while rem is relative to the root font size and stays predictable. Percentages are relative to a related value of the parent, vw and vh are percentages of the viewport width and height, and dvh is the dynamic viewport height that accounts for mobile browser toolbars. Use rem for font sizes and spacing, % or fr for fluid layout, and px for fine details such as borders.",
+        "answer_translation": "px — абсолютная единица, которая не следует настройкам шрифта пользователя. em относительна к размеру шрифта самого элемента, а в font-size — к размеру шрифта родителя, поэтому вложенные em накапливаются, тогда как rem относительна к размеру шрифта корневого элемента и остаётся предсказуемой. Проценты относятся к связанному значению родителя, vw и vh — это проценты ширины и высоты области просмотра, а dvh — динамическая высота области просмотра, учитывающая панели мобильного браузера. Используйте rem для размеров шрифта и отступов, % или fr для гибкой раскладки и px для мелких деталей, таких как границы.",
+        "example": "html { font-size: 100%; }\nbody { font-size: 1rem; }\n\n.btn { font-size: 1rem; padding: 0.5em 1em; }\n.hero { min-height: 100dvh; }\n.container { width: min(100% - 2rem, 70rem); margin-inline: auto; }\n.thin { border: 1px solid #ccc; }",
+        "explanation_en": "Setting the root size to 100% respects the browser setting, usually 16px. The button padding uses em, so it grows together with the button font size. The hero fills the visible height of a phone even when the address bar appears or hides. The container is fluid with a maximum width in rem, and the border stays one pixel.",
+        "explanation_ru": "Установка корневого размера в 100% учитывает настройку браузера, обычно 16px. Padding кнопки использует em, поэтому растёт вместе с размером шрифта кнопки. Hero-блок заполняет видимую высоту телефона, даже когда адресная строка появляется или скрывается. Контейнер гибкий с максимальной шириной в rem, а граница остаётся в один пиксель.",
+        "tips_en": "Never set the font-size of html in px, because it overrides the user's browser setting and hurts accessibility. 100vh on mobile can be taller than the visible area, which is why svh, lvh and dvh exist. em is handy for components that should scale with their own font size.",
+        "tips_ru": "Никогда не задавайте font-size у html в px, потому что это переопределяет настройку браузера пользователя и вредит доступности. 100vh на мобильных устройствах может быть выше видимой области, поэтому существуют svh, lvh и dvh. Единица em удобна для компонентов, которые должны масштабироваться вместе со своим размером шрифта.",
+        "terms": [
+            {
+                "term": "rem",
+                "type": "CSS unit (Единица CSS)",
+                "description": "A length relative to the root font size. (Длина, относительная к размеру шрифта корневого элемента.)"
+            },
+            {
+                "term": "em",
+                "type": "CSS unit (Единица CSS)",
+                "description": "A length relative to the current font size. (Длина, относительная к текущему размеру шрифта.)"
+            },
+            {
+                "term": "Viewport units",
+                "type": "CSS unit family (Семейство единиц CSS)",
+                "description": "Lengths based on the size of the browser window. (Длины, основанные на размере окна браузера.)"
+            },
+            {
+                "term": "dvh",
+                "type": "CSS unit (Единица CSS)",
+                "description": "The dynamic viewport height on mobile devices. (Динамическая высота области просмотра на мобильных устройствах.)"
+            }
+        ]
+    },
+    {
+        "category": "CSS",
+        "subcategory": "Адаптивная вёрстка, единицы измерения и Media Queries",
+        "question": "What are media queries, and what does mobile-first mean?",
+        "translation": "Что такое медиазапросы и что означает подход mobile-first?",
+        "answer": "A media query applies CSS only when conditions are met, such as viewport width, orientation, resolution or user preferences like prefers-color-scheme and prefers-reduced-motion. Mobile-first means that you write the base styles for small screens and add min-width queries to enhance the layout for larger ones. This gives simpler CSS, loads less for mobile devices and avoids overriding many desktop rules. Breakpoints should follow the content, not specific devices.",
+        "answer_translation": "Медиазапрос применяет CSS только при выполнении условий, таких как ширина области просмотра, ориентация, разрешение или предпочтения пользователя, например prefers-color-scheme и prefers-reduced-motion. Подход mobile-first означает, что вы пишете базовые стили для маленьких экранов и добавляете запросы min-width, чтобы улучшить раскладку для больших. Это даёт более простой CSS, меньше нагрузки для мобильных устройств и избавляет от переопределения множества настольных правил. Точки перелома должны следовать содержимому, а не конкретным устройствам.",
+        "example": ".nav { display: grid; gap: 0.5rem; }\n\n@media (min-width: 48em) {\n  .nav { display: flex; gap: 1.5rem; }\n}\n@media (prefers-color-scheme: dark) {\n  :root { color-scheme: dark; }\n}\n@media (hover: hover) {\n  .link:hover { text-decoration: underline; }\n}",
+        "explanation_en": "The base style stacks the menu items vertically for phones. From 48em, about 768px, the menu becomes a horizontal row. The dark scheme query lets the browser adapt default colors to the user's system theme. The hover query applies the underline only on devices where hovering is really possible, so touch screens do not get a sticky hover state.",
+        "explanation_ru": "Базовый стиль укладывает пункты меню вертикально для телефонов. От 48em, примерно 768px, меню становится горизонтальным рядом. Запрос тёмной схемы позволяет браузеру адаптировать цвета по умолчанию к системной теме пользователя. Запрос hover применяет подчёркивание только на устройствах, где наведение действительно возможно, поэтому на сенсорных экранах не остаётся «залипшего» состояния hover.",
+        "tips_en": "Mention the viewport meta tag, because without it media queries on phones behave as if the screen were a desktop width. Use em in queries so breakpoints respect the user's font size. Modern CSS also supports the range syntax, for example @media (width >= 48rem).",
+        "tips_ru": "Упомяните метатег viewport, потому что без него медиазапросы на телефонах ведут себя так, будто экран имеет ширину настольного. Используйте em в запросах, чтобы точки перелома учитывали размер шрифта пользователя. Современный CSS также поддерживает синтаксис диапазонов, например @media (width >= 48rem).",
+        "terms": [
+            {
+                "term": "Media query",
+                "type": "CSS at-rule (At-правило CSS)",
+                "description": "Applies styles only when conditions are met. (Применяет стили только при выполнении условий.)"
+            },
+            {
+                "term": "Mobile-first",
+                "type": "Design approach (Подход к проектированию)",
+                "description": "Base styles target small screens and grow with min-width. (Базовые стили рассчитаны на маленькие экраны и расширяются через min-width.)"
+            },
+            {
+                "term": "Breakpoint",
+                "type": "Responsive design concept (Понятие адаптивного дизайна)",
+                "description": "A width at which the layout changes. (Ширина, при которой раскладка меняется.)"
+            }
+        ]
+    },
+    {
+        "category": "CSS",
+        "subcategory": "Адаптивная вёрстка, единицы измерения и Media Queries",
+        "question": "How do clamp(), min() and max() help to create fluid sizes?",
+        "translation": "Как clamp(), min() и max() помогают создавать гибкие размеры?",
+        "answer": "min() returns the smallest of its values, max() returns the largest, and clamp(minimum, preferred, maximum) keeps a value between two limits while it follows the preferred value. They allow fluid typography and spacing without media queries, for example a font that grows with the viewport but never becomes too small or too large. Mixing a relative unit with a viewport unit in the preferred value keeps the text zoomable.",
+        "answer_translation": "min() возвращает наименьшее из своих значений, max() возвращает наибольшее, а clamp(минимум, предпочтительное, максимум) удерживает значение между двумя пределами, пока оно следует предпочтительному значению. Они позволяют создавать гибкую типографику и отступы без медиазапросов, например шрифт, который растёт вместе с областью просмотра, но никогда не становится слишком маленьким или слишком большим. Сочетание относительной единицы с единицей области просмотра в предпочтительном значении сохраняет возможность масштабирования текста.",
+        "example": "h1 { font-size: clamp(1.75rem, 1.2rem + 2.5vw, 3.5rem); }\n.container { width: min(100% - 2rem, 65rem); margin-inline: auto; }\n.section { padding-block: clamp(2rem, 6vw, 5rem); }\n.sidebar { width: max(200px, 20%); }",
+        "explanation_en": "The heading is never smaller than 1.75rem or larger than 3.5rem and scales smoothly in between. The container takes the full width minus side gaps but not more than 65rem. The section padding grows with the screen within limits. The sidebar is 20% of the parent but never narrower than 200px.",
+        "explanation_ru": "Заголовок никогда не меньше 1.75rem и не больше 3.5rem и плавно масштабируется между этими значениями. Контейнер занимает всю ширину за вычетом боковых отступов, но не более 65rem. Padding секции растёт вместе с экраном в заданных пределах. Боковая панель занимает 20% родителя, но никогда не уже 200px.",
+        "tips_en": "Use rem plus vw in the preferred value, because pure vw does not respond to browser zoom, which is an accessibility problem. clamp() works for any length property, not only font-size. Inside calculations you need spaces around + and -.",
+        "tips_ru": "Используйте rem плюс vw в предпочтительном значении, потому что чистые vw не реагируют на масштабирование браузера, что является проблемой доступности. clamp() работает для любого свойства длины, а не только font-size. Внутри вычислений нужны пробелы вокруг + и -.",
+        "terms": [
+            {
+                "term": "clamp()",
+                "type": "CSS function (Функция CSS)",
+                "description": "Keeps a value between a minimum and a maximum. (Удерживает значение между минимумом и максимумом.)"
+            },
+            {
+                "term": "min()",
+                "type": "CSS function (Функция CSS)",
+                "description": "Returns the smallest of several values. (Возвращает наименьшее из нескольких значений.)"
+            },
+            {
+                "term": "Fluid typography",
+                "type": "Responsive technique (Приём адаптивной вёрстки)",
+                "description": "Text size that scales smoothly with the viewport. (Размер текста, плавно масштабируемый вместе с областью просмотра.)"
+            }
+        ]
+    },
+    {
+        "category": "CSS",
+        "subcategory": "Адаптивная вёрстка, единицы измерения и Media Queries",
+        "question": "What are container queries, and how are they different from media queries?",
+        "translation": "Что такое контейнерные запросы и чем они отличаются от медиазапросов?",
+        "answer": "Media queries respond to the viewport, while container queries respond to the size of a parent container, so a component can adapt to the space it is placed in, whether that is a narrow sidebar or the main column. You mark the parent with container-type: inline-size and then write @container rules that apply to its descendants. This makes components truly reusable, because they no longer depend on the page layout. Container units such as cqw are also available.",
+        "answer_translation": "Медиазапросы реагируют на область просмотра, а контейнерные запросы реагируют на размер родительского контейнера, поэтому компонент может подстраиваться под место, куда он помещён, будь то узкая боковая панель или основная колонка. Вы помечаете родителя через container-type: inline-size, а затем пишете правила @container, которые применяются к его потомкам. Это делает компоненты по-настоящему переиспользуемыми, потому что они больше не зависят от раскладки страницы. Также доступны контейнерные единицы, например cqw.",
+        "example": ".card-wrapper {\n  container-type: inline-size;\n  container-name: card;\n}\n.card { display: grid; gap: 1rem; }\n\n@container card (min-width: 30rem) {\n  .card { grid-template-columns: 8rem 1fr; }\n}",
+        "explanation_en": "The wrapper becomes a query container named card. By default the card is a single column. When the wrapper is at least 30rem wide, the card switches to an image column and a text column. The same card in a narrow sidebar stays stacked, even on a wide screen, which a media query could not do.",
+        "explanation_ru": "Обёртка становится контейнером запросов с именем card. По умолчанию карточка состоит из одного столбца. Когда обёртка шириной не менее 30rem, карточка переключается на столбец изображения и столбец текста. Та же карточка в узкой боковой панели остаётся вертикальной даже на широком экране, чего медиазапрос сделать не мог.",
+        "tips_en": "An element cannot query itself, only an ancestor container, so you need a wrapper. container-type: inline-size applies containment, so the container width cannot depend on its children. Media queries remain right for global changes such as page navigation or user preferences.",
+        "tips_ru": "Элемент не может запрашивать сам себя, только контейнер-предок, поэтому нужна обёртка. container-type: inline-size применяет изоляцию (containment), поэтому ширина контейнера не может зависеть от его потомков. Медиазапросы остаются правильным выбором для глобальных изменений, таких как навигация страницы или пользовательские предпочтения.",
+        "terms": [
+            {
+                "term": "Container query",
+                "type": "CSS feature (Возможность CSS)",
+                "description": "Applies styles based on the size of a parent container. (Применяет стили в зависимости от размера родительского контейнера.)"
+            },
+            {
+                "term": "container-type",
+                "type": "CSS property (Свойство CSS)",
+                "description": "Turns an element into a query container. (Превращает элемент в контейнер запросов.)"
+            },
+            {
+                "term": "@container",
+                "type": "CSS at-rule (At-правило CSS)",
+                "description": "Defines styles for a container size condition. (Определяет стили для условия размера контейнера.)"
+            }
+        ]
+    },
+    {
+        "category": "CSS",
+        "subcategory": "Цвета, типографика, фоны и границы",
+        "question": "Which color formats does CSS support, and how does opacity differ from an alpha channel?",
+        "translation": "Какие форматы цвета поддерживает CSS и чем opacity отличается от альфа-канала?",
+        "answer": "CSS supports named colors, hex values such as #3366ff, rgb(), hsl() and newer color spaces such as oklch(), together with color-mix() and the keyword currentColor, which reuses the element's text color. hsl() is easier to adjust by hue, saturation and lightness, and oklch() is perceptually uniform. The opacity property makes the whole element and all its children translucent, while an alpha channel in a color, for example rgb(0 0 0 / 50%), affects only that color, so text on a semi-transparent background stays fully opaque.",
+        "answer_translation": "CSS поддерживает именованные цвета, шестнадцатеричные значения вроде #3366ff, rgb(), hsl() и более новые цветовые пространства, например oklch(), а также color-mix() и ключевое слово currentColor, которое повторно использует цвет текста элемента. hsl() проще подбирать по оттенку, насыщенности и яркости, а oklch() воспринимается равномерно. Свойство opacity делает полупрозрачным весь элемент и всех его потомков, а альфа-канал в цвете, например rgb(0 0 0 / 50%), влияет только на этот цвет, поэтому текст на полупрозрачном фоне остаётся полностью непрозрачным.",
+        "example": ":root { --brand: oklch(60% 0.18 250); }\n\n.btn {\n  background: var(--brand);\n  color: white;\n  border: 2px solid currentColor;\n}\n.btn:hover { background: color-mix(in oklch, var(--brand), black 15%); }\n\n.overlay { background: rgb(0 0 0 / 50%); }\n.faded { opacity: 0.5; }",
+        "explanation_en": "The brand color is stored once in a variable. The border uses currentColor, so it is white like the text without repeating the value. On hover the background is mixed with 15% black to get a darker shade. The overlay is half transparent only in its background, while .faded makes the element and everything inside it half transparent.",
+        "explanation_ru": "Фирменный цвет хранится один раз в переменной. Граница использует currentColor, поэтому она белая, как текст, без повторения значения. При наведении фон смешивается с 15% чёрного, чтобы получить более тёмный оттенок. Наложение полупрозрачно только по фону, а .faded делает полупрозрачным элемент и всё внутри него.",
+        "tips_en": "Opacity on a parent also fades the text, and children cannot undo it, so use an alpha color for translucent backgrounds. Check contrast: WCAG asks for at least 4.5:1 for normal text. Do not rely on color alone to convey meaning.",
+        "tips_ru": "Opacity у родителя также делает прозрачным текст, и потомки не могут это отменить, поэтому для полупрозрачных фонов используйте цвет с альфа-каналом. Проверяйте контраст: WCAG требует не менее 4.5:1 для обычного текста. Не полагайтесь только на цвет для передачи смысла.",
+        "terms": [
+            {
+                "term": "currentColor",
+                "type": "CSS color keyword (Ключевое слово цвета CSS)",
+                "description": "Uses the current value of the color property. (Использует текущее значение свойства color.)"
+            },
+            {
+                "term": "Alpha channel",
+                "type": "Color component (Компонент цвета)",
+                "description": "Defines the transparency of a color. (Определяет прозрачность цвета.)"
+            },
+            {
+                "term": "hsl()",
+                "type": "CSS color function (Цветовая функция CSS)",
+                "description": "Defines a color by hue, saturation and lightness. (Задаёт цвет по оттенку, насыщенности и яркости.)"
+            },
+            {
+                "term": "oklch()",
+                "type": "CSS color function (Цветовая функция CSS)",
+                "description": "Defines a perceptually uniform color. (Задаёт равномерно воспринимаемый цвет.)"
+            }
+        ]
+    },
+    {
+        "category": "CSS",
+        "subcategory": "Цвета, типографика, фоны и границы",
+        "question": "How do you set up readable typography with font stacks, rem, unitless line-height and font-display?",
+        "translation": "Как настроить читабельную типографику с помощью стеков шрифтов, rem, безразмерного line-height и font-display?",
+        "answer": "A font-family stack lists a preferred font followed by fallbacks and a generic family, such as system-ui or sans-serif, so text stays readable if a font fails to load. Use rem for font sizes so they respect user settings, and a unitless line-height, around 1.4 to 1.6 for body text, which scales with the font size of each element. With @font-face you load custom fonts, and font-display: swap shows fallback text first and swaps later, which avoids invisible text. Limiting line length to about 60 to 75 characters with the ch unit improves readability.",
+        "answer_translation": "Стек font-family перечисляет предпочтительный шрифт, затем запасные и общее семейство, например system-ui или sans-serif, чтобы текст оставался читаемым, если шрифт не загрузился. Используйте rem для размеров шрифта, чтобы они учитывали настройки пользователя, и безразмерный line-height, около 1.4-1.6 для основного текста, который масштабируется вместе с размером шрифта каждого элемента. С помощью @font-face загружаются пользовательские шрифты, а font-display: swap сначала показывает запасной текст и позже подменяет его, что исключает невидимый текст. Ограничение длины строки примерно 60-75 символами через единицу ch улучшает читаемость.",
+        "example": "@font-face {\n  font-family: \"Inter\";\n  src: url(\"/fonts/inter.woff2\") format(\"woff2\");\n  font-weight: 100 900;\n  font-display: swap;\n}\n\nbody {\n  font-family: \"Inter\", system-ui, sans-serif;\n  font-size: 1rem;\n  line-height: 1.6;\n}\n.prose { max-width: 65ch; }",
+        "explanation_en": "The font-face rule loads one variable font file that covers all weights from 100 to 900. While it downloads, the browser shows the system font because of swap. The body text uses the custom font with fallbacks, a rem size and a line height of 1.6 times the font size. The prose block is limited to about 65 characters per line.",
+        "explanation_ru": "Правило font-face загружает один файл вариативного шрифта, охватывающий все начертания от 100 до 900. Пока он загружается, браузер показывает системный шрифт благодаря swap. Основной текст использует пользовательский шрифт с запасными, размер в rem и межстрочный интервал, равный 1.6 размера шрифта. Блок prose ограничен примерно 65 символами в строке.",
+        "tips_en": "Prefer woff2, subset the fonts and preload the main one. Matching the fallback font metrics with size-adjust reduces layout shift when the font swaps. A unitless line-height is inherited as a multiplier, while a fixed value is inherited as a fixed length, which can break nested text.",
+        "tips_ru": "Предпочитайте woff2, делайте подмножества шрифтов и предзагружайте основной. Подгонка метрик запасного шрифта через size-adjust уменьшает смещение раскладки при подмене шрифта. Безразмерный line-height наследуется как множитель, а фиксированное значение — как фиксированная длина, что может испортить вложенный текст.",
+        "terms": [
+            {
+                "term": "font-family stack",
+                "type": "Typography concept (Понятие типографики)",
+                "description": "A prioritized list of fonts with fallbacks. (Приоритетный список шрифтов с запасными.)"
+            },
+            {
+                "term": "@font-face",
+                "type": "CSS at-rule (At-правило CSS)",
+                "description": "Defines a custom font that the browser can load. (Определяет пользовательский шрифт, который может загрузить браузер.)"
+            },
+            {
+                "term": "font-display",
+                "type": "CSS descriptor (Дескриптор CSS)",
+                "description": "Controls how text is shown while a font loads. (Управляет показом текста, пока шрифт загружается.)"
+            },
+            {
+                "term": "ch",
+                "type": "CSS unit (Единица CSS)",
+                "description": "The width of the zero character in the current font. (Ширина символа нуля в текущем шрифте.)"
+            }
+        ]
+    },
+    {
+        "category": "CSS",
+        "subcategory": "Цвета, типографика, фоны и границы",
+        "question": "How do background-size: cover and contain work, and how do you layer a gradient over an image?",
+        "translation": "Как работают background-size: cover и contain и как наложить градиент поверх изображения?",
+        "answer": "background-size: cover scales the image to fill the whole box and crops what does not fit, while contain scales it to fit entirely inside the box and may leave empty space. background-position decides which part stays visible, and background-repeat controls tiling. You can stack several backgrounds separated by commas, where the first one is on top, so a semi-transparent gradient can be placed over an image to keep text readable. For content images in HTML the equivalent of cover and contain is object-fit.",
+        "answer_translation": "background-size: cover масштабирует изображение так, чтобы заполнить весь блок, и обрезает то, что не помещается, а contain масштабирует его так, чтобы оно целиком поместилось внутри блока, и может оставить пустое место. background-position определяет, какая часть остаётся видимой, а background-repeat управляет мозаичным повторением. Можно накладывать несколько фонов через запятую, где первый находится сверху, поэтому полупрозрачный градиент можно поместить поверх изображения, чтобы текст оставался читаемым. Для изображений-содержимого в HTML аналог cover и contain — object-fit.",
+        "example": ".hero {\n  min-height: 60vh;\n  background:\n    linear-gradient(rgb(0 0 0 / 55%), rgb(0 0 0 / 15%)),\n    url(\"/img/hero.jpg\") center / cover no-repeat;\n  background-color: #222;\n  color: white;\n  border-radius: 1rem;\n}\nimg.thumb { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }",
+        "explanation_en": "The first layer is a dark gradient that fades from top to bottom and sits above the photo, so the white text has enough contrast. The photo is centered and scaled to cover the whole hero without tiling. The gray background color shows while the image loads. The thumbnail keeps a 16 to 9 ratio and crops the picture with object-fit instead of stretching it.",
+        "explanation_ru": "Первый слой — тёмный градиент, затухающий сверху вниз и лежащий над фотографией, поэтому у белого текста достаточный контраст. Фотография центрирована и масштабируется так, чтобы покрыть весь hero-блок без повторения. Серый цвет фона виден, пока изображение загружается. Миниатюра сохраняет соотношение 16 к 9 и обрезает картинку через object-fit, а не растягивает её.",
+        "tips_en": "In the background shorthand the size must come after the position and a slash, as in center / cover. A background image has no alt text, so use it only for decoration. Always set a background-color as a fallback while the image loads and to guarantee text contrast.",
+        "tips_ru": "В сокращении background размер должен идти после позиции и слэша, как в center / cover. У фонового изображения нет альтернативного текста, поэтому используйте его только для декора. Всегда задавайте background-color как запасной вариант на время загрузки изображения и для гарантии контраста текста.",
+        "terms": [
+            {
+                "term": "background-size",
+                "type": "CSS property (Свойство CSS)",
+                "description": "Controls the size of a background image. (Управляет размером фонового изображения.)"
+            },
+            {
+                "term": "cover",
+                "type": "background-size value (Значение background-size)",
+                "description": "Fills the box and crops the excess. (Заполняет блок и обрезает лишнее.)"
+            },
+            {
+                "term": "linear-gradient()",
+                "type": "CSS function (Функция CSS)",
+                "description": "Creates an image that fades between colors. (Создаёт изображение с плавным переходом между цветами.)"
+            },
+            {
+                "term": "object-fit",
+                "type": "CSS property (Свойство CSS)",
+                "description": "Defines how a replaced element fits its box. (Определяет, как заменяемый элемент вписывается в свой блок.)"
+            }
+        ]
+    },
+    {
+        "category": "CSS",
+        "subcategory": "Transitions, transforms и animations",
+        "question": "What is the difference between CSS transitions and keyframe animations?",
+        "translation": "В чём разница между CSS-переходами и анимациями на ключевых кадрах?",
+        "answer": "A transition smoothly animates a property between two states when it changes, for example on :hover, so it needs a trigger. A keyframe animation defined with @keyframes can run automatically, repeat, alternate and pass through several steps without any trigger. Both are controlled by duration, timing function and delay, and animation adds iteration count, direction and fill mode. Use transitions for simple state changes and animations for multi-step or looping effects.",
+        "answer_translation": "Переход (transition) плавно анимирует свойство между двумя состояниями при его изменении, например при :hover, поэтому ему нужен триггер. Анимация на ключевых кадрах, определённая через @keyframes, может запускаться автоматически, повторяться, чередоваться и проходить несколько шагов без какого-либо триггера. Оба управляются длительностью, функцией времени и задержкой, а анимация добавляет число повторений, направление и режим заполнения. Используйте переходы для простых смен состояния, а анимации — для многошаговых или циклических эффектов.",
+        "example": ".btn { transition: background-color 200ms ease, transform 200ms ease; }\n.btn:hover { background-color: #2a5bd7; transform: translateY(-2px); }\n\n@keyframes pulse {\n  0%, 100% { transform: scale(1); }\n  50% { transform: scale(1.08); }\n}\n.badge { animation: pulse 1.5s ease-in-out infinite; }\n\n@media (prefers-reduced-motion: reduce) {\n  .badge { animation: none; }\n}",
+        "explanation_en": "The button smoothly changes color and moves up by two pixels when the mouse is over it, and returns smoothly when it leaves. The badge pulses forever because the keyframes grow it to 108 percent and back, and no user action is needed. The last rule turns the animation off for people who asked their system to reduce motion.",
+        "explanation_ru": "Кнопка плавно меняет цвет и поднимается на два пикселя, когда над ней находится курсор, и плавно возвращается, когда он уходит. Бейдж пульсирует бесконечно, потому что ключевые кадры увеличивают его до 108 процентов и обратно, и действий пользователя не требуется. Последнее правило отключает анимацию для людей, которые попросили систему уменьшить движение.",
+        "tips_en": "List the properties explicitly instead of using transition: all, which animates unexpected changes and hurts performance. Not every property is animatable: display and auto sizes are not. Respect prefers-reduced-motion for users with vestibular disorders.",
+        "tips_ru": "Перечисляйте свойства явно, а не используйте transition: all, который анимирует неожиданные изменения и вредит производительности. Не каждое свойство анимируется: display и размеры auto — нет. Учитывайте prefers-reduced-motion для пользователей с вестибулярными нарушениями.",
+        "terms": [
+            {
+                "term": "transition",
+                "type": "CSS property (Свойство CSS)",
+                "description": "Animates a property change between two states. (Анимирует изменение свойства между двумя состояниями.)"
+            },
+            {
+                "term": "@keyframes",
+                "type": "CSS at-rule (At-правило CSS)",
+                "description": "Defines the steps of an animation. (Определяет шаги анимации.)"
+            },
+            {
+                "term": "Timing function",
+                "type": "Animation setting (Параметр анимации)",
+                "description": "Defines the speed curve of an animation. (Определяет кривую скорости анимации.)"
+            },
+            {
+                "term": "prefers-reduced-motion",
+                "type": "Media feature (Медиахарактеристика)",
+                "description": "Detects that the user wants less animation. (Определяет, что пользователь хочет меньше анимации.)"
+            }
+        ]
+    },
+    {
+        "category": "CSS",
+        "subcategory": "Transitions, transforms и animations",
+        "question": "How do CSS transforms work, and why do they not affect the layout?",
+        "translation": "Как работают CSS-трансформации и почему они не влияют на раскладку?",
+        "answer": "The transform property moves, scales, rotates or skews an element visually using functions such as translate(), scale(), rotate() and skew(). It changes only the painted result: the element keeps its original space in the layout and other elements do not move. transform-origin sets the point around which scaling and rotation happen. Because transforms are usually handled by the GPU compositor, animating them is much cheaper than animating width, height, top or left.",
+        "answer_translation": "Свойство transform визуально перемещает, масштабирует, поворачивает или наклоняет элемент с помощью функций, таких как translate(), scale(), rotate() и skew(). Оно меняет только отрисованный результат: элемент сохраняет своё исходное место в раскладке, а другие элементы не двигаются. transform-origin задаёт точку, вокруг которой происходят масштабирование и поворот. Поскольку трансформации обычно обрабатываются композитором на GPU, их анимация гораздо дешевле анимации width, height, top или left.",
+        "example": ".card { transition: transform 250ms ease; }\n.card:hover { transform: translateY(-4px) scale(1.03); }\n\n.spinner { width: 2rem; height: 2rem; animation: spin 1s linear infinite; }\n@keyframes spin { to { transform: rotate(360deg); } }\n\n.centered {\n  position: absolute;\n  top: 50%;\n  left: 50%;\n  transform: translate(-50%, -50%);\n}",
+        "explanation_en": "On hover the card moves up and grows slightly, but its neighbours stay where they are because the layout is unchanged. The spinner rotates around its center, which is the default transform origin. The last rule centers an absolutely positioned element: top and left move its corner to the middle, and translate pulls it back by half of its own size.",
+        "explanation_ru": "При наведении карточка поднимается и слегка увеличивается, но соседние элементы остаются на месте, потому что раскладка не меняется. Индикатор загрузки вращается вокруг своего центра, который является точкой трансформации по умолчанию. Последнее правило центрирует абсолютно позиционированный элемент: top и left перемещают его угол в середину, а translate возвращает его назад на половину его собственного размера.",
+        "tips_en": "The order of transform functions matters: translate then rotate gives a different result than rotate then translate. A transform creates a stacking context and a containing block for fixed-position descendants. Individual properties translate, rotate and scale are also available in modern browsers.",
+        "tips_ru": "Порядок функций трансформации важен: translate, затем rotate даёт другой результат, чем rotate, затем translate. Трансформация создаёт контекст наложения и содержащий блок для потомков с position: fixed. Отдельные свойства translate, rotate и scale также доступны в современных браузерах.",
+        "terms": [
+            {
+                "term": "transform",
+                "type": "CSS property (Свойство CSS)",
+                "description": "Visually moves, scales, rotates or skews an element. (Визуально перемещает, масштабирует, поворачивает или наклоняет элемент.)"
+            },
+            {
+                "term": "transform-origin",
+                "type": "CSS property (Свойство CSS)",
+                "description": "Sets the point around which a transform is applied. (Задаёт точку, относительно которой применяется трансформация.)"
+            },
+            {
+                "term": "GPU compositing",
+                "type": "Rendering technique (Приём отрисовки)",
+                "description": "Combines layers on the graphics processor. (Объединяет слои на графическом процессоре.)"
+            }
+        ]
+    },
+    {
+        "category": "CSS",
+        "subcategory": "CSS-переменные, современные возможности CSS, архитектура и производительность",
+        "question": "What are CSS custom properties, and how are they different from Sass variables?",
+        "translation": "Что такое пользовательские свойства CSS и чем они отличаются от переменных Sass?",
+        "answer": "CSS custom properties are declared with a double dash, such as --brand, and read with var(). They are live values that take part in the cascade and inheritance, can be redefined for any element or media query, and can be changed at runtime with JavaScript, which makes theming such as dark mode simple. Sass variables are replaced at build time, so they cannot change in the browser. var() accepts a fallback value for the case when the property is not defined.",
+        "answer_translation": "Пользовательские свойства CSS объявляются с двойным дефисом, например --brand, и читаются через var(). Это «живые» значения, которые участвуют в каскаде и наследовании, могут быть переопределены для любого элемента или медиазапроса и изменяться во время выполнения через JavaScript, что упрощает создание тем, например тёмного режима. Переменные Sass заменяются при сборке, поэтому не могут меняться в браузере. var() принимает запасное значение на случай, когда свойство не определено.",
+        "example": ":root { --space: 1rem; --brand: #3366ff; --bg: #fff; --text: #1b1b1b; }\n[data-theme=\"dark\"] { --bg: #121212; --text: #f2f2f2; }\n\nbody { background: var(--bg); color: var(--text); }\n.card { padding: var(--space); border-left: 4px solid var(--brand, royalblue); }\n.card.compact { --space: 0.5rem; }\n\n/* JS: document.documentElement.dataset.theme = \"dark\"; */",
+        "explanation_en": "The values are defined once on the root. Setting data-theme to dark redefines only the color variables, so the whole page switches theme without changing any other rule. The compact card overrides --space for itself and its children only, which shows that custom properties inherit. The fallback royalblue is used if --brand is missing.",
+        "explanation_ru": "Значения определяются один раз в корне. Установка data-theme в dark переопределяет только переменные цвета, поэтому вся страница меняет тему без изменения каких-либо других правил. Компактная карточка переопределяет --space только для себя и своих потомков, что показывает, что пользовательские свойства наследуются. Запасной цвет royalblue используется, если --brand отсутствует.",
+        "tips_en": "Custom properties inherit, so overriding one on a component scopes the change to its subtree, which is the key difference interviewers look for. An invalid var() reference makes the declaration invalid at computed-value time, so supply fallbacks. They cannot be used inside media query conditions.",
+        "tips_ru": "Пользовательские свойства наследуются, поэтому переопределение на компоненте ограничивает изменение его поддеревом, и именно эту ключевую разницу ищут интервьюеры. Недопустимая ссылка var() делает объявление недействительным на этапе вычисления значения, поэтому задавайте запасные значения. Их нельзя использовать внутри условий медиазапросов.",
+        "terms": [
+            {
+                "term": "Custom property",
+                "type": "CSS feature (Возможность CSS)",
+                "description": "A user-defined value that starts with two dashes. (Определяемое пользователем значение, начинающееся с двух дефисов.)"
+            },
+            {
+                "term": "var()",
+                "type": "CSS function (Функция CSS)",
+                "description": "Reads the value of a custom property. (Читает значение пользовательского свойства.)"
+            },
+            {
+                "term": "Theming",
+                "type": "Design technique (Приём проектирования)",
+                "description": "Switching the look of a site by changing shared values. (Смена внешнего вида сайта изменением общих значений.)"
+            },
+            {
+                "term": "Fallback value",
+                "type": "CSS feature (Возможность CSS)",
+                "description": "A value used when a custom property is missing. (Значение, используемое, когда пользовательское свойство отсутствует.)"
+            }
+        ]
+    },
+    {
+        "category": "CSS",
+        "subcategory": "CSS-переменные, современные возможности CSS, архитектура и производительность",
+        "question": "How do you organise CSS in a large project, and what are BEM, utility classes and @layer?",
+        "translation": "Как организовать CSS в большом проекте и что такое BEM, утилитарные классы и @layer?",
+        "answer": "Large CSS stays maintainable when selectors are flat, names are predictable and specificity is controlled. BEM names classes as block__element--modifier, which keeps selectors one class deep and independent from the HTML structure. Utility-first approaches such as Tailwind compose small single-purpose classes, and CSS Modules or scoped styles avoid global collisions. Cascade layers with @layer let you define the order of groups of styles, such as reset, base, components and utilities, regardless of the specificity inside them.",
+        "answer_translation": "Большой CSS остаётся поддерживаемым, когда селекторы плоские, имена предсказуемы, а специфичность контролируется. BEM именует классы как block__element--modifier, что удерживает селекторы на глубине одного класса и делает их независимыми от структуры HTML. Подходы utility-first, такие как Tailwind, составляют стили из небольших классов с одной задачей, а CSS Modules или изолированные стили избегают глобальных конфликтов. Слои каскада через @layer позволяют определять порядок групп стилей, таких как reset, base, components и utilities, независимо от специфичности внутри них.",
+        "example": "@layer reset, base, components, utilities;\n\n@layer components {\n  .card { padding: 1rem; border: 1px solid #ddd; }\n  .card__title { font-size: 1.25rem; }\n  .card--featured { border-color: gold; }\n  .card {\n    &:hover { box-shadow: 0 2px 8px rgb(0 0 0 / 15%); }\n  }\n}\n\n@layer utilities {\n  .mt-0 { margin-top: 0; }\n}",
+        "explanation_en": "The first line fixes the priority of the layers: later layers win. The card follows BEM, where title is an element and featured is a modifier, and all selectors are one class deep. The nested rule adds a hover shadow without repeating the selector. Because utilities is declared last, .mt-0 always overrides component rules without needing !important.",
+        "explanation_ru": "Первая строка фиксирует приоритет слоёв: более поздние слои побеждают. Карточка следует BEM, где title — элемент, а featured — модификатор, и все селекторы имеют глубину один класс. Вложенное правило добавляет тень при наведении без повторения селектора. Поскольку слой utilities объявлен последним, .mt-0 всегда переопределяет правила компонентов без !important.",
+        "tips_en": "Avoid IDs and deep descendant selectors, which raise specificity and couple CSS to markup. There is no single right approach, so choose one convention and apply it consistently. Native CSS nesting is supported by modern browsers, but keep nesting shallow.",
+        "tips_ru": "Избегайте идентификаторов и глубоких селекторов потомков, которые повышают специфичность и привязывают CSS к разметке. Единственно правильного подхода нет, поэтому выберите одно соглашение и применяйте его последовательно. Нативная вложенность CSS поддерживается современными браузерами, но держите вложенность неглубокой.",
+        "terms": [
+            {
+                "term": "BEM",
+                "type": "CSS naming convention (Соглашение об именовании CSS)",
+                "description": "Names classes as block, element and modifier. (Именует классы как блок, элемент и модификатор.)"
+            },
+            {
+                "term": "Utility class",
+                "type": "CSS methodology (Методология CSS)",
+                "description": "A small class that does one styling job. (Небольшой класс, выполняющий одну задачу оформления.)"
+            },
+            {
+                "term": "CSS nesting",
+                "type": "CSS feature (Возможность CSS)",
+                "description": "Writes child rules inside a parent rule. (Записывает дочерние правила внутри родительского правила.)"
+            },
+            {
+                "term": "@layer",
+                "type": "CSS at-rule (At-правило CSS)",
+                "description": "Groups styles into layers with a fixed priority. (Группирует стили в слои с фиксированным приоритетом.)"
+            }
+        ]
+    },
+    {
+        "category": "CSS",
+        "subcategory": "CSS-переменные, современные возможности CSS, архитектура и производительность",
+        "question": "Which CSS changes trigger layout, paint or only compositing, and how do you write performant CSS?",
+        "translation": "Какие изменения CSS запускают раскладку, отрисовку или только композитинг и как писать производительный CSS?",
+        "answer": "When styles change, the browser may need to recalculate layout (reflow), repaint pixels, or only recomposite layers. Changing geometry properties such as width, height, margin or top triggers layout and then paint, changing colors or box-shadow triggers paint, and changing transform and opacity can often be handled by the compositor alone, which is the cheapest. To keep CSS fast, animate transform and opacity, avoid forcing layout in loops, keep selectors simple, and use content-visibility: auto to skip rendering of off-screen sections.",
+        "answer_translation": "Когда стили меняются, браузеру может потребоваться пересчитать раскладку (reflow), перерисовать пиксели или только заново скомпоновать слои. Изменение геометрических свойств, таких как width, height, margin или top, запускает раскладку и затем отрисовку, изменение цветов или box-shadow запускает отрисовку, а изменение transform и opacity часто может обрабатываться одним композитором, что дешевле всего. Чтобы CSS работал быстро, анимируйте transform и opacity, избегайте принудительной раскладки в циклах, делайте селекторы простыми и используйте content-visibility: auto, чтобы пропускать отрисовку секций вне экрана.",
+        "example": "/* Expensive: animates layout properties */\n.panel-slow { transition: height 300ms, margin-left 300ms; }\n\n/* Cheaper: animates composited properties */\n.panel-fast { transition: transform 300ms, opacity 300ms; will-change: transform; }\n\n.section {\n  content-visibility: auto;\n  contain-intrinsic-size: auto 600px;\n}\n.widget { contain: layout paint; }",
+        "explanation_en": "The slow panel changes height and margin, so every animation frame recalculates the layout of the surrounding elements. The fast panel only moves and fades, which the compositor can do on its own. The section is not rendered until it is near the viewport, and its expected height prevents scrollbar jumps. The widget is isolated, so changes inside it do not affect the rest of the page.",
+        "explanation_ru": "Медленная панель меняет высоту и отступ, поэтому на каждом кадре анимации пересчитывается раскладка окружающих элементов. Быстрая панель только перемещается и затухает, что композитор может сделать самостоятельно. Секция не отрисовывается, пока не окажется рядом с областью просмотра, а её ожидаемая высота предотвращает скачки полосы прокрутки. Виджет изолирован, поэтому изменения внутри него не влияют на остальную страницу.",
+        "tips_en": "Use will-change sparingly and only on elements that are about to change, because each layer consumes memory. Selector matching is rarely the bottleneck today, so measure in the Performance panel before optimising. CSS is render-blocking, so remove unused rules and inline only critical CSS.",
+        "tips_ru": "Используйте will-change редко и только для элементов, которые вот-вот изменятся, потому что каждый слой потребляет память. Сопоставление селекторов сегодня редко становится узким местом, поэтому измеряйте на панели Performance перед оптимизацией. CSS блокирует отрисовку, поэтому удаляйте неиспользуемые правила и встраивайте только критический CSS.",
+        "terms": [
+            {
+                "term": "Reflow",
+                "type": "Rendering process (Процесс отрисовки)",
+                "description": "The browser recalculates the layout of elements. (Браузер пересчитывает раскладку элементов.)"
+            },
+            {
+                "term": "Repaint",
+                "type": "Rendering process (Процесс отрисовки)",
+                "description": "The browser redraws the pixels of elements. (Браузер перерисовывает пиксели элементов.)"
+            },
+            {
+                "term": "Compositing",
+                "type": "Rendering process (Процесс отрисовки)",
+                "description": "Combining separate layers into the final image. (Объединение отдельных слоёв в итоговое изображение.)"
+            },
+            {
+                "term": "content-visibility",
+                "type": "CSS property (Свойство CSS)",
+                "description": "Skips rendering of off-screen content. (Пропускает отрисовку содержимого вне экрана.)"
+            }
+        ]
+    }
+]

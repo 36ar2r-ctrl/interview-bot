@@ -1,0 +1,757 @@
+[
+  {
+    "category": "Архитектура и безопасность",
+    "subcategory": "Основы архитектуры программного обеспечения",
+    "question": "What is Separation of Concerns and how does modularity support it?",
+    "translation": "Что такое разделение ответственности (Separation of Concerns) и как модульность его поддерживает?",
+    "answer": "Separation of Concerns means splitting a program into parts where each part deals with one concern, such as validation, business rules, data access or presentation. Modularity puts these parts into modules with clear interfaces, so a change in one concern touches one place. The benefits are easier testing, reuse and parallel work. The risk is over-splitting a small app into many tiny pieces that only add indirection.",
+    "answer_translation": "Разделение ответственности означает деление программы на части, каждая из которых занимается одной заботой: валидацией, бизнес-правилами, доступом к данным или отображением. Модульность помещает эти части в модули с чёткими интерфейсами, поэтому изменение одной заботы затрагивает одно место. Преимущества: проще тестирование, переиспользование и параллельная работа. Риск — чрезмерное дробление небольшого приложения на множество мелких частей, которые лишь добавляют косвенность.",
+    "example": "// Mixed concerns: HTTP, validation, SQL and email in one function\nasync function registerBad(req, res) {\n  if (!req.body.email.includes(\"@\")) return res.status(400).end();\n  await db.query(\"INSERT INTO users(email) VALUES ($1)\", [req.body.email]);\n  await mailer.send(req.body.email, \"Welcome!\");\n  res.status(201).end();\n}\n\n// Separated concerns\nconst validateRegistration = (d) => {\n  if (!d.email?.includes(\"@\")) throw new ValidationError(\"Invalid email\");\n};\n\nclass UserRepository {                          // data access only\n  constructor(db) { this.db = db; }\n  save(email) { return this.db.query(\"INSERT INTO users(email) VALUES ($1)\", [email]); }\n}\n\nclass RegistrationService {                     // business flow only\n  constructor(users, mailer) { this.users = users; this.mailer = mailer; }\n  async register(data) {\n    validateRegistration(data);\n    await this.users.save(data.email);\n    await this.mailer.send(data.email, \"Welcome!\");\n  }\n}\n\n// The HTTP handler only translates request -> service call -> response",
+    "explanation_en": "In registerBad, changing the database or the email provider means editing the HTTP handler, and testing it needs a real server. In the separated version each class has one reason to change: the repository knows SQL, the service knows the registration flow, validation is a plain function. The service receives its collaborators from outside, so tests can pass fakes.",
+    "explanation_ru": "В registerBad смена базы данных или почтового провайдера требует правки HTTP-обработчика, а для теста нужен настоящий сервер. В разделённой версии у каждого класса одна причина для изменения: репозиторий знает SQL, сервис знает процесс регистрации, валидация — обычная функция. Сервис получает зависимости извне, поэтому тесты могут передать подставные объекты.",
+    "tips_en": "Explain the reason, not only the term: separation reduces the cost of change. Show that you know when to stop: a 50-line script does not need five layers.",
+    "tips_ru": "Объясняйте причину, а не только термин: разделение снижает стоимость изменений. Покажите, что знаете, когда остановиться: скрипту на 50 строк не нужны пять слоёв.",
+    "terms": [
+      {
+        "term": "Separation of Concerns",
+        "type": "Design principle (Принцип проектирования)",
+        "description": "Each part of the code handles one concern. (Каждая часть кода отвечает за одну заботу.)"
+      },
+      {
+        "term": "Module",
+        "type": "Architecture unit (Единица архитектуры)",
+        "description": "A cohesive unit of code with a defined interface. (Цельная единица кода с определённым интерфейсом.)"
+      },
+      {
+        "term": "Indirection",
+        "type": "Design cost (Цена проектирования)",
+        "description": "Extra layers between a call and the real work. (Дополнительные слои между вызовом и реальной работой.)"
+      }
+    ]
+  },
+  {
+    "category": "Архитектура и безопасность",
+    "subcategory": "Основы архитектуры программного обеспечения",
+    "question": "What are coupling and cohesion and how do they affect architecture quality?",
+    "translation": "Что такое связанность (coupling) и сплочённость (cohesion) и как они влияют на качество архитектуры?",
+    "answer": "Coupling measures how much one module depends on the internals of another, and cohesion measures how closely the responsibilities inside a module belong together. Good architecture aims for low coupling and high cohesion. Tight coupling makes changes ripple through the system and makes tests hard, while low cohesion produces classes like Utils or Manager that do everything. Coupling cannot be zero, so the goal is to make it explicit and narrow.",
+    "answer_translation": "Связанность измеряет, насколько один модуль зависит от внутреннего устройства другого, а сплочённость — насколько тесно обязанности внутри модуля связаны между собой. Хорошая архитектура стремится к низкой связанности и высокой сплочённости. Сильная связанность заставляет изменения расходиться по системе и затрудняет тесты, а низкая сплочённость порождает классы вроде Utils или Manager, которые делают всё. Связанность не может быть нулевой, поэтому цель — сделать её явной и узкой.",
+    "example": "// Tight coupling: OrderService builds and knows a concrete provider\nclass OrderServiceTight {\n  async pay(order) {\n    const stripe = new StripeClient(process.env.STRIPE_KEY);   // hidden dependency\n    return stripe.charges.create({ amount: order.total * 100 });\n  }\n}\n\n// Loose coupling: depends on a small contract, gets it from outside\nclass OrderService {\n  constructor(paymentGateway) { this.gateway = paymentGateway; }\n  pay(order) { return this.gateway.charge(order.id, order.total); }\n}\n\n// A test double needs no network\nconst fakeGateway = { charge: async (id, total) => ({ ok: true, id, total }) };\nnew OrderService(fakeGateway).pay({ id: \"o1\", total: 20 });",
+    "explanation_en": "OrderServiceTight is coupled to Stripe's API, to the environment variable and to the way amounts are calculated, so switching providers or testing means editing it. OrderService depends only on the idea of a gateway with a charge method. That narrow contract is low coupling, and the class still has one clear job, which is high cohesion.",
+    "explanation_ru": "OrderServiceTight связан с API Stripe, с переменной окружения и со способом расчёта сумм, поэтому смена провайдера или тестирование требуют его правки. OrderService зависит только от идеи шлюза с методом charge. Этот узкий контракт и есть низкая связанность, а у класса при этом остаётся одна ясная задача, то есть высокая сплочённость.",
+    "tips_en": "Give a smell for each: shotgun surgery (one change in many places) points to bad cohesion or coupling, and a god class points to low cohesion. Mention that sharing a database table between services is hidden coupling.",
+    "tips_ru": "Назовите признак для каждого: «хирургия дробовиком» (одно изменение во многих местах) указывает на плохую сплочённость или связанность, а «божественный класс» — на низкую сплочённость. Упомяните, что общая таблица базы данных между сервисами — скрытая связанность.",
+    "terms": [
+      {
+        "term": "Coupling",
+        "type": "Design metric (Метрика проектирования)",
+        "description": "The degree of dependency between modules. (Степень зависимости между модулями.)"
+      },
+      {
+        "term": "Cohesion",
+        "type": "Design metric (Метрика проектирования)",
+        "description": "How well the parts of a module belong together. (Насколько хорошо части модуля подходят друг другу.)"
+      },
+      {
+        "term": "God class",
+        "type": "Anti-pattern (Антипаттерн)",
+        "description": "A class that knows and does too much. (Класс, который знает и делает слишком много.)"
+      }
+    ]
+  },
+  {
+    "category": "Архитектура и безопасность",
+    "subcategory": "Основы архитектуры программного обеспечения",
+    "question": "How are application layers organized and how do the layers interact?",
+    "translation": "Как организуются слои приложения и как они взаимодействуют?",
+    "answer": "A layered architecture groups code by role: presentation (controllers, UI), application or service layer (use cases), domain (business rules) and infrastructure (database, external APIs). Requests flow down and each layer talks only to the layer below through a clear interface. Layers keep concerns apart and make parts replaceable, but they add boilerplate, and pass-through layers in a simple CRUD app are waste.",
+    "answer_translation": "Слоистая архитектура группирует код по ролям: представление (контроллеры, UI), прикладной слой или сервисы (сценарии использования), домен (бизнес-правила) и инфраструктура (база данных, внешние API). Запросы идут вниз, и каждый слой общается только со слоем ниже через чёткий интерфейс. Слои разделяют заботы и делают части заменяемыми, но добавляют шаблонный код, а слои-прокладки в простом CRUD-приложении — это лишние затраты.",
+    "example": "src/\n  presentation/   orders.controller.js     HTTP <-> DTO, no business rules\n  application/    placeOrder.js            use case: orchestrates steps\n  domain/         order.js                 rules: totals, status transitions\n  infrastructure/ order.repository.js      SQL, queues, external APIs\n\n// presentation: translate and delegate\napp.post(\"/orders\", async (req, res) => {\n  const dto = { userId: req.user.id, items: req.body.items };   // not the raw body\n  const order = await placeOrder(dto, { orders });              // application layer\n  res.status(201).json({ id: order.id, total: order.total });   // response DTO\n});\n\n// application: no HTTP, no SQL\nasync function placeOrder(dto, { orders }) {\n  const order = Order.create(dto.userId, dto.items);            // domain rules\n  await orders.save(order);                                     // via interface\n  return order;\n}",
+    "explanation_en": "The controller converts HTTP into a plain DTO and back, so it contains no business rules. The use case coordinates the steps and does not know whether the data goes to SQL or a queue. The domain object enforces the rules, and the infrastructure implements saving. A common rule is that a lower layer never imports a higher one, and the domain does not know about HTTP.",
+    "explanation_ru": "Контроллер преобразует HTTP в простой DTO и обратно, поэтому бизнес-правил в нём нет. Сценарий использования координирует шаги и не знает, уходят ли данные в SQL или в очередь. Доменный объект обеспечивает правила, а инфраструктура реализует сохранение. Общее правило: нижний слой никогда не импортирует верхний, а домен ничего не знает о HTTP.",
+    "tips_en": "Describe a request path through the layers on a whiteboard. Mention the cost: the number of layers should match the problem. Know the difference between a strict layered style and clean or hexagonal architecture, where dependencies point towards the domain.",
+    "tips_ru": "Опишите путь запроса через слои на доске. Упомяните цену: число слоёв должно соответствовать задаче. Знайте разницу между строгой слоистой архитектурой и чистой или гексагональной, где зависимости направлены к домену.",
+    "terms": [
+      {
+        "term": "Layered architecture",
+        "type": "Architectural style (Архитектурный стиль)",
+        "description": "Organizes code into layers with directed dependencies. (Организует код в слои с направленными зависимостями.)"
+      },
+      {
+        "term": "Use case",
+        "type": "Application concept (Прикладное понятие)",
+        "description": "One business action coordinated by the application layer. (Одно бизнес-действие, координируемое прикладным слоем.)"
+      },
+      {
+        "term": "DTO",
+        "type": "Data object (Объект данных)",
+        "description": "A simple object used to move data between layers. (Простой объект для передачи данных между слоями.)"
+      }
+    ]
+  },
+  {
+    "category": "Архитектура и безопасность",
+    "subcategory": "Основы архитектуры программного обеспечения",
+    "question": "How do you design module boundaries and manage dependencies?",
+    "translation": "Как проектировать границы модулей и управлять зависимостями?",
+    "answer": "Draw boundaries around business capabilities, such as billing or catalog, rather than technical types. Each module exposes a small public API and hides its internals, so other modules cannot reach into it. Dependencies should point in one direction, without cycles, and high-level policy should depend on abstractions, not on low-level details (dependency inversion). Boundaries can be enforced by tools, not only by agreement.",
+    "answer_translation": "Проводите границы вокруг бизнес-возможностей, например биллинга или каталога, а не вокруг технических типов. Каждый модуль предоставляет небольшой публичный API и скрывает внутреннее устройство, чтобы другие модули не могли в него залезть. Зависимости должны быть направлены в одну сторону без циклов, а политика высокого уровня должна зависеть от абстракций, а не от низкоуровневых деталей (инверсия зависимостей). Границы можно обеспечивать инструментами, а не только договорённостью.",
+    "example": "// src/modules/billing/index.js  - the ONLY file other modules may import\nexport { createInvoice } from \"./createInvoice.js\";\n// everything else in billing/internal/ stays private\n\n// .eslintrc.cjs - make the rule executable\nmodule.exports = {\n  plugins: [\"import\"],\n  rules: {\n    \"import/no-restricted-paths\": [\"error\", { zones: [\n      // nobody outside billing may reach into its internals\n      { target: \"./src/modules/orders\", from: \"./src/modules/billing/internal\" },\n      // the domain must not depend on infrastructure\n      { target: \"./src/domain\", from: \"./src/infrastructure\" },\n    ]}],\n  },\n};",
+    "explanation_en": "The index file is the module's public API: orders can call createInvoice but cannot import billing/internal. The ESLint zones turn this convention into a failing build when someone breaks it. The second zone enforces the direction of dependency: the domain never imports infrastructure, so infrastructure implements interfaces defined by the domain. Alternatives are dependency-cruiser or separate packages.",
+    "explanation_ru": "Индексный файл — публичный API модуля: orders может вызвать createInvoice, но не может импортировать billing/internal. Зоны ESLint превращают соглашение в падающую сборку, если кто-то его нарушает. Вторая зона обеспечивает направление зависимостей: домен никогда не импортирует инфраструктуру, а инфраструктура реализует интерфейсы, определённые доменом. Альтернативы — dependency-cruiser или отдельные пакеты.",
+    "tips_en": "Say that a well-bounded modular monolith is often a better first step than microservices, and good boundaries make a later split possible. Name the smell of circular dependencies and how to break them: extract a shared abstraction or invert one direction.",
+    "tips_ru": "Скажите, что хорошо разграниченный модульный монолит часто лучший первый шаг, чем микросервисы, а хорошие границы делают возможным последующее разделение. Назовите признак циклических зависимостей и способ их разорвать: выделить общую абстракцию или инвертировать одно направление.",
+    "terms": [
+      {
+        "term": "Public API",
+        "type": "Module interface (Интерфейс модуля)",
+        "description": "The only surface a module offers to others. (Единственная поверхность, которую модуль предлагает другим.)"
+      },
+      {
+        "term": "Dependency inversion",
+        "type": "Design principle (Принцип проектирования)",
+        "description": "High-level code depends on abstractions, not details. (Код высокого уровня зависит от абстракций, а не от деталей.)"
+      },
+      {
+        "term": "Modular monolith",
+        "type": "Architectural style (Архитектурный стиль)",
+        "description": "One deployable app divided into strict modules. (Одно развёртываемое приложение, разделённое на строгие модули.)"
+      }
+    ]
+  },
+  {
+    "category": "Архитектура и безопасность",
+    "subcategory": "Принципы проектирования и паттерны",
+    "question": "What are the SOLID principles and how are they applied in practice?",
+    "translation": "Что такое принципы SOLID и как они применяются на практике?",
+    "answer": "SOLID is five design principles: Single Responsibility (one reason to change), Open/Closed (extend behavior without editing existing code), Liskov Substitution (subtypes must work wherever the base type is expected), Interface Segregation (small, focused interfaces) and Dependency Inversion (depend on abstractions). They are guidelines that reduce coupling, not laws, and applying them to tiny code can cause needless abstraction.",
+    "answer_translation": "SOLID — это пять принципов проектирования: Single Responsibility (одна причина для изменения), Open/Closed (расширять поведение без правки существующего кода), Liskov Substitution (подтипы должны работать везде, где ожидается базовый тип), Interface Segregation (небольшие целевые интерфейсы) и Dependency Inversion (зависеть от абстракций). Это рекомендации, снижающие связанность, а не законы, и применение их к крошечному коду может породить лишние абстракции.",
+    "example": "<?php\n// ISP + LSP: split the interface so no class is forced to fake a method\ninterface Reader { public function read(string $key): ?string; }\ninterface Writer { public function write(string $key, string $value): void; }\n\nfinal class ConfigFile implements Reader {          // read-only: no write() to throw from\n    public function __construct(private array $data) {}\n    public function read(string $key): ?string { return $this->data[$key] ?? null; }\n}\n\nfinal class MemoryCache implements Reader, Writer {\n    private array $items = [];\n    public function read(string $key): ?string { return $this->items[$key] ?? null; }\n    public function write(string $key, string $value): void { $this->items[$key] = $value; }\n}\n\n// DIP: the service needs only the ability to read\nfinal class ReportService {\n    public function __construct(private Reader $source) {}\n    public function title(): string { return strtoupper($this->source->read('title') ?? 'untitled'); }\n}\n\necho (new ReportService(new ConfigFile(['title' => 'sales'])))->title();   // SALES",
+    "explanation_en": "If one big Storage interface had read, write and delete, ConfigFile would have to throw on write, which breaks Liskov: it could not replace a normal Storage. Splitting into Reader and Writer (ISP) keeps every implementation honest. ReportService depends on the small Reader abstraction (DIP), so it works with a file, a cache or a test fake. Adding another reader needs no edits to ReportService, which is Open/Closed, and the class only builds the title, which is SRP.",
+    "explanation_ru": "Если бы у одного большого интерфейса Storage были read, write и delete, ConfigFile пришлось бы выбрасывать исключение при записи, что нарушает Liskov: он не смог бы заменить обычный Storage. Разделение на Reader и Writer (ISP) сохраняет честность каждой реализации. ReportService зависит от небольшой абстракции Reader (DIP), поэтому работает с файлом, кэшем или тестовой заглушкой. Добавление нового источника не требует правок ReportService, это Open/Closed, а класс только формирует заголовок, это SRP.",
+    "tips_en": "Do not recite the letters only: give one concrete example for each principle. Know that LSP is the one that is violated most often, for example by a subclass that throws NotImplemented. Admit that blind application leads to over-engineering.",
+    "tips_ru": "Не ограничивайтесь перечислением букв: приведите конкретный пример для каждого принципа. Знайте, что LSP нарушается чаще всего, например подклассом, выбрасывающим NotImplemented. Признайте, что слепое применение ведёт к переусложнению.",
+    "terms": [
+      {
+        "term": "SOLID",
+        "type": "Principle set (Набор принципов)",
+        "description": "Five principles for maintainable object-oriented design. (Пять принципов для сопровождаемого объектно-ориентированного проектирования.)"
+      },
+      {
+        "term": "Liskov Substitution",
+        "type": "Design principle (Принцип проектирования)",
+        "description": "A subtype can replace its base type without breaking behavior. (Подтип может заменить базовый тип без нарушения поведения.)"
+      },
+      {
+        "term": "Interface Segregation",
+        "type": "Design principle (Принцип проектирования)",
+        "description": "Clients should not depend on methods they do not use. (Клиенты не должны зависеть от методов, которые они не используют.)"
+      }
+    ]
+  },
+  {
+    "category": "Архитектура и безопасность",
+    "subcategory": "Принципы проектирования и паттерны",
+    "question": "When is composition preferable to inheritance?",
+    "translation": "Когда композиция предпочтительнее наследования?",
+    "answer": "Inheritance models an is-a relationship and ties the subclass to its parent's implementation, so changes in the base class can break children. Composition builds objects from smaller parts that they have, and behavior can be swapped or combined at runtime. Prefer composition when behaviors vary independently, when you would need multiple inheritance, or when the subclass would only reuse code. Inheritance is fine for a true is-a relation and for framework extension points.",
+    "answer_translation": "Наследование моделирует отношение «является» и привязывает подкласс к реализации родителя, поэтому изменения в базовом классе могут сломать потомков. Композиция строит объекты из более мелких частей, которые у них есть, а поведение можно заменять или комбинировать во время выполнения. Предпочитайте композицию, когда поведения изменяются независимо, когда понадобилось бы множественное наследование или когда подкласс лишь переиспользовал бы код. Наследование уместно для настоящего отношения «является» и точек расширения фреймворка.",
+    "example": "// Inheritance: every format x destination needs a class\n// CsvEmailExporter, CsvFileExporter, JsonEmailExporter, JsonFileExporter ...\n\n// Composition: two small parts, combined freely\nclass Exporter {\n  constructor(formatter, sink) { this.formatter = formatter; this.sink = sink; }\n  export(rows) { return this.sink.send(this.formatter.format(rows)); }\n}\n\nconst csv = { format: (rows) => rows.map((r) => r.join(\",\")).join(\"\\n\") };\nconst json = { format: (rows) => JSON.stringify(rows) };\nconst consoleSink = { send: (text) => console.log(text) };\n\nnew Exporter(csv, consoleSink).export([[1, 2], [3, 4]]);   // 1,2 \\n 3,4\nnew Exporter(json, consoleSink).export([[1, 2]]);          // [[1,2]]",
+    "explanation_en": "With inheritance, 3 formats and 3 destinations need 9 subclasses and any change to shared behavior touches many of them. With composition there are 3 + 3 small parts, and the Exporter simply combines them. A new format is one more object, and no existing class is edited. The parts can also be tested separately.",
+    "explanation_ru": "При наследовании 3 формата и 3 назначения требуют 9 подклассов, а любое изменение общего поведения затрагивает многие из них. При композиции есть 3 + 3 небольшие части, а Exporter просто их комбинирует. Новый формат — это ещё один объект, и ни один существующий класс не правится. Части также можно тестировать отдельно.",
+    "tips_en": "Use the phrase has-a versus is-a, and name the problem with deep hierarchies: fragile base class. Show balance: say when you still use inheritance, for example a custom Error subclass or a framework base controller.",
+    "tips_ru": "Используйте формулировку «имеет» против «является» и назовите проблему глубоких иерархий: хрупкий базовый класс. Покажите баланс: скажите, когда всё же используете наследование, например в собственном подклассе Error или базовом контроллере фреймворка.",
+    "terms": [
+      {
+        "term": "Composition",
+        "type": "Design technique (Приём проектирования)",
+        "description": "Builds behavior by combining objects that an object has. (Строит поведение, комбинируя объекты, которые есть у объекта.)"
+      },
+      {
+        "term": "Fragile base class",
+        "type": "Design problem (Проблема проектирования)",
+        "description": "A change in a parent breaks subclasses unexpectedly. (Изменение в родителе неожиданно ломает подклассы.)"
+      },
+      {
+        "term": "Is-a relationship",
+        "type": "Modeling term (Термин моделирования)",
+        "description": "A subtype truly is a kind of its parent. (Подтип действительно является разновидностью своего родителя.)"
+      }
+    ]
+  },
+  {
+    "category": "Архитектура и безопасность",
+    "subcategory": "Принципы проектирования и паттерны",
+    "question": "What is the Strategy pattern and how does it select behavior at runtime?",
+    "translation": "Что такое паттерн Strategy и как он выбирает поведение во время выполнения?",
+    "answer": "Strategy defines a family of interchangeable algorithms behind one interface and lets the caller choose one at runtime. The context calls the strategy without knowing which one it is, so adding a new algorithm does not change existing code and a growing if/else or switch disappears. It fits rules that vary, such as pricing, shipping, validation or sorting. For only two stable options a simple conditional is enough.",
+    "answer_translation": "Strategy определяет семейство взаимозаменяемых алгоритмов за одним интерфейсом и позволяет вызывающему коду выбрать один из них во время выполнения. Контекст вызывает стратегию, не зная, какая именно это стратегия, поэтому добавление нового алгоритма не меняет существующий код, а разрастающийся if/else или switch исчезает. Паттерн подходит для изменяющихся правил: цен, доставки, валидации или сортировки. Для двух стабильных вариантов достаточно простого условия.",
+    "example": "const shippingStrategies = {\n  standard: (kg) => 5 + kg * 0.5,\n  express: (kg) => 12 + kg * 1.2,\n  pickup: () => 0,\n};\n\nfunction shippingCost(method, weightKg) {\n  if (!Object.hasOwn(shippingStrategies, method)) {\n    throw new Error(`Unknown shipping method: ${method}`);\n  }\n  return shippingStrategies[method](weightKg);\n}\n\nconsole.log(shippingCost(\"standard\", 2)); // 6\nconsole.log(shippingCost(\"express\", 2));  // 14.4\nconsole.log(shippingCost(\"pickup\", 2));   // 0\n// shippingCost(\"drone\", 2) -> Error: Unknown shipping method: drone",
+    "explanation_en": "Each strategy is a function with the same signature, and the map is the registry. The method string comes from the user's choice at runtime, and shippingCost does not contain any pricing rule. Adding drone delivery means adding one entry, with no change to the checkout code. Object.hasOwn protects against keys such as constructor, and unknown methods fail clearly.",
+    "explanation_ru": "Каждая стратегия — функция с одной сигнатурой, а таблица служит реестром. Строка method приходит из выбора пользователя во время выполнения, а shippingCost не содержит ценовых правил. Добавление доставки дроном — это одна новая запись без изменений в коде оформления заказа. Object.hasOwn защищает от ключей вроде constructor, а неизвестные методы дают понятную ошибку.",
+    "tips_en": "Say that in JavaScript a strategy can be a function, while in PHP or Java it is usually an interface with several classes. Link it to Open/Closed. Distinguish it from State: Strategy is chosen by the client, State changes by itself.",
+    "tips_ru": "Скажите, что в JavaScript стратегия может быть функцией, а в PHP или Java это обычно интерфейс с несколькими классами. Свяжите с Open/Closed. Отличайте от State: Strategy выбирает клиент, а State меняется сам.",
+    "terms": [
+      {
+        "term": "Strategy pattern",
+        "type": "Behavioral pattern (Поведенческий паттерн)",
+        "description": "Makes algorithms interchangeable behind one interface. (Делает алгоритмы взаимозаменяемыми за одним интерфейсом.)"
+      },
+      {
+        "term": "Context",
+        "type": "Pattern role (Роль паттерна)",
+        "description": "The object that uses a strategy. (Объект, который использует стратегию.)"
+      },
+      {
+        "term": "Open/Closed",
+        "type": "Design principle (Принцип проектирования)",
+        "description": "Open for extension, closed for modification. (Открыт для расширения, закрыт для изменения.)"
+      }
+    ]
+  },
+  {
+    "category": "Архитектура и безопасность",
+    "subcategory": "Принципы проектирования и паттерны",
+    "question": "What are the Factory and Observer patterns and where are they used?",
+    "translation": "Что такое паттерны Factory и Observer и где они применяются?",
+    "answer": "A Factory creates objects so that callers do not depend on concrete classes or construction details, which is useful when the type depends on configuration or input, for example choosing an email or SMS notifier. Observer lets objects subscribe to events from a subject and react without the subject knowing them, which suits UI events and domain events such as order paid. Both reduce coupling, but too many observers make the flow hard to trace.",
+    "answer_translation": "Factory создаёт объекты так, что вызывающий код не зависит от конкретных классов и деталей конструирования, что полезно, когда тип зависит от конфигурации или ввода, например при выборе email- или SMS-уведомителя. Observer позволяет объектам подписываться на события источника и реагировать, а источник их не знает, что подходит для UI-событий и доменных событий вроде «заказ оплачен». Оба паттерна снижают связанность, но слишком много наблюдателей затрудняют отслеживание потока.",
+    "example": "// Factory: callers ask for a capability, not for a class\nfunction createNotifier(type) {\n  switch (type) {\n    case \"email\": return { send: (to, msg) => console.log(`email to ${to}: ${msg}`) };\n    case \"sms\":   return { send: (to, msg) => console.log(`sms to ${to}: ${msg}`) };\n    default: throw new Error(`Unsupported notifier: ${type}`);\n  }\n}\n\n// Observer: a tiny event bus\nclass EventBus {\n  #handlers = new Map();\n  on(event, fn) {\n    this.#handlers.set(event, [...(this.#handlers.get(event) ?? []), fn]);\n  }\n  emit(event, payload) {\n    for (const fn of this.#handlers.get(event) ?? []) fn(payload);\n  }\n}\n\nconst bus = new EventBus();\nconst notifier = createNotifier(\"email\");\nbus.on(\"order.paid\", (o) => notifier.send(o.user, `Order ${o.id} paid`));\nbus.on(\"order.paid\", (o) => console.log(`stock reserved for ${o.id}`));\n\nbus.emit(\"order.paid\", { id: 7, user: \"anna@example.com\" });\n// email to anna@example.com: Order 7 paid\n// stock reserved for 7",
+    "explanation_en": "createNotifier hides which concrete notifier is built, so the type could come from config, and an unknown type fails early. The bus keeps lists of handlers per event name. The code that emits order.paid does not know that an email and a stock reservation will happen, so new reactions are added by subscribing, without changing the payment code.",
+    "explanation_ru": "createNotifier скрывает, какой именно уведомитель создаётся, поэтому тип может приходить из конфигурации, а неизвестный тип приводит к ранней ошибке. Шина хранит списки обработчиков по имени события. Код, который вызывает order.paid, не знает, что будут отправлены письмо и резерв на складе, поэтому новые реакции добавляются подпиской без изменения кода оплаты.",
+    "tips_en": "Do not describe these as only textbook UML: name real uses such as DOM addEventListener and Node EventEmitter for Observer. For Observer mention the pitfalls: memory leaks from forgotten unsubscribes and errors in one handler affecting others.",
+    "tips_ru": "Не описывайте их лишь как учебную UML-схему: назовите реальные применения, например DOM addEventListener и Node EventEmitter для Observer. Для Observer упомяните подводные камни: утечки памяти из-за забытых отписок и влияние ошибки одного обработчика на остальных.",
+    "terms": [
+      {
+        "term": "Factory",
+        "type": "Creational pattern (Порождающий паттерн)",
+        "description": "Creates objects without exposing construction details. (Создаёт объекты, не раскрывая детали конструирования.)"
+      },
+      {
+        "term": "Observer",
+        "type": "Behavioral pattern (Поведенческий паттерн)",
+        "description": "Notifies subscribers when an event occurs. (Уведомляет подписчиков при наступлении события.)"
+      },
+      {
+        "term": "Event bus",
+        "type": "Messaging structure (Структура обмена сообщениями)",
+        "description": "Routes events to subscribed handlers. (Направляет события подписанным обработчикам.)"
+      }
+    ]
+  },
+  {
+    "category": "Архитектура и безопасность",
+    "subcategory": "Архитектура распределённых систем",
+    "question": "What is Event-Driven Architecture and how do components exchange events?",
+    "translation": "Что такое событийно-ориентированная архитектура (Event-Driven Architecture) и как компоненты обмениваются событиями?",
+    "answer": "In Event-Driven Architecture a component publishes an event, a fact that something happened such as OrderPlaced, and other components react to it independently. Producers do not know their consumers, so services are loosely coupled and can be added without changing the publisher. The costs are harder debugging, no immediate result, possible duplicates and out-of-order delivery, and data that is only eventually consistent. Events are not commands: an event reports the past, a command asks for an action.",
+    "answer_translation": "В событийно-ориентированной архитектуре компонент публикует событие — факт того, что что-то произошло, например OrderPlaced, а другие компоненты реагируют на него независимо. Производители не знают своих потребителей, поэтому сервисы слабо связаны, и новые можно добавлять без изменения издателя. Цена: сложнее отладка, нет немедленного результата, возможны дубликаты и нарушение порядка доставки, а данные согласуются лишь в конечном счёте. События — не команды: событие сообщает о прошлом, команда просит выполнить действие.",
+    "example": "// An event: an immutable fact, named in the past tense\nconst event = {\n  id: \"evt_7f3a\",                       // unique id, used for deduplication\n  type: \"OrderPlaced\",\n  occurredAt: \"2026-12-03T10:15:00Z\",\n  data: { orderId: \"o-1001\", userId: \"u-42\", total: 59.9 },\n};\n\n// Inventory service: reacts without the Orders service knowing about it\nconst processed = new Set();            // in production: a table in the database\n\nasync function onOrderPlaced(evt) {\n  if (processed.has(evt.id)) return;    // duplicate delivery is normal: be idempotent\n  await reserveStock(evt.data.orderId);\n  processed.add(evt.id);\n}\n// Email and Analytics services subscribe to the same event independently.",
+    "explanation_en": "The Orders service only announces the fact and moves on. Inventory, email and analytics each subscribe on their own, so adding a fourth consumer requires no change to Orders. Because brokers usually deliver at least once, the consumer checks the event id and ignores repeats, so the same event can be safely handled twice.",
+    "explanation_ru": "Сервис Orders лишь объявляет факт и идёт дальше. Склад, почта и аналитика подписываются независимо, поэтому добавление четвёртого потребителя не требует изменений в Orders. Так как брокеры обычно доставляют сообщения как минимум один раз, потребитель проверяет id события и игнорирует повторы, чтобы одно и то же событие можно было безопасно обработать дважды.",
+    "tips_en": "Mention that EDA is not required for every project: a monolith with direct calls is simpler and easier to debug. Name the three hard parts: ordering, duplicates and observability, and say you would add correlation ids and a dead-letter queue.",
+    "tips_ru": "Упомяните, что EDA нужна не каждому проекту: монолит с прямыми вызовами проще и легче отлаживается. Назовите три сложные части: порядок, дубликаты и наблюдаемость — и скажите, что добавите идентификаторы корреляции и очередь недоставленных сообщений.",
+    "terms": [
+      {
+        "term": "Event",
+        "type": "Message type (Тип сообщения)",
+        "description": "A fact that something has already happened. (Факт того, что что-то уже произошло.)"
+      },
+      {
+        "term": "Idempotency",
+        "type": "Reliability property (Свойство надёжности)",
+        "description": "Handling the same message twice has the same effect as once. (Повторная обработка сообщения даёт тот же эффект, что и однократная.)"
+      },
+      {
+        "term": "Loose coupling",
+        "type": "Design property (Свойство проектирования)",
+        "description": "Components depend on events, not on each other. (Компоненты зависят от событий, а не друг от друга.)"
+      }
+    ]
+  },
+  {
+    "category": "Архитектура и безопасность",
+    "subcategory": "Архитектура распределённых систем",
+    "question": "What are message brokers and how do they enable asynchronous communication?",
+    "translation": "Что такое брокеры сообщений и как они обеспечивают асинхронное взаимодействие сервисов?",
+    "answer": "A message broker such as RabbitMQ, Kafka or Amazon SQS sits between producers and consumers and stores messages until they are processed. The producer returns immediately, the consumer works at its own speed, and the broker smooths traffic spikes and survives a temporary consumer outage. Key concepts are acknowledgements, retries, dead-letter queues and at-least-once delivery, which means consumers must be idempotent. The costs are one more component to run and eventual results.",
+    "answer_translation": "Брокер сообщений, например RabbitMQ, Kafka или Amazon SQS, находится между производителями и потребителями и хранит сообщения до их обработки. Производитель возвращается сразу, потребитель работает в своём темпе, а брокер сглаживает пики нагрузки и переживает временную недоступность потребителя. Ключевые понятия: подтверждения, повторные попытки, очереди недоставленных сообщений и доставка как минимум один раз, из-за чего потребители должны быть идемпотентными. Цена — ещё один компонент для эксплуатации и результаты с задержкой.",
+    "example": "const amqp = require(\"amqplib\");\n\nasync function startEmailWorker() {\n  const conn = await amqp.connect(process.env.AMQP_URL);   // from config, not hardcoded\n  const ch = await conn.createChannel();\n\n  await ch.assertQueue(\"emails.dlq\", { durable: true });    // dead-letter queue\n  await ch.assertQueue(\"emails\", {\n    durable: true,\n    arguments: {\n      \"x-dead-letter-exchange\": \"\",                         // default exchange\n      \"x-dead-letter-routing-key\": \"emails.dlq\",            // rejected -> DLQ\n    },\n  });\n  await ch.prefetch(10);                                    // backpressure\n\n  await ch.consume(\"emails\", async (msg) => {\n    try {\n      await sendEmail(JSON.parse(msg.content.toString()));\n      ch.ack(msg);                                          // done: remove it\n    } catch (err) {\n      ch.nack(msg, false, false);                           // give up: to the DLQ\n    }\n  });\n}",
+    "explanation_en": "The queue is durable, so messages survive a broker restart. prefetch(10) limits unacknowledged messages per worker so a slow worker is not flooded. A message is removed only after ack, so if the worker crashes, the broker redelivers it. After a failure the message goes to emails.dlq for inspection instead of blocking the queue. In production add a retry counter or delay before dead-lettering.",
+    "explanation_ru": "Очередь устойчивая (durable), поэтому сообщения переживают перезапуск брокера. prefetch(10) ограничивает число неподтверждённых сообщений на воркера, чтобы медленный воркер не был завален. Сообщение удаляется только после ack, поэтому при падении воркера брокер доставит его повторно. После сбоя сообщение попадает в emails.dlq для разбора, а не блокирует очередь. В продакшне добавьте счётчик повторов или задержку перед отправкой в DLQ.",
+    "tips_en": "Compare tools at the right level: RabbitMQ is a smart broker with routing and queues, Kafka is a distributed log with retention and replay. Do not promise exactly-once delivery: say at-least-once plus idempotent consumers.",
+    "tips_ru": "Сравнивайте инструменты на нужном уровне: RabbitMQ — умный брокер с маршрутизацией и очередями, Kafka — распределённый лог с хранением и повторным чтением. Не обещайте доставку ровно один раз: говорите «как минимум один раз» плюс идемпотентные потребители.",
+    "terms": [
+      {
+        "term": "Message broker",
+        "type": "Middleware (Промежуточное ПО)",
+        "description": "Stores and routes messages between services. (Хранит и маршрутизирует сообщения между сервисами.)"
+      },
+      {
+        "term": "Dead-letter queue",
+        "type": "Reliability mechanism (Механизм надёжности)",
+        "description": "Holds messages that could not be processed. (Хранит сообщения, которые не удалось обработать.)"
+      },
+      {
+        "term": "Acknowledgement",
+        "type": "Delivery signal (Сигнал доставки)",
+        "description": "The consumer confirms that processing succeeded. (Потребитель подтверждает успешную обработку.)"
+      }
+    ]
+  },
+  {
+    "category": "Архитектура и безопасность",
+    "subcategory": "Архитектура распределённых систем",
+    "question": "What is CQRS and when is it justified?",
+    "translation": "Что такое CQRS и когда он оправдан?",
+    "answer": "CQRS (Command Query Responsibility Segregation) separates the model that changes data (commands) from the model that reads it (queries). Writes enforce business rules, while reads use a shape optimized for screens, often denormalized and updated from events. It helps when reads and writes have very different load or shape. It adds complexity and usually eventual consistency between the two sides, so it is not justified for ordinary CRUD.",
+    "answer_translation": "CQRS (Command Query Responsibility Segregation) разделяет модель, изменяющую данные (команды), и модель, читающую их (запросы). Запись обеспечивает бизнес-правила, а чтение использует форму, оптимизированную под экраны, часто денормализованную и обновляемую из событий. Подход помогает, когда у чтения и записи сильно различаются нагрузка или форма данных. Он добавляет сложность и обычно согласованность в конечном счёте между сторонами, поэтому для обычного CRUD не оправдан.",
+    "example": "// WRITE side: validates and changes state, returns nothing but an id\nasync function placeOrder(cmd, { orders, bus }) {\n  if (cmd.items.length === 0) throw new Error(\"Empty order\");\n  const order = { id: cmd.id, userId: cmd.userId, items: cmd.items, status: \"placed\" };\n  await orders.save(order);\n  await bus.publish({ type: \"OrderPlaced\", data: order });\n  return order.id;\n}\n\n// READ side: a denormalized view built for the \"My orders\" screen\nconst orderSummaries = new Map();\n\nfunction onOrderPlaced(evt) {                         // projection\n  const o = evt.data;\n  orderSummaries.set(o.id, { id: o.id, itemCount: o.items.length, status: o.status });\n}\n\nasync function getOrderSummary(id) {                  // query: no rules, no changes\n  return orderSummaries.get(id) ?? null;\n}",
+    "explanation_en": "The command checks business rules and persists the order, then publishes an event. The projection listens to the event and updates a flat summary that a screen can load without joins. The query only reads. Between the write and the projection there is a short delay, so a query right after a command may not see the change yet, and the UI must handle that.",
+    "explanation_ru": "Команда проверяет бизнес-правила и сохраняет заказ, а затем публикует событие. Проекция слушает событие и обновляет плоскую сводку, которую экран может загрузить без соединений. Запрос только читает. Между записью и проекцией есть небольшая задержка, поэтому запрос сразу после команды может ещё не увидеть изменение, и интерфейс должен это учитывать.",
+    "tips_en": "Say clearly that CQRS does not require event sourcing or two databases: even separate read and write models in one database count. Give a justification case, for example heavy reporting queries slowing down transactions.",
+    "tips_ru": "Скажите прямо, что CQRS не требует event sourcing или двух баз данных: даже раздельные модели чтения и записи в одной базе — это CQRS. Приведите оправдывающий случай, например тяжёлые отчётные запросы, замедляющие транзакции.",
+    "terms": [
+      {
+        "term": "CQRS",
+        "type": "Architectural pattern (Архитектурный паттерн)",
+        "description": "Separates the write model from the read model. (Разделяет модель записи и модель чтения.)"
+      },
+      {
+        "term": "Projection",
+        "type": "Read model builder (Построитель модели чтения)",
+        "description": "Turns events into a query-friendly view. (Превращает события в удобное для запросов представление.)"
+      },
+      {
+        "term": "Denormalization",
+        "type": "Data design technique (Приём проектирования данных)",
+        "description": "Stores data in the shape in which it is read. (Хранит данные в той форме, в которой их читают.)"
+      }
+    ]
+  },
+  {
+    "category": "Архитектура и безопасность",
+    "subcategory": "Архитектура распределённых систем",
+    "question": "Why does eventual consistency appear in distributed systems and what are its consequences?",
+    "translation": "Почему в распределённых системах возникает согласованность в конечном счёте (eventual consistency) и каковы её последствия?",
+    "answer": "Eventual consistency means that replicas or services may disagree for a short time but converge to the same state if no new updates arrive. It appears because of replication lag, asynchronous messaging and caches, and because networks can fail, so a system often chooses availability over instant agreement. Consequences are stale reads, lost read-your-writes, concurrent conflicts and the need for idempotent handlers and compensating actions instead of one global transaction.",
+    "answer_translation": "Согласованность в конечном счёте означает, что реплики или сервисы могут какое-то время расходиться, но придут к одному состоянию, если новые обновления не поступают. Она возникает из-за задержки репликации, асинхронных сообщений и кэшей, а также потому что сети могут отказывать, поэтому система часто выбирает доступность вместо мгновенного согласия. Последствия: устаревшие чтения, потеря «чтения своих записей», конкурентные конфликты и необходимость идемпотентных обработчиков и компенсирующих действий вместо одной глобальной транзакции.",
+    "example": "// Reads go to a replica, which may lag behind the primary by milliseconds or more.\n// Read-your-writes: after a user changes something, read from the primary for a while.\nconst recentWrites = new Map();                       // userId -> timestamp\n\nasync function updateProfile(userId, data, { primary }) {\n  await primary.saveProfile(userId, data);\n  recentWrites.set(userId, Date.now());\n}\n\nasync function getProfile(userId, { primary, replica }) {\n  const wroteAt = recentWrites.get(userId);\n  const justWrote = wroteAt !== undefined && Date.now() - wroteAt < 5000;\n  return (justWrote ? primary : replica).findProfile(userId);\n}\n\n// Saga idea for multi-service flows: no global transaction, so every step\n// has a compensating action: reserveStock <-> releaseStock, charge <-> refund.",
+    "explanation_en": "A replica read right after a write could return the old profile and the user would think the save failed. The code remembers recent writers and sends their reads to the primary for five seconds, which is a practical fix for read-your-writes. In flows that span services, there is no common transaction, so each step has an undo action that runs if a later step fails.",
+    "explanation_ru": "Чтение с реплики сразу после записи может вернуть старый профиль, и пользователь решит, что сохранение не удалось. Код запоминает недавно писавших пользователей и направляет их чтения на основную базу на пять секунд, это практичное решение для чтения своих записей. В потоках, охватывающих несколько сервисов, общей транзакции нет, поэтому у каждого шага есть отменяющее действие, которое выполняется при сбое последующего шага.",
+    "tips_en": "Do not present eventual consistency as a bug: it is a trade-off, and many features, such as likes counters, tolerate it. Name where you need strong consistency, such as payments and inventory, and how you handle conflicts: version numbers or last-write-wins.",
+    "tips_ru": "Не представляйте согласованность в конечном счёте как ошибку: это компромисс, и многие функции, например счётчики лайков, её допускают. Назовите, где нужна строгая согласованность, например платежи и склад, и как вы разрешаете конфликты: номера версий или «последняя запись побеждает».",
+    "terms": [
+      {
+        "term": "Eventual consistency",
+        "type": "Consistency model (Модель согласованности)",
+        "description": "Replicas converge to the same state over time. (Реплики со временем сходятся к одному состоянию.)"
+      },
+      {
+        "term": "Read-your-writes",
+        "type": "Consistency guarantee (Гарантия согласованности)",
+        "description": "A user sees their own updates immediately. (Пользователь сразу видит собственные обновления.)"
+      },
+      {
+        "term": "Saga",
+        "type": "Distributed transaction pattern (Паттерн распределённых транзакций)",
+        "description": "A sequence of local steps with compensating actions. (Последовательность локальных шагов с компенсирующими действиями.)"
+      }
+    ]
+  },
+  {
+    "category": "Архитектура и безопасность",
+    "subcategory": "Масштабирование и надёжность",
+    "question": "What is the difference between horizontal and vertical scaling?",
+    "translation": "В чём разница между горизонтальным и вертикальным масштабированием приложений?",
+    "answer": "Vertical scaling gives one machine more CPU, memory or disk: it is simple and needs no code changes, but it has a hardware limit, costs more per unit and remains a single point of failure. Horizontal scaling adds more instances behind a load balancer: it scales further and tolerates failures, but the application must be stateless, and shared state moves to external stores. Databases are the hardest part to scale horizontally. Start simple: a well-tuned single server often goes far.",
+    "answer_translation": "Вертикальное масштабирование даёт одной машине больше CPU, памяти или диска: это просто и не требует изменения кода, но имеет аппаратный предел, стоит дороже за единицу ресурса и остаётся единой точкой отказа. Горизонтальное масштабирование добавляет больше экземпляров за балансировщиком нагрузки: оно масштабируется дальше и переносит отказы, но приложение должно быть без состояния, а общее состояние переносится во внешние хранилища. Базы данных сложнее всего масштабировать горизонтально. Начинайте с простого: хорошо настроенный единственный сервер часто выдерживает многое.",
+    "example": "// Breaks when you run 2+ instances: the session lives in one process's memory\nconst sessions = new Map();\napp.post(\"/login\", (req, res) => {\n  sessions.set(req.sessionId, { userId: 42 });   // instance B has never seen it\n});\n\n// Works with any number of instances: state is external\nimport session from \"express-session\";\nimport { RedisStore } from \"connect-redis\";\n\napp.use(session({\n  store: new RedisStore({ client: redisClient }),    // shared store\n  secret: process.env.SESSION_SECRET,                // from the secret manager\n  resave: false,\n  saveUninitialized: false,\n}));\n// Files: object storage (S3), not the local disk. Jobs: a queue, not setInterval.",
+    "explanation_en": "With in-memory sessions a user who logs in on instance A and is routed to instance B by the balancer appears logged out. Moving sessions to Redis makes every instance interchangeable, so a new instance can be added or killed at any time. The same rule applies to uploaded files and scheduled jobs: no instance may keep unique state. Then a load balancer can spread requests freely.",
+    "explanation_ru": "При хранении сессий в памяти пользователь, вошедший на экземпляре A и направленный балансировщиком на экземпляр B, выглядит невошедшим. Перенос сессий в Redis делает все экземпляры взаимозаменяемыми, поэтому новый экземпляр можно добавить или завершить в любой момент. То же правило относится к загруженным файлам и запланированным задачам: ни один экземпляр не должен хранить уникальное состояние. Тогда балансировщик может свободно распределять запросы.",
+    "tips_en": "Say that stateless is the prerequisite for horizontal scaling. Mention database scaling steps in order: indexes and query tuning, caching, read replicas, then sharding. Do not recommend microservices just for scaling: a monolith can be scaled horizontally too.",
+    "tips_ru": "Скажите, что отсутствие состояния — предпосылка горизонтального масштабирования. Назовите шаги масштабирования базы данных по порядку: индексы и оптимизация запросов, кэширование, реплики для чтения, затем шардирование. Не рекомендуйте микросервисы только ради масштабирования: монолит тоже масштабируется горизонтально.",
+    "terms": [
+      {
+        "term": "Horizontal scaling",
+        "type": "Scaling strategy (Стратегия масштабирования)",
+        "description": "Adds more instances of the application. (Добавляет больше экземпляров приложения.)"
+      },
+      {
+        "term": "Vertical scaling",
+        "type": "Scaling strategy (Стратегия масштабирования)",
+        "description": "Adds more resources to one machine. (Добавляет больше ресурсов одной машине.)"
+      },
+      {
+        "term": "Stateless service",
+        "type": "Design property (Свойство проектирования)",
+        "description": "Keeps no request-specific data between requests. (Не хранит данные, относящиеся к запросам, между запросами.)"
+      }
+    ]
+  },
+  {
+    "category": "Архитектура и безопасность",
+    "subcategory": "Масштабирование и надёжность",
+    "question": "How does load balancing distribute traffic and what should you configure?",
+    "translation": "Как работает балансировка нагрузки (Load Balancing) и что нужно настроить?",
+    "answer": "A load balancer spreads incoming requests across several healthy instances to improve capacity and availability. Common algorithms are round robin, least connections, weighted and IP hash. A layer 4 balancer routes TCP connections, while a layer 7 balancer understands HTTP and can route by path or header and terminate TLS. Health checks remove failed instances, and sticky sessions should be avoided because they work against even distribution.",
+    "answer_translation": "Балансировщик нагрузки распределяет входящие запросы между несколькими исправными экземплярами, повышая ёмкость и доступность. Распространённые алгоритмы: round robin, наименьшее число соединений, взвешенный и IP hash. Балансировщик уровня 4 маршрутизирует TCP-соединения, а уровня 7 понимает HTTP, может маршрутизировать по пути или заголовку и завершать TLS. Проверки состояния исключают отказавшие экземпляры, а липких сессий (sticky sessions) стоит избегать, так как они мешают равномерному распределению.",
+    "example": "upstream api_backend {\n    least_conn;                                    # fewest active connections first\n    server 10.0.0.11:3000 max_fails=3 fail_timeout=10s;\n    server 10.0.0.12:3000 max_fails=3 fail_timeout=10s;\n    server 10.0.0.13:3000 backup;                  # used only if the others are down\n}\n\nserver {\n    listen 80;\n    location / {\n        proxy_pass http://api_backend;\n        proxy_set_header Host $host;\n        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;\n        proxy_connect_timeout 2s;\n        proxy_next_upstream error timeout http_502 http_503;   # retry another node\n    }\n}",
+    "explanation_en": "least_conn sends each request to the instance with the fewest active connections, which suits uneven request times better than plain round robin. After three failures within the window, a server is considered unavailable for 10 seconds, which is passive health checking. The backup server takes traffic only when the main ones are down. X-Forwarded-For passes the client address to the app. Open source nginx has only passive checks; active checks need nginx Plus or another balancer.",
+    "explanation_ru": "least_conn отправляет каждый запрос на экземпляр с наименьшим числом активных соединений, что лучше подходит для неравномерного времени запросов, чем простой round robin. После трёх неудач в течение окна сервер считается недоступным на 10 секунд — это пассивная проверка состояния. Резервный сервер получает трафик, только когда основные недоступны. X-Forwarded-For передаёт приложению адрес клиента. В открытом nginx есть только пассивные проверки; для активных нужен nginx Plus или другой балансировщик.",
+    "tips_en": "The balancer itself must not be a single point of failure: mention redundant balancers or a managed cloud one. Retrying non-idempotent POST requests on another node is dangerous, so note that proxy_next_upstream should be used carefully.",
+    "tips_ru": "Сам балансировщик не должен быть единой точкой отказа: упомяните резервные балансировщики или управляемый облачный. Повтор неидемпотентных POST-запросов на другом узле опасен, поэтому отметьте, что proxy_next_upstream нужно использовать осторожно.",
+    "terms": [
+      {
+        "term": "Load balancer",
+        "type": "Infrastructure component (Компонент инфраструктуры)",
+        "description": "Distributes requests across several instances. (Распределяет запросы между несколькими экземплярами.)"
+      },
+      {
+        "term": "Health check",
+        "type": "Availability mechanism (Механизм доступности)",
+        "description": "Detects instances that cannot serve traffic. (Обнаруживает экземпляры, не способные обслуживать трафик.)"
+      },
+      {
+        "term": "TLS termination",
+        "type": "Proxy function (Функция прокси)",
+        "description": "Decrypts HTTPS at the balancer instead of the app. (Расшифровывает HTTPS на балансировщике, а не в приложении.)"
+      }
+    ]
+  },
+  {
+    "category": "Архитектура и безопасность",
+    "subcategory": "Масштабирование и надёжность",
+    "question": "How do Circuit Breaker, Retry and Timeout protect a system from cascading failures?",
+    "translation": "Как Circuit Breaker, Retry и Timeout защищают систему от каскадных отказов?",
+    "answer": "A timeout limits how long a caller waits, so a slow dependency cannot hold threads and connections forever. A retry repeats a failed call, but only for idempotent operations and with exponential backoff and jitter, otherwise retries multiply load on a struggling service. A circuit breaker counts failures and opens, failing fast for a cool-down period, then lets a trial request through (half-open). Together they stop one slow service from taking the whole system down.",
+    "answer_translation": "Тайм-аут ограничивает время ожидания вызывающей стороны, чтобы медленная зависимость не удерживала потоки и соединения бесконечно. Повтор (retry) повторяет неудачный вызов, но только для идемпотентных операций и с экспоненциальной задержкой и джиттером, иначе повторы умножают нагрузку на испытывающий трудности сервис. Circuit breaker считает сбои и размыкается, быстро отказывая на время остывания, а затем пропускает пробный запрос (half-open). Вместе они не дают одному медленному сервису обрушить всю систему.",
+    "example": "async function callWithRetry(fn, { retries = 3, baseMs = 100 } = {}) {\n  for (let attempt = 0; ; attempt++) {\n    try { return await fn(); }\n    catch (err) {\n      if (attempt >= retries) throw err;\n      const delay = Math.random() * baseMs * 2 ** attempt;     // backoff + jitter\n      await new Promise((r) => setTimeout(r, delay));\n    }\n  }\n}\n\nclass CircuitBreaker {\n  constructor({ threshold = 5, resetMs = 10000 } = {}) {\n    Object.assign(this, { threshold, resetMs, failures: 0, state: \"CLOSED\", openedAt: 0 });\n  }\n  async exec(fn) {\n    if (this.state === \"OPEN\") {\n      if (Date.now() - this.openedAt < this.resetMs) throw new Error(\"Circuit open\");\n      this.state = \"HALF_OPEN\";                                 // allow one trial\n    }\n    try {\n      const result = await fn();\n      this.failures = 0; this.state = \"CLOSED\";\n      return result;\n    } catch (err) {\n      this.failures++;\n      if (this.state === \"HALF_OPEN\" || this.failures >= this.threshold) {\n        this.state = \"OPEN\"; this.openedAt = Date.now();\n      }\n      throw err;\n    }\n  }\n}\n\nconst breaker = new CircuitBreaker();\nconst getPrice = () => breaker.exec(() => callWithRetry(async () => {\n  const res = await fetch(\"https://pricing.internal/price\", { signal: AbortSignal.timeout(2000) });\n  if (!res.ok) throw new Error(`HTTP ${res.status}`);\n  return res.json();\n}));",
+    "explanation_en": "Every request has a 2-second timeout, so waiting is bounded. Failed calls are retried up to 3 times, with random delays that grow, so many clients do not retry in sync. After five failed logical calls the breaker opens and rejects instantly for 10 seconds, giving the pricing service time to recover and keeping our threads free. In half-open state one success closes it, and one failure opens it again. A fallback, such as a cached price, should handle the Circuit open error.",
+    "explanation_ru": "У каждого запроса тайм-аут 2 секунды, поэтому ожидание ограничено. Неудачные вызовы повторяются до 3 раз со случайными растущими задержками, чтобы много клиентов не повторяло запросы синхронно. После пяти неудачных логических вызовов breaker размыкается и мгновенно отклоняет запросы на 10 секунд, давая сервису цен время на восстановление и освобождая наши потоки. В состоянии half-open один успех замыкает его, а один сбой размыкает снова. Ошибку Circuit open должен обрабатывать запасной вариант, например кэшированная цена.",
+    "tips_en": "Say the order of defense: timeout first, always; retry only idempotent calls; breaker around them. Mention fallbacks and bulkheads, and that retries without limits cause a retry storm that finishes off the service.",
+    "tips_ru": "Назовите порядок защиты: сначала тайм-аут, всегда; повторы только для идемпотентных вызовов; breaker вокруг них. Упомяните запасные варианты и bulkhead, а также что повторы без ограничений вызывают шторм повторов, добивающий сервис.",
+    "terms": [
+      {
+        "term": "Circuit breaker",
+        "type": "Resilience pattern (Паттерн устойчивости)",
+        "description": "Stops calls to a failing dependency for a while. (Прекращает вызовы к отказывающей зависимости на время.)"
+      },
+      {
+        "term": "Exponential backoff",
+        "type": "Retry strategy (Стратегия повторов)",
+        "description": "Increases the delay after each failed attempt. (Увеличивает задержку после каждой неудачной попытки.)"
+      },
+      {
+        "term": "Cascading failure",
+        "type": "Failure mode (Режим отказа)",
+        "description": "One failing component overloads and breaks others. (Один отказавший компонент перегружает и ломает другие.)"
+      }
+    ]
+  },
+  {
+    "category": "Архитектура и безопасность",
+    "subcategory": "Масштабирование и надёжность",
+    "question": "What are monitoring, logging and distributed tracing, and how do they work together?",
+    "translation": "Что такое мониторинг, логирование и распределённая трассировка (Distributed Tracing) и как они работают вместе?",
+    "answer": "Metrics are numbers over time, such as request rate, error rate and latency, and they show that something is wrong. Logs are event records that explain what happened in one component. Traces follow a single request across services, so you can see where time was spent. A shared trace or correlation id links the three. Alert on symptoms users feel, such as error rate and latency, not on every internal cause.",
+    "answer_translation": "Метрики — это числа во времени, например частота запросов, доля ошибок и задержка, и они показывают, что что-то не так. Логи — записи о событиях, объясняющие, что произошло в одном компоненте. Трассировки прослеживают один запрос через сервисы, чтобы видеть, где потрачено время. Общий идентификатор трассировки или корреляции связывает все три. Настраивайте оповещения на симптомы, которые чувствуют пользователи, например долю ошибок и задержку, а не на каждую внутреннюю причину.",
+    "example": "const crypto = require(\"node:crypto\");\n\napp.use((req, res, next) => {\n  const traceId = req.headers[\"x-request-id\"] || crypto.randomUUID();\n  req.traceId = traceId;\n  res.setHeader(\"x-request-id\", traceId);\n  const start = process.hrtime.bigint();\n\n  res.on(\"finish\", () => {\n    console.log(JSON.stringify({                       // structured, one line per request\n      level: \"info\", msg: \"request\", traceId,\n      method: req.method, path: req.path, status: res.statusCode,\n      durationMs: Math.round(Number(process.hrtime.bigint() - start) / 1e6),\n    }));\n  });\n  next();\n});\n\n// Pass the id on, so the billing service logs the same traceId\nawait fetch(\"http://billing/charge\", { method: \"POST\", headers: { \"x-request-id\": req.traceId } });\n// Standard form: traceparent: 00-<trace-id>-<span-id>-01  (W3C Trace Context)",
+    "explanation_en": "The middleware gives each request an id, reusing the incoming one so the id survives across services. The log line is JSON, so tools can filter by traceId, status and duration. Passing the header downstream means one search for that id shows the whole journey in all services. In real systems OpenTelemetry creates spans automatically. Never log passwords, tokens or personal data.",
+    "explanation_ru": "Middleware присваивает каждому запросу идентификатор, используя входящий, если он есть, чтобы идентификатор сохранялся между сервисами. Строка лога — JSON, поэтому инструменты могут фильтровать по traceId, статусу и длительности. Передача заголовка дальше означает, что один поиск по этому идентификатору покажет весь путь запроса во всех сервисах. В реальных системах OpenTelemetry создаёт спаны автоматически. Никогда не логируйте пароли, токены и персональные данные.",
+    "tips_en": "Name the three pillars and what question each answers: metrics tell if, logs tell what, traces tell where. Mention RED metrics (rate, errors, duration) and SLOs. Without correlation ids, debugging microservices is guesswork.",
+    "tips_ru": "Назовите три опоры и на какой вопрос отвечает каждая: метрики показывают, есть ли проблема, логи — что произошло, трассировки — где. Упомяните метрики RED (rate, errors, duration) и SLO. Без идентификаторов корреляции отладка микросервисов — гадание.",
+    "terms": [
+      {
+        "term": "Distributed tracing",
+        "type": "Observability technique (Приём наблюдаемости)",
+        "description": "Follows one request through many services. (Прослеживает один запрос через множество сервисов.)"
+      },
+      {
+        "term": "Structured logging",
+        "type": "Logging practice (Практика логирования)",
+        "description": "Logs as machine-readable fields, such as JSON. (Логи в виде машиночитаемых полей, например JSON.)"
+      },
+      {
+        "term": "Correlation id",
+        "type": "Identifier (Идентификатор)",
+        "description": "Links all log lines of one request. (Связывает все строки логов одного запроса.)"
+      }
+    ]
+  },
+  {
+    "category": "Архитектура и безопасность",
+    "subcategory": "Основы информационной безопасности",
+    "question": "What is the CIA Triad?",
+    "translation": "Что такое триада CIA (Confidentiality, Integrity, Availability)?",
+    "answer": "The CIA Triad is the basic model of security goals. Confidentiality means that only authorized parties can read data, with controls such as access control and encryption. Integrity means that data is not changed in an unauthorized way, using validation, hashes, signatures and audit logs. Availability means that systems work when needed, using redundancy, backups and rate limiting. The goals can conflict, and no single control covers all three.",
+    "answer_translation": "Триада CIA — базовая модель целей безопасности. Конфиденциальность означает, что читать данные могут только авторизованные стороны, с помощью контроля доступа и шифрования. Целостность означает, что данные не изменяются несанкционированно, с помощью валидации, хешей, подписей и журналов аудита. Доступность означает, что системы работают, когда нужны, с помощью резервирования, резервных копий и ограничения частоты запросов. Цели могут противоречить друг другу, и ни одна мера не покрывает все три.",
+    "example": "const crypto = require(\"node:crypto\");\n\n// INTEGRITY + authenticity: is this webhook really from the provider, unmodified?\nfunction verifyWebhook(rawBody, signatureHex, secret) {\n  const expected = crypto.createHmac(\"sha256\", secret).update(rawBody).digest();\n  const actual = Buffer.from(signatureHex, \"hex\");\n  return actual.length === expected.length && crypto.timingSafeEqual(actual, expected);\n}\n\nconst secret = crypto.randomBytes(32);                  // demo only; real secrets live in a vault\nconst body = '{\"event\":\"payment.succeeded\",\"id\":\"p_1\"}';\nconst sig = crypto.createHmac(\"sha256\", secret).update(body).digest(\"hex\");\n\nconsole.log(verifyWebhook(body, sig, secret));                       // true\nconsole.log(verifyWebhook(body.replace(\"p_1\", \"p_2\"), sig, secret)); // false: body changed\nconsole.log(verifyWebhook(body, \"zz\", secret));                      // false: bad signature\n\n// CONFIDENTIALITY: TLS in transit, encryption at rest, least-privilege access\n// AVAILABILITY: replicas, backups, rate limits, DDoS protection",
+    "explanation_en": "The signature is a keyed hash of the body. If an attacker changes even one character, the recomputed HMAC no longer matches, so integrity is protected, and only someone with the secret could produce a valid signature, which gives authenticity. timingSafeEqual avoids leaking information through comparison time. The comments map the other two goals to typical controls, because one HMAC protects neither secrecy nor uptime.",
+    "explanation_ru": "Подпись — это хеш тела с ключом. Если злоумышленник изменит хоть один символ, пересчитанный HMAC перестанет совпадать, поэтому целостность защищена, а валидную подпись мог создать только владелец секрета, что даёт подлинность. timingSafeEqual не раскрывает информацию через время сравнения. Комментарии сопоставляют две другие цели с типичными мерами, потому что один HMAC не защищает ни тайну, ни доступность.",
+    "tips_en": "Give an attack for each letter: data leak, tampered price or record, DDoS or ransomware. Mention the trade-off: more encryption and checks can cost availability and performance. Avoid claiming that one tool, like HTTPS, solves security.",
+    "tips_ru": "Приведите атаку для каждой буквы: утечка данных, подменённая цена или запись, DDoS или шифровальщик. Упомяните компромисс: больше шифрования и проверок может стоить доступности и производительности. Не утверждайте, что один инструмент, например HTTPS, решает вопрос безопасности.",
+    "terms": [
+      {
+        "term": "CIA Triad",
+        "type": "Security model (Модель безопасности)",
+        "description": "Confidentiality, integrity and availability as core goals. (Конфиденциальность, целостность и доступность как основные цели.)"
+      },
+      {
+        "term": "HMAC",
+        "type": "Cryptographic mechanism (Криптографический механизм)",
+        "description": "A hash with a secret key that proves integrity and origin. (Хеш с секретным ключом, подтверждающий целостность и источник.)"
+      },
+      {
+        "term": "Availability",
+        "type": "Security goal (Цель безопасности)",
+        "description": "Systems and data are usable when needed. (Системы и данные доступны, когда нужны.)"
+      }
+    ]
+  },
+  {
+    "category": "Архитектура и безопасность",
+    "subcategory": "Основы информационной безопасности",
+    "question": "What is the Principle of Least Privilege and how does it relate to access control?",
+    "translation": "Что такое принцип минимальных привилегий (Least Privilege) и как он связан с разграничением доступа?",
+    "answer": "Least privilege means that every user, service and process gets only the permissions needed for its task and only for as long as needed. It limits the damage of a bug, stolen credentials or a compromised component. Authentication proves who you are, while authorization decides what you may do, and both must be checked on the server for every request. It is one layer of defense in depth, not a replacement for other controls.",
+    "answer_translation": "Принцип минимальных привилегий означает, что каждый пользователь, сервис и процесс получает только те права, которые нужны для его задачи, и только на необходимое время. Он ограничивает ущерб от ошибки, украденных учётных данных или скомпрометированного компонента. Аутентификация доказывает, кто вы, а авторизация решает, что вам разрешено, и обе должны проверяться на сервере при каждом запросе. Это один из слоёв глубокоэшелонированной защиты, а не замена других мер.",
+    "example": "-- PostgreSQL: the API service gets only what it needs\nCREATE ROLE api_service LOGIN;                       -- password is set via the secret manager\nGRANT CONNECT ON DATABASE shop TO api_service;\nGRANT USAGE ON SCHEMA public TO api_service;\nGRANT SELECT, INSERT, UPDATE ON orders TO api_service;\nGRANT SELECT ON products TO api_service;             -- no DELETE, no DROP, no admin rights\n\n// Application level: authentication is not authorization\napp.get(\"/orders/:id\", requireLogin, async (req, res) => {\n  const order = await orders.findById(req.params.id);\n  if (!order || order.userId !== req.user.id) {      // object-level check\n    return res.status(404).end();                    // do not reveal that it exists\n  }\n  res.json(order);\n});",
+    "explanation_en": "If an attacker takes over the API, the database role still cannot delete tables or read unrelated data, so the damage is limited. In the handler, requireLogin only proves that someone is logged in. The ownership check is authorization: without it any user could read any order by guessing ids, a flaw known as broken object-level authorization or IDOR. Returning 404 for forbidden objects also avoids confirming that an id exists.",
+    "explanation_ru": "Если злоумышленник захватит API, роль базы данных всё равно не сможет удалять таблицы или читать несвязанные данные, поэтому ущерб ограничен. В обработчике requireLogin лишь доказывает, что кто-то вошёл в систему. Проверка владельца — это авторизация: без неё любой пользователь мог бы прочитать любой заказ, подбирая идентификаторы, эта ошибка известна как нарушение авторизации на уровне объекта или IDOR. Возврат 404 для запрещённых объектов также не подтверждает существование идентификатора.",
+    "tips_en": "Distinguish clearly: authentication is who, authorization is what. Apply least privilege at many levels: database roles, cloud IAM, file permissions, containers that do not run as root, short-lived tokens. Mention defense in depth: several independent layers.",
+    "tips_ru": "Чётко различайте: аутентификация — кто, авторизация — что. Применяйте минимальные привилегии на многих уровнях: роли базы данных, облачный IAM, права файлов, контейнеры без root, краткоживущие токены. Упомяните глубокоэшелонированную защиту: несколько независимых слоёв.",
+    "terms": [
+      {
+        "term": "Least privilege",
+        "type": "Security principle (Принцип безопасности)",
+        "description": "Grants only the permissions required for a task. (Даёт только разрешения, необходимые для задачи.)"
+      },
+      {
+        "term": "Authorization",
+        "type": "Access control step (Шаг контроля доступа)",
+        "description": "Decides what an identified user may do. (Решает, что разрешено идентифицированному пользователю.)"
+      },
+      {
+        "term": "IDOR",
+        "type": "Vulnerability class (Класс уязвимостей)",
+        "description": "Access to other users' objects by changing an identifier. (Доступ к объектам других пользователей через смену идентификатора.)"
+      }
+    ]
+  },
+  {
+    "category": "Архитектура и безопасность",
+    "subcategory": "Основы информационной безопасности",
+    "question": "What is Threat Modeling and how do you apply it at design time?",
+    "translation": "Что такое моделирование угроз (Threat Modeling) и как применять его на этапе проектирования?",
+    "answer": "Threat modeling is a structured way to find security problems before code is written. Four questions guide it: what are we building, what can go wrong, what will we do about it, and did we do enough. You draw data flows and trust boundaries, list threats, for example with STRIDE, rate risk by likelihood and impact, and choose mitigations. It is cheaper to fix a design flaw early than a vulnerability in production.",
+    "answer_translation": "Моделирование угроз — структурированный способ найти проблемы безопасности до написания кода. Его направляют четыре вопроса: что мы строим, что может пойти не так, что мы с этим сделаем и достаточно ли мы сделали. Вы рисуете потоки данных и границы доверия, перечисляете угрозы, например по STRIDE, оцениваете риск по вероятности и влиянию и выбираете меры. Исправить ошибку проектирования на раннем этапе дешевле, чем уязвимость в продакшне.",
+    "example": "Feature: password reset by email link\nAssets: user accounts, reset tokens\nTrust boundaries: browser <-> API, API <-> email provider\n\nS Spoofing         attacker asks a reset for the victim's account\n                   -> the link goes only to the registered email\nT Tampering        attacker edits the token in the link\n                   -> random 256-bit token; the server stores only its hash\nR Repudiation      nobody can prove who reset what\n                   -> audit log of requests and completions\nI Info disclosure  \"email not found\" reveals who has an account\n                   -> the same response for existing and missing emails\nD Denial of service  mass reset requests flood a mailbox or the provider\n                   -> rate limit per IP and per account\nE Elevation        an old token is used again\n                   -> single-use, expires in 15 minutes, invalid after password change",
+    "explanation_en": "The model starts from the feature and its trust boundaries, then walks through the six STRIDE categories. Each threat gets a concrete mitigation, so the design already includes single-use hashed tokens, identical responses and rate limits before any code exists. The output is a list that can become tickets and tests. Likelihood and impact then decide which items are done first.",
+    "explanation_ru": "Модель начинается с функции и её границ доверия, затем проходит шесть категорий STRIDE. Каждая угроза получает конкретную меру, поэтому в дизайн уже включены одноразовые хешированные токены, одинаковые ответы и ограничения частоты ещё до появления кода. Результат — список, который может стать задачами и тестами. Вероятность и влияние затем определяют, что делать в первую очередь.",
+    "tips_en": "Walk through the four questions in the interview and use STRIDE as a checklist. Stress that perfect security is impossible: the aim is to reduce risk to an accepted level, with the decision recorded. Revisit the model when the design changes.",
+    "tips_ru": "Пройдите на собеседовании по четырём вопросам и используйте STRIDE как чек-лист. Подчеркните, что идеальной безопасности не бывает: цель — снизить риск до приемлемого уровня с записью решения. Пересматривайте модель при изменении дизайна.",
+    "terms": [
+      {
+        "term": "Threat modeling",
+        "type": "Security practice (Практика безопасности)",
+        "description": "Finds and ranks threats during design. (Находит и ранжирует угрозы на этапе проектирования.)"
+      },
+      {
+        "term": "STRIDE",
+        "type": "Threat classification (Классификация угроз)",
+        "description": "Spoofing, Tampering, Repudiation, Information disclosure, DoS, Elevation. (Подмена, изменение, отказ от авторства, раскрытие информации, отказ в обслуживании, повышение привилегий.)"
+      },
+      {
+        "term": "Trust boundary",
+        "type": "Model element (Элемент модели)",
+        "description": "A line where data passes between different trust levels. (Линия, на которой данные переходят между разными уровнями доверия.)"
+      }
+    ]
+  },
+  {
+    "category": "Архитектура и безопасность",
+    "subcategory": "Уязвимости приложений и способы защиты",
+    "question": "What is Server-Side Request Forgery (SSRF) and how do you prevent it?",
+    "translation": "Что такое Server-Side Request Forgery (SSRF) и как её предотвращать?",
+    "answer": "SSRF happens when the server fetches a URL supplied by the user, such as an avatar link or a webhook address, and the attacker points it to places only the server can reach: localhost, internal admin services or the cloud metadata endpoint at 169.254.169.254, which can expose credentials. Defense is layered: prefer an allowlist of hosts, allow only needed schemes, resolve DNS and block private, loopback and link-local addresses, disable redirects, restrict outbound network access and use hardened cloud metadata (IMDSv2) with minimal role permissions.",
+    "answer_translation": "SSRF возникает, когда сервер загружает URL, переданный пользователем, например ссылку на аватар или адрес вебхука, а злоумышленник направляет его туда, куда доступ есть только у сервера: localhost, внутренние административные сервисы или конечная точка метаданных облака 169.254.169.254, которая может раскрыть учётные данные. Защита многослойна: предпочитайте список разрешённых хостов, разрешайте только нужные схемы, разрешайте DNS и блокируйте частные, loopback и link-local адреса, отключайте редиректы, ограничивайте исходящий сетевой доступ и используйте усиленные метаданные облака (IMDSv2) с минимальными правами роли.",
+    "example": "const dns = require(\"node:dns/promises\");\n\nconst ALLOWED_HOSTS = new Set([\"images.example-cdn.com\"]);\n\nfunction isPrivateIPv4(ip) {\n  const [a, b] = ip.split(\".\").map(Number);\n  return a === 10 || a === 127 || a === 0 ||\n         (a === 169 && b === 254) ||                    // link-local, cloud metadata\n         (a === 172 && b >= 16 && b <= 31) ||\n         (a === 192 && b === 168);                      // list is not exhaustive\n}\n\nasync function safeFetch(rawUrl) {\n  const url = new URL(rawUrl);\n  if (url.protocol !== \"https:\") throw new Error(\"HTTPS only\");\n  if (!ALLOWED_HOSTS.has(url.hostname)) throw new Error(\"Host not allowed\");  // main defense\n\n  const { address, family } = await dns.lookup(url.hostname);\n  if (family === 4 && isPrivateIPv4(address)) throw new Error(\"Blocked address\");\n  if (family === 6 && (address === \"::1\" || /^(fc|fd|fe80)/i.test(address))) {\n    throw new Error(\"Blocked address\");\n  }\n  return fetch(url, { redirect: \"error\", signal: AbortSignal.timeout(3000) });\n}\n\nconsole.log(isPrivateIPv4(\"169.254.169.254\")); // true\nconsole.log(isPrivateIPv4(\"93.184.216.34\"));   // false",
+    "explanation_en": "The allowlist is the strongest control: unknown hosts are rejected before any request. The address check is a second layer in case an allowed name resolves to an internal IP. redirect: error stops an allowed server from redirecting us to an internal one, and the timeout limits abuse. A known gap is DNS rebinding, where the name resolves differently at check time and at connect time, so production code should connect to the checked IP or use an egress proxy and network rules.",
+    "explanation_ru": "Список разрешённых хостов — самая сильная мера: неизвестные хосты отклоняются до любого запроса. Проверка адреса — второй слой на случай, если разрешённое имя указывает на внутренний IP. redirect: error не даёт разрешённому серверу перенаправить нас на внутренний, а тайм-аут ограничивает злоупотребления. Известный пробел — DNS rebinding, когда имя разрешается по-разному при проверке и при подключении, поэтому в продакшне нужно подключаться к проверенному IP или использовать egress-прокси и сетевые правила.",
+    "tips_en": "Explain the mechanism: the server is a trusted position inside the network. Say that denylists and regular expressions on URLs are easy to bypass with other encodings or IP formats. Mention the 2019 cloud metadata breaches as the reason IMDSv2 matters.",
+    "tips_ru": "Объясните механизм: сервер находится в доверенной позиции внутри сети. Скажите, что чёрные списки и регулярные выражения для URL легко обойти другими кодировками и форматами IP. Упомяните утечки через метаданные облака в 2019 году как причину важности IMDSv2.",
+    "terms": [
+      {
+        "term": "SSRF",
+        "type": "Vulnerability class (Класс уязвимостей)",
+        "description": "Makes the server send requests to attacker-chosen targets. (Заставляет сервер отправлять запросы к целям, выбранным злоумышленником.)"
+      },
+      {
+        "term": "Allowlist",
+        "type": "Security control (Мера безопасности)",
+        "description": "Permits only explicitly approved values. (Разрешает только явно одобренные значения.)"
+      },
+      {
+        "term": "Metadata endpoint",
+        "type": "Cloud service (Облачный сервис)",
+        "description": "An internal address that returns instance details and credentials. (Внутренний адрес, возвращающий данные экземпляра и учётные данные.)"
+      }
+    ]
+  },
+  {
+    "category": "Архитектура и безопасность",
+    "subcategory": "Уязвимости приложений и способы защиты",
+    "question": "What is Path Traversal and how do you protect file access?",
+    "translation": "Что такое Path Traversal и как защитить доступ к файлам?",
+    "answer": "Path traversal happens when user input becomes part of a file path, so sequences like ../ or an absolute path let the attacker read or write files outside the intended directory, such as configuration or keys. The fix is to avoid user-controlled paths where possible, for example by mapping an id to a stored file name, and otherwise to resolve the final real path, including symlinks, and verify that it stays inside the base directory. Run the app with limited file permissions as well.",
+    "answer_translation": "Path traversal возникает, когда пользовательский ввод становится частью пути к файлу, поэтому последовательности вроде ../ или абсолютный путь позволяют злоумышленнику читать или записывать файлы вне предназначенной директории, например конфигурацию или ключи. Исправление: по возможности избегать путей, контролируемых пользователем, например сопоставляя идентификатор с сохранённым именем файла, а иначе вычислять итоговый реальный путь, включая симлинки, и проверять, что он остаётся внутри базовой директории. Также запускайте приложение с ограниченными правами на файлы.",
+    "example": "const fs = require(\"node:fs/promises\");\nconst path = require(\"node:path\");\nconst os = require(\"node:os\");\n\n// VULNERABLE: path.join(\"/var/app/uploads\", \"../../etc/passwd\") gives \"/var/etc/passwd\":\n// join only normalizes the path, it does not keep it inside the folder\n// fs.readFile(path.join(UPLOAD_DIR, req.query.file))\n\nasync function readUpload(baseDir, userName) {\n  const base = await fs.realpath(baseDir);\n  let real;\n  try {\n    real = await fs.realpath(path.resolve(base, userName));   // follows symlinks too\n  } catch {\n    throw new Error(\"Invalid path\");                          // missing file: same answer\n  }\n  if (!real.startsWith(base + path.sep)) throw new Error(\"Invalid path\");\n  return fs.readFile(real);\n}\n\n(async () => {\n  const base = await fs.mkdtemp(path.join(os.tmpdir(), \"uploads-\"));\n  await fs.writeFile(path.join(base, \"a.txt\"), \"hello\");\n  console.log((await readUpload(base, \"a.txt\")).toString());        // hello\n  for (const bad of [\"../../../etc/passwd\", \"/etc/passwd\"]) {\n    try { await readUpload(base, bad); } catch (e) { console.log(e.message); } // Invalid path\n  }\n})();",
+    "explanation_en": "path.resolve turns the user's name into an absolute path, collapsing ../ parts, and realpath also resolves symlinks, so a link inside the uploads folder cannot lead outside. The startsWith check uses base plus a separator, so a sibling folder like uploads-secret does not pass by sharing a prefix. Both traversal and absolute paths end in the same error, which does not reveal whether a file exists. A stored random file name per upload removes the problem completely.",
+    "explanation_ru": "path.resolve превращает пользовательское имя в абсолютный путь, сворачивая части ../, а realpath ещё и разрешает симлинки, поэтому ссылка внутри папки загрузок не может вести наружу. Проверка startsWith использует base плюс разделитель, поэтому соседняя папка вроде uploads-secret не проходит из-за общего префикса. И обход, и абсолютные пути заканчиваются одной ошибкой, которая не показывает, существует ли файл. Случайное имя файла, сохранённое для каждой загрузки, полностью устраняет проблему.",
+    "tips_en": "Name the variations: ../, encoded %2e%2e%2f, absolute paths and symlinks. Say that removing ../ with string replace is a classic failed fix, as ....// becomes ../ again. Validate after normalization, never before.",
+    "tips_ru": "Назовите варианты: ../, закодированные %2e%2e%2f, абсолютные пути и симлинки. Скажите, что удаление ../ заменой строк — классическое неудачное исправление, так как ....// снова превращается в ../. Проверяйте после нормализации, а не до неё.",
+    "terms": [
+      {
+        "term": "Path traversal",
+        "type": "Vulnerability class (Класс уязвимостей)",
+        "description": "Escapes the allowed directory through crafted paths. (Выходит за разрешённую директорию с помощью специально составленных путей.)"
+      },
+      {
+        "term": "Canonicalization",
+        "type": "Security technique (Приём безопасности)",
+        "description": "Converts a path to its single real form before checking. (Преобразует путь к единственной реальной форме перед проверкой.)"
+      },
+      {
+        "term": "Symlink",
+        "type": "File system object (Объект файловой системы)",
+        "description": "A link that points to another file or directory. (Ссылка, указывающая на другой файл или каталог.)"
+      }
+    ]
+  },
+  {
+    "category": "Архитектура и безопасность",
+    "subcategory": "Уязвимости приложений и способы защиты",
+    "question": "What is Command Injection and how do you avoid unsafe system command execution?",
+    "translation": "Что такое Command Injection и как избежать небезопасного выполнения системных команд?",
+    "answer": "Command injection occurs when user input is inserted into a command line that is run by a shell, so characters like ; | & or $() let the attacker add their own commands. The best fix is to not call a shell at all: use a library or the language's own API. When a command is needed, pass the program and its arguments as a list without a shell, validate input with an allowlist, protect against option injection with --, and run the process with minimal rights.",
+    "answer_translation": "Command injection возникает, когда пользовательский ввод вставляется в командную строку, которую выполняет оболочка, поэтому символы ; | & или $() позволяют злоумышленнику добавить свои команды. Лучшее решение — вообще не вызывать оболочку: использовать библиотеку или собственный API языка. Если команда нужна, передавайте программу и её аргументы списком без оболочки, проверяйте ввод по списку разрешённого, защищайтесь от инъекции опций через -- и запускайте процесс с минимальными правами.",
+    "example": "const { execFile } = require(\"node:child_process\");\n\n// VULNERABLE: the shell interprets the whole string\n// exec(`ping -c 1 ${host}`)        host = \"8.8.8.8; cat /etc/passwd\"\n\nfunction ping(host, callback) {\n  if (!/^[a-zA-Z0-9][a-zA-Z0-9.-]{0,252}$/.test(host)) {       // allowlist, no leading \"-\"\n    return callback(new Error(\"Invalid host\"));\n  }\n  // No shell: \"host\" is one argument, never parsed as a command\n  execFile(\"ping\", [\"-c\", \"1\", \"--\", host], { timeout: 5000 }, (err, stdout) => {\n    callback(err, stdout);\n  });\n}\n\nping(\"8.8.8.8; cat /etc/passwd\", (err) => console.log(err.message)); // Invalid host",
+    "explanation_en": "exec passes one string to /bin/sh, so the semicolon starts a second command. execFile starts the program directly and gives host as a single argument, so metacharacters are plain text. The regular expression is a second layer that also forbids a leading dash, and -- ends option parsing so a value like -f cannot become an option, which is argument injection. The timeout limits the damage of hangs.",
+    "explanation_ru": "exec передаёт одну строку в /bin/sh, поэтому точка с запятой запускает вторую команду. execFile запускает программу напрямую и передаёт host как единственный аргумент, поэтому метасимволы — просто текст. Регулярное выражение — второй слой, запрещающий также ведущий дефис, а -- завершает разбор опций, чтобы значение вроде -f не стало опцией, это инъекция аргументов. Тайм-аут ограничивает вред от зависаний.",
+    "tips_en": "In PHP the equivalents are proc_open with an array command or escapeshellarg as a last resort, and avoid shell_exec and backticks with user data. Say that blacklisting characters fails, and that the best command is the one you do not run.",
+    "tips_ru": "В PHP аналоги — proc_open с командой-массивом или escapeshellarg как крайняя мера, а shell_exec и обратных кавычек с пользовательскими данными следует избегать. Скажите, что фильтрация по чёрному списку символов не работает, а лучшая команда — та, которую вы не запускаете.",
+    "terms": [
+      {
+        "term": "Command injection",
+        "type": "Vulnerability class (Класс уязвимостей)",
+        "description": "Lets input add or change commands run by the system. (Позволяет вводу добавлять или изменять команды, выполняемые системой.)"
+      },
+      {
+        "term": "Shell metacharacters",
+        "type": "Syntax elements (Элементы синтаксиса)",
+        "description": "Characters such as ; | & and $() that the shell interprets. (Символы вроде ; | & и $(), которые интерпретирует оболочка.)"
+      },
+      {
+        "term": "Argument injection",
+        "type": "Attack variant (Вариант атаки)",
+        "description": "Input is treated as an option of the called program. (Ввод воспринимается как опция вызываемой программы.)"
+      }
+    ]
+  },
+  {
+    "category": "Архитектура и безопасность",
+    "subcategory": "Уязвимости приложений и способы защиты",
+    "question": "What is Insecure Deserialization and what risks does it create?",
+    "translation": "Что такое небезопасная десериализация (Insecure Deserialization) и какие риски она создаёт?",
+    "answer": "Deserialization rebuilds objects from stored or transmitted data. If the data comes from an untrusted source, an attacker can craft it to create unexpected classes, change object fields, such as a role, or trigger methods like __wakeup or __destruct in a chain of existing classes, called a gadget chain, which can lead to remote code execution. The fix is to use data-only formats such as JSON with validation, restrict allowed classes, never deserialize untrusted native formats like PHP serialize or Python pickle, and keep libraries patched.",
+    "answer_translation": "Десериализация воссоздаёт объекты из сохранённых или переданных данных. Если данные получены из недоверенного источника, злоумышленник может составить их так, чтобы создать неожиданные классы, изменить поля объекта, например роль, или вызвать методы вроде __wakeup или __destruct в цепочке существующих классов, называемой gadget chain, что может привести к удалённому выполнению кода. Решение: использовать форматы только с данными, например JSON с валидацией, ограничивать допустимые классы, никогда не десериализовать недоверенные нативные форматы вроде PHP serialize или Python pickle и обновлять библиотеки.",
+    "example": "<?php\n// A class that already exists in the codebase and has a side effect\nclass TempFile {\n    public string $path = '';\n    public function __destruct() { @unlink($this->path); }   // runs when the object dies\n}\n\n// VULNERABLE: the cookie is attacker-controlled; a crafted string can\n// build a TempFile with any path, and deleting happens on destruction\n// $prefs = unserialize(base64_decode($_COOKIE['prefs']));\n\n// SAFER 1: data-only format + explicit validation\n$raw = json_decode(base64_decode($_COOKIE['prefs'] ?? ''), true);\n$theme = is_array($raw) && in_array($raw['theme'] ?? null, ['light', 'dark'], true)\n    ? $raw['theme'] : 'light';\n\n// SAFER 2: if unserialize cannot be avoided, forbid object creation\n$data = unserialize($payload, ['allowed_classes' => false]);\n\n// BEST: keep the data on the server, put only a random session id in the cookie",
+    "explanation_en": "The vulnerable line lets the client decide which objects the server creates. TempFile is harmless alone, but its destructor deletes whatever path the attacker stored in it. The safer code never rebuilds objects: JSON gives only arrays, strings and numbers, and the theme is checked against an allowlist. allowed_classes false turns objects into harmless placeholders. Signing a cookie with HMAC proves who made it, but it does not make unserialize safe.",
+    "explanation_ru": "Уязвимая строка позволяет клиенту решать, какие объекты создаёт сервер. TempFile сам по себе безобиден, но его деструктор удаляет любой путь, который злоумышленник в него записал. Безопасный код никогда не восстанавливает объекты: JSON даёт только массивы, строки и числа, а тема проверяется по списку разрешённых. allowed_classes false превращает объекты в безвредные заглушки. Подпись cookie через HMAC доказывает автора, но не делает unserialize безопасным.",
+    "tips_en": "Explain the mechanism through magic methods and gadget chains, not just the name. Compare formats: JSON is safe by design, as it carries no types. Mention Java ObjectInputStream and Python pickle as the same class of issue in other languages.",
+    "tips_ru": "Объясните механизм через магические методы и gadget chains, а не только название. Сравните форматы: JSON безопасен по замыслу, так как не несёт типов. Упомяните Java ObjectInputStream и Python pickle как ту же проблему в других языках.",
+    "terms": [
+      {
+        "term": "Deserialization",
+        "type": "Data processing (Обработка данных)",
+        "description": "Rebuilds objects from a serialized form. (Восстанавливает объекты из сериализованной формы.)"
+      },
+      {
+        "term": "Gadget chain",
+        "type": "Attack technique (Приём атаки)",
+        "description": "Links existing class methods to reach a harmful effect. (Связывает методы существующих классов для достижения вредного эффекта.)"
+      },
+      {
+        "term": "allowed_classes",
+        "type": "PHP option (Опция PHP)",
+        "description": "Restricts which classes unserialize may create. (Ограничивает, какие классы может создавать unserialize.)"
+      }
+    ]
+  },
+  {
+    "category": "Архитектура и безопасность",
+    "subcategory": "Защита данных и криптографические основы",
+    "question": "What is the difference between hashing, encryption and encoding, and how do you store passwords safely?",
+    "translation": "В чём разница между хешированием, шифрованием и кодированием и как безопасно хранить пароли?",
+    "answer": "Encoding, such as Base64, changes the representation of data and is fully reversible without a key, so it gives no secrecy. Encryption hides data and is reversible with the right key, which fits data you must read again. Hashing is a one-way function with no key, which fits verification. Passwords must be stored with a slow, memory-hard, salted password hash such as Argon2id or bcrypt, not with plain SHA-256, which is fast and lets attackers test billions of guesses per second.",
+    "answer_translation": "Кодирование, например Base64, меняет представление данных и полностью обратимо без ключа, поэтому не даёт секретности. Шифрование скрывает данные и обратимо при наличии правильного ключа, что подходит для данных, которые нужно прочитать снова. Хеширование — односторонняя функция без ключа, что подходит для проверки. Пароли нужно хранить с помощью медленного, требовательного к памяти хеша паролей с солью, например Argon2id или bcrypt, а не обычного SHA-256, который быстр и позволяет злоумышленникам проверять миллиарды вариантов в секунду.",
+    "example": "<?php\n// Encoding: anyone can reverse it\necho base64_decode(base64_encode('secret'));                  // secret\n\n// Password storage: Argon2id, a unique salt is generated automatically\n$options = ['memory_cost' => 19456, 'time_cost' => 2, 'threads' => 1];  // 19 MiB, OWASP minimum\n$hash = password_hash($plainPassword, PASSWORD_ARGON2ID, $options);\n\n// Login check\nif (password_verify($inputPassword, $hash)) {\n    if (password_needs_rehash($hash, PASSWORD_ARGON2ID, $options)) {\n        $hash = password_hash($inputPassword, PASSWORD_ARGON2ID, $options);\n        // save the new hash for this user\n    }\n    // log the user in\n}\n\n// If Argon2 is unavailable: PASSWORD_BCRYPT with 'cost' => 12 (input limit: 72 bytes)\n// Never: md5($password), sha1($password), hash('sha256', $password)",
+    "explanation_en": "password_hash generates a random salt and stores algorithm, parameters and salt inside the result string, so the same password gives different hashes and rainbow tables are useless. The memory cost makes each guess expensive for GPUs. password_verify compares in constant time. password_needs_rehash lets you raise the parameters later and upgrade hashes silently when users log in. The hash cannot be turned back into the password, so a forgotten password is reset, not recovered.",
+    "explanation_ru": "password_hash генерирует случайную соль и хранит алгоритм, параметры и соль внутри результирующей строки, поэтому один и тот же пароль даёт разные хеши, а радужные таблицы бесполезны. Параметр памяти делает каждую попытку дорогой для GPU. password_verify сравнивает за постоянное время. password_needs_rehash позволяет позже повысить параметры и незаметно обновить хеши при входе пользователей. Хеш нельзя превратить обратно в пароль, поэтому забытый пароль сбрасывают, а не восстанавливают.",
+    "tips_en": "Give one use for each: encoding for transport, encryption for data you need to read, hashing for passwords and integrity. Say never write your own crypto: use the library. Add that a strong hash does not replace rate limiting, multi-factor authentication and checking leaked passwords.",
+    "tips_ru": "Приведите по одному применению: кодирование для передачи, шифрование для данных, которые нужно читать, хеширование для паролей и целостности. Скажите, что никогда не пишите собственную криптографию: используйте библиотеку. Добавьте, что стойкий хеш не заменяет ограничение частоты попыток, многофакторную аутентификацию и проверку утёкших паролей.",
+    "terms": [
+      {
+        "term": "Argon2id",
+        "type": "Password hashing algorithm (Алгоритм хеширования паролей)",
+        "description": "A slow, memory-hard hash designed for passwords. (Медленный хеш, требовательный к памяти, созданный для паролей.)"
+      },
+      {
+        "term": "Salt",
+        "type": "Hashing input (Входные данные хеширования)",
+        "description": "A random value that makes equal passwords hash differently. (Случайное значение, из-за которого одинаковые пароли хешируются по-разному.)"
+      },
+      {
+        "term": "Encoding",
+        "type": "Data representation (Представление данных)",
+        "description": "A reversible format change with no secret. (Обратимое изменение формата без секрета.)"
+      }
+    ]
+  },
+  {
+    "category": "Архитектура и безопасность",
+    "subcategory": "Защита данных и криптографические основы",
+    "question": "How do you manage cryptographic keys, secrets and sensitive data?",
+    "translation": "Как управлять криптографическими ключами, секретами и конфиденциальными данными?",
+    "answer": "Secrets such as keys, tokens and database passwords must never be hardcoded or committed to Git. Keep them in a secret manager or KMS, give each environment and service its own secret with least-privilege access, rotate them regularly, and audit their use. For sensitive data, use envelope encryption: data keys encrypt the data, and a master key in a KMS or HSM protects the data keys. If a secret leaks, revoke and rotate it at once, because deleting it from Git history is not enough.",
+    "answer_translation": "Секреты, такие как ключи, токены и пароли баз данных, нельзя жёстко прописывать в коде или коммитить в Git. Храните их в менеджере секретов или KMS, выдавайте каждому окружению и сервису собственный секрет с доступом по принципу минимальных привилегий, регулярно ротируйте и аудируйте их использование. Для конфиденциальных данных используйте конвертное шифрование: ключи данных шифруют данные, а главный ключ в KMS или HSM защищает ключи данных. Если секрет утёк, немедленно отзовите и замените его, так как удаления из истории Git недостаточно.",
+    "example": "const crypto = require(\"node:crypto\");\n\nfunction loadKey() {\n  const key = Buffer.from(process.env.DATA_KEY_B64 ?? \"\", \"base64\");   // injected at runtime\n  if (key.length !== 32) throw new Error(\"DATA_KEY_B64 must be 32 bytes, base64\");\n  return key;\n}\n\nfunction encrypt(plain, key) {\n  const iv = crypto.randomBytes(12);                      // new IV for every message\n  const cipher = crypto.createCipheriv(\"aes-256-gcm\", key, iv);\n  const ct = Buffer.concat([cipher.update(plain, \"utf8\"), cipher.final()]);\n  return { v: 1, iv: iv.toString(\"base64\"), tag: cipher.getAuthTag().toString(\"base64\"), ct: ct.toString(\"base64\") };\n}\n\nfunction decrypt(box, key) {\n  const d = crypto.createDecipheriv(\"aes-256-gcm\", key, Buffer.from(box.iv, \"base64\"));\n  d.setAuthTag(Buffer.from(box.tag, \"base64\"));           // detects tampering\n  return Buffer.concat([d.update(Buffer.from(box.ct, \"base64\")), d.final()]).toString(\"utf8\");\n}\n\nconst key = crypto.randomBytes(32);                       // demo key; production: KMS / vault\nconst box = encrypt(\"card-token-123\", key);\nconsole.log(decrypt(box, key));                           // card-token-123",
+    "explanation_en": "AES-256-GCM encrypts and also authenticates, so a modified ciphertext fails to decrypt instead of returning garbage. A fresh random IV for every message is required, since reusing an IV with the same key breaks GCM security. The v field marks the key or format version, which makes rotation possible: new data uses the new key, and old data is re-encrypted gradually. The key comes from the environment here, but in production it should be fetched from a secret manager or KMS, and the demo key never leaves the example.",
+    "explanation_ru": "AES-256-GCM шифрует и одновременно аутентифицирует, поэтому изменённый шифротекст не расшифровывается, а не возвращает мусор. Для каждого сообщения нужен новый случайный IV, так как повторное использование IV с тем же ключом разрушает безопасность GCM. Поле v обозначает версию ключа или формата, что делает возможной ротацию: новые данные используют новый ключ, а старые постепенно перешифровываются. Здесь ключ берётся из окружения, но в продакшне его нужно получать из менеджера секретов или KMS, а демонстрационный ключ никогда не покидает пример.",
+    "tips_en": "Say that environment variables are better than code but still visible to anyone with process access, so a secret manager is better. Mention secret scanning in CI, for example gitleaks, and separate keys per environment. Do not log secrets, and never store the key next to the data it protects.",
+    "tips_ru": "Скажите, что переменные окружения лучше кода, но всё равно видны всем, у кого есть доступ к процессу, поэтому менеджер секретов лучше. Упомяните сканирование секретов в CI, например gitleaks, и отдельные ключи для каждого окружения. Не логируйте секреты и никогда не храните ключ рядом с данными, которые он защищает.",
+    "terms": [
+      {
+        "term": "Secret manager",
+        "type": "Security service (Сервис безопасности)",
+        "description": "Stores secrets with access control, audit and rotation. (Хранит секреты с контролем доступа, аудитом и ротацией.)"
+      },
+      {
+        "term": "Envelope encryption",
+        "type": "Key management pattern (Паттерн управления ключами)",
+        "description": "A master key protects the keys that encrypt data. (Главный ключ защищает ключи, шифрующие данные.)"
+      },
+      {
+        "term": "Key rotation",
+        "type": "Security practice (Практика безопасности)",
+        "description": "Replaces keys on a schedule or after exposure. (Заменяет ключи по расписанию или после раскрытия.)"
+      },
+      {
+        "term": "AES-GCM",
+        "type": "Encryption mode (Режим шифрования)",
+        "description": "Authenticated encryption that detects modified data. (Аутентифицированное шифрование, обнаруживающее изменённые данные.)"
+      }
+    ]
+  }
+]

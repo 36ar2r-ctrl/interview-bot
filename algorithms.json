@@ -1,0 +1,1057 @@
+[
+  {
+    "category": "Алгоритмы и структуры данных",
+    "subcategory": "Основы алгоритмов и оценка сложности",
+    "question": "What is an algorithm and what requirements must it meet?",
+    "translation": "Что такое алгоритм и какие требования к нему предъявляются?",
+    "answer": "An algorithm is a finite sequence of well-defined steps that turns input data into a result and solves a specific problem. A good algorithm is correct for every valid input, definite (each step is unambiguous), finite (it always stops), and effective, meaning it uses reasonable time and memory. It must also handle edge cases such as empty input.",
+    "answer_translation": "Алгоритм — это конечная последовательность чётко определённых шагов, которая превращает входные данные в результат и решает конкретную задачу. Хороший алгоритм корректен для любых допустимых входных данных, детерминирован (каждый шаг однозначен), конечен (всегда завершается) и эффективен, то есть использует разумное время и память. Он также должен обрабатывать граничные случаи, например пустой ввод.",
+    "example": "function findMax(nums) {\n  if (nums.length === 0) return undefined;   // edge case\n  let max = nums[0];\n  for (let i = 1; i < nums.length; i++) {\n    if (nums[i] > max) max = nums[i];\n  }\n  return max;\n}\n\nconsole.log(findMax([3, -1, 7, 7, 2])); // 7\nconsole.log(findMax([-5]));             // -5\nconsole.log(findMax([]));               // undefined",
+    "explanation_en": "Step 1: handle the empty array first, because there is no maximum. Step 2: take the first element as the current maximum. Step 3: scan the rest once and replace the maximum when a bigger value appears. The loop is bounded by the array length, so it always finishes, and it works with negatives and duplicates.",
+    "explanation_ru": "Шаг 1: сначала обрабатываем пустой массив, так как максимума нет. Шаг 2: берём первый элемент как текущий максимум. Шаг 3: один раз проходим остальные элементы и заменяем максимум, когда встречаем большее значение. Цикл ограничен длиной массива, поэтому всегда завершается, а алгоритм работает с отрицательными числами и дубликатами.",
+    "tips_en": "Before coding, repeat the task and ask about input limits and edge cases. Say how you would prove correctness, for example with a small example or an invariant, and only then talk about speed.",
+    "tips_ru": "Перед кодом повторите условие и уточните ограничения и граничные случаи. Скажите, как вы убедитесь в корректности, например на небольшом примере или через инвариант, и только потом говорите о скорости.",
+    "terms": [
+      {
+        "term": "Algorithm",
+        "type": "Concept (Понятие)",
+        "description": "A finite list of unambiguous steps that solves a problem. (Конечный список однозначных шагов, решающий задачу.)"
+      },
+      {
+        "term": "Edge case",
+        "type": "Testing concept (Понятие тестирования)",
+        "description": "An unusual input such as empty, single or extreme values. (Необычный ввод: пустой, из одного элемента или с крайними значениями.)"
+      },
+      {
+        "term": "Correctness",
+        "type": "Quality requirement (Требование к качеству)",
+        "description": "The algorithm gives the right result for every valid input. (Алгоритм даёт правильный результат для любого допустимого ввода.)"
+      }
+    ]
+  },
+  {
+    "category": "Алгоритмы и структуры данных",
+    "subcategory": "Основы алгоритмов и оценка сложности",
+    "question": "What are time complexity and space complexity?",
+    "translation": "Что такое временная и пространственная сложность?",
+    "answer": "Time complexity describes how the number of operations grows as the input size n grows, and space complexity describes how much extra memory the algorithm needs beyond the input. They are measured as growth rates, not in seconds. Often you can trade one for the other, for example by storing extra data in a hash set to save time.",
+    "answer_translation": "Временная сложность описывает, как растёт число операций при росте размера входных данных n, а пространственная сложность — сколько дополнительной памяти нужно алгоритму сверх входных данных. Их измеряют как скорость роста, а не в секундах. Часто одно можно обменять на другое, например хранить дополнительные данные в хеш-множестве ради экономии времени.",
+    "example": "// Version A: time O(n^2), extra space O(1)\nfunction hasDuplicateSlow(nums) {\n  for (let i = 0; i < nums.length; i++) {\n    for (let j = i + 1; j < nums.length; j++) {\n      if (nums[i] === nums[j]) return true;\n    }\n  }\n  return false;\n}\n\n// Version B: time O(n), extra space O(n)\nfunction hasDuplicateFast(nums) {\n  const seen = new Set();\n  for (const n of nums) {\n    if (seen.has(n)) return true;\n    seen.add(n);\n  }\n  return false;\n}\n\nconsole.log(hasDuplicateSlow([1, 2, 3, 1])); // true\nconsole.log(hasDuplicateFast([1, 2, 3]));    // false",
+    "explanation_en": "Version A compares every pair, which gives about n*(n-1)/2 comparisons, so O(n^2) time, and it stores nothing extra, so O(1) space. Version B visits each element once and each Set lookup is O(1) on average, so O(n) time, but the Set can hold up to n values, so O(n) space. This is the classic time versus memory trade-off.",
+    "explanation_ru": "Версия A сравнивает каждую пару, это около n*(n-1)/2 сравнений, то есть O(n^2) по времени, и ничего дополнительно не хранит, то есть O(1) по памяти. Версия B проходит каждый элемент один раз, а поиск в Set в среднем O(1), поэтому время O(n), но Set может содержать до n значений, то есть память O(n). Это классический компромисс между временем и памятью.",
+    "tips_en": "Always name both complexities and the reason for each. Remember that recursion uses space for the call stack, which many candidates forget to count.",
+    "tips_ru": "Всегда называйте обе сложности и причину каждой. Помните, что рекурсия использует память под стек вызовов, о чём многие забывают.",
+    "terms": [
+      {
+        "term": "Time complexity",
+        "type": "Analysis concept (Понятие анализа)",
+        "description": "How the number of operations grows with input size. (Как число операций растёт с размером входных данных.)"
+      },
+      {
+        "term": "Space complexity",
+        "type": "Analysis concept (Понятие анализа)",
+        "description": "How much extra memory the algorithm uses. (Сколько дополнительной памяти использует алгоритм.)"
+      },
+      {
+        "term": "Trade-off",
+        "type": "Design concept (Понятие проектирования)",
+        "description": "Gaining speed at the cost of memory, or the opposite. (Выигрыш в скорости ценой памяти или наоборот.)"
+      }
+    ]
+  },
+  {
+    "category": "Алгоритмы и структуры данных",
+    "subcategory": "Основы алгоритмов и оценка сложности",
+    "question": "What is Big O notation and what are the common complexity classes?",
+    "translation": "Что такое нотация Big O и какие бывают распространённые классы сложности?",
+    "answer": "Big O gives an upper bound on the growth rate of an algorithm, ignoring constants and lower-order terms, so 3n + 10 is simply O(n). Common classes from fastest to slowest are O(1) constant, O(log n) logarithmic, O(n) linear, O(n log n) linearithmic and O(n^2) quadratic. It usually describes the worst case unless you say otherwise.",
+    "answer_translation": "Big O задаёт верхнюю границу скорости роста алгоритма, игнорируя константы и члены младших порядков, поэтому 3n + 10 — это просто O(n). Распространённые классы от самого быстрого к самому медленному: O(1) константная, O(log n) логарифмическая, O(n) линейная, O(n log n) линейно-логарифмическая и O(n^2) квадратичная. Обычно Big O описывает худший случай, если не указано иное.",
+    "example": "const first = (a) => a[0];                          // O(1)\n\nfunction halvings(n) {                               // O(log n)\n  let steps = 0;\n  while (n > 1) { n = Math.floor(n / 2); steps++; }\n  return steps;\n}\n\nconst sum = (a) => a.reduce((s, x) => s + x, 0);    // O(n)\n\nconst sorted = (a) => [...a].sort((x, y) => x - y); // O(n log n)\n\nfunction countPairs(a) {                             // O(n^2)\n  let pairs = 0;\n  for (let i = 0; i < a.length; i++)\n    for (let j = i + 1; j < a.length; j++) pairs++;\n  return pairs;\n}\n\nconsole.log(halvings(1024)); // 10\nconsole.log(countPairs([1, 2, 3, 4])); // 6",
+    "explanation_en": "first does one operation no matter how big the array is. halvings divides n by two each time, so 1024 needs only 10 steps, which is log2 of n. sum touches each item once. Comparison sorting needs about n log n steps. countPairs has a loop inside a loop, so it makes n*(n-1)/2 steps, which is O(n^2).",
+    "explanation_ru": "first выполняет одну операцию независимо от размера массива. halvings делит n пополам на каждом шаге, поэтому для 1024 нужно всего 10 шагов, то есть log2 от n. sum касается каждого элемента один раз. Сортировке сравнением нужно около n log n шагов. В countPairs цикл внутри цикла, поэтому шагов n*(n-1)/2, то есть O(n^2).",
+    "tips_en": "Know the intuition: log n appears when the problem is halved each step. Do not say O(2n) or O(n + 5) in an interview: drop constants and say O(n). Mention that the best, average and worst cases can differ.",
+    "tips_ru": "Знайте интуицию: log n появляется, когда задача делится пополам на каждом шаге. Не говорите O(2n) или O(n + 5) на собеседовании: отбрасывайте константы и говорите O(n). Упомяните, что лучший, средний и худший случаи могут различаться.",
+    "terms": [
+      {
+        "term": "Big O",
+        "type": "Notation (Нотация)",
+        "description": "An upper bound on how fast the cost grows. (Верхняя граница скорости роста затрат.)"
+      },
+      {
+        "term": "Logarithmic time",
+        "type": "Complexity class (Класс сложности)",
+        "description": "Cost grows by one step each time the input doubles. (Затраты растут на один шаг при каждом удвоении входных данных.)"
+      },
+      {
+        "term": "Quadratic time",
+        "type": "Complexity class (Класс сложности)",
+        "description": "Cost grows with the square of the input size. (Затраты растут пропорционально квадрату размера входных данных.)"
+      }
+    ]
+  },
+  {
+    "category": "Алгоритмы и структуры данных",
+    "subcategory": "Основы алгоритмов и оценка сложности",
+    "question": "How do you analyze the complexity of loops and nested loops?",
+    "translation": "Как анализировать сложность циклов и вложенных циклов?",
+    "answer": "Count how many times the innermost statement runs as a function of n. Sequential loops add up, so two separate loops are O(n + n) = O(n). Nested loops multiply, so n times n is O(n^2). If the inner loop depends on the outer variable, sum the series: 0 + 1 + ... + (n-1) = n(n-1)/2, still O(n^2). A loop that doubles or halves its counter is O(log n).",
+    "answer_translation": "Посчитайте, сколько раз выполняется самый внутренний оператор как функция от n. Последовательные циклы складываются, поэтому два отдельных цикла дают O(n + n) = O(n). Вложенные циклы перемножаются, поэтому n на n даёт O(n^2). Если внутренний цикл зависит от внешней переменной, нужно просуммировать ряд: 0 + 1 + ... + (n-1) = n(n-1)/2, это всё равно O(n^2). Цикл, который удваивает или делит счётчик пополам, имеет сложность O(log n).",
+    "example": "function counts(n) {\n  let single = 0, nested = 0, triangle = 0, doubling = 0, mixed = 0;\n\n  for (let i = 0; i < n; i++) single++;                         // n\n  for (let i = 0; i < n; i++)\n    for (let j = 0; j < n; j++) nested++;                       // n * n\n  for (let i = 0; i < n; i++)\n    for (let j = 0; j < i; j++) triangle++;                     // n(n-1)/2\n  for (let i = 1; i < n; i *= 2) doubling++;                    // log n\n  for (let i = 0; i < n; i++)\n    for (let j = 1; j < n; j *= 2) mixed++;                     // n log n\n\n  return { single, nested, triangle, doubling, mixed };\n}\n\nconsole.log(counts(8));\n// { single: 8, nested: 64, triangle: 28, doubling: 3, mixed: 24 }",
+    "explanation_en": "For n = 8 the counters prove the formulas. single runs 8 times. nested runs 8 * 8 = 64 times. triangle runs 0 + 1 + ... + 7 = 28 times, which is n(n-1)/2. doubling has i = 1, 2, 4, so 3 times, which is log2 of 8. mixed multiplies an outer n by an inner log n: 8 * 3 = 24.",
+    "explanation_ru": "Для n = 8 счётчики подтверждают формулы. single выполняется 8 раз. nested — 8 * 8 = 64 раза. triangle — 0 + 1 + ... + 7 = 28 раз, это n(n-1)/2. У doubling i принимает значения 1, 2, 4, то есть 3 раза, это log2 от 8. mixed перемножает внешние n и внутренние log n: 8 * 3 = 24.",
+    "tips_en": "Do not just count loops: a nested loop is not always O(n^2), so look at the loop bounds. Also check what is hidden inside the loop body, for example slice, includes or indexOf, which are O(n) themselves.",
+    "tips_ru": "Не просто считайте циклы: вложенный цикл не всегда O(n^2), смотрите на границы циклов. Также проверяйте, что скрыто в теле цикла, например slice, includes или indexOf, которые сами имеют сложность O(n).",
+    "terms": [
+      {
+        "term": "Nested loops",
+        "type": "Code structure (Структура кода)",
+        "description": "A loop inside another loop, whose costs multiply. (Цикл внутри другого цикла, затраты которых перемножаются.)"
+      },
+      {
+        "term": "Arithmetic series",
+        "type": "Math concept (Математическое понятие)",
+        "description": "A sum like 1 + 2 + ... + n, which equals n(n+1)/2. (Сумма вида 1 + 2 + ... + n, равная n(n+1)/2.)"
+      },
+      {
+        "term": "Hidden cost",
+        "type": "Analysis pitfall (Ловушка анализа)",
+        "description": "A built-in call inside a loop that is not O(1). (Встроенный вызов внутри цикла, который не является O(1).)"
+      }
+    ]
+  },
+  {
+    "category": "Алгоритмы и структуры данных",
+    "subcategory": "Основы алгоритмов и оценка сложности",
+    "question": "What is amortized complexity and why does algorithm analysis matter in practice?",
+    "translation": "Что такое амортизированная сложность и почему анализ алгоритмов важен на практике?",
+    "answer": "Amortized complexity is the average cost per operation over a whole sequence of operations, even when a single operation is sometimes expensive. A dynamic array push is O(1) amortized: it occasionally copies all items into a bigger array, but those rare copies are spread across many cheap pushes. In practice analysis tells you whether code will still work when data grows from thousands to millions of records.",
+    "answer_translation": "Амортизированная сложность — это средняя стоимость одной операции на всей последовательности операций, даже если отдельная операция иногда дорогая. Добавление в динамический массив имеет амортизированную сложность O(1): иногда все элементы копируются в больший массив, но эти редкие копирования распределяются на множество дешёвых добавлений. На практике анализ показывает, продолжит ли код работать, когда данные вырастут с тысяч до миллионов записей.",
+    "example": "class DynamicArray {\n  constructor() {\n    this.capacity = 1;\n    this.length = 0;\n    this.data = new Array(1);\n    this.copies = 0;\n  }\n  push(value) {\n    if (this.length === this.capacity) {       // full: double the capacity\n      this.capacity *= 2;\n      const bigger = new Array(this.capacity);\n      for (let i = 0; i < this.length; i++) {\n        bigger[i] = this.data[i];\n        this.copies++;\n      }\n      this.data = bigger;\n    }\n    this.data[this.length++] = value;\n  }\n}\n\nconst arr = new DynamicArray();\nfor (let i = 0; i < 1000; i++) arr.push(i);\nconsole.log(arr.length, arr.copies); // 1000 1023",
+    "explanation_en": "1) Most pushes just write one value, which is O(1). 2) When the array is full, capacity doubles and all items are copied. 3) The copies are 1 + 2 + 4 + ... + 512 = 1023, less than 2n for n = 1000. 4) So the total work is below 3n for n pushes, and the average per push is constant, O(1) amortized.",
+    "explanation_ru": "1) Большинство добавлений просто записывает одно значение, это O(1). 2) Когда массив заполнен, ёмкость удваивается и все элементы копируются. 3) Копирований 1 + 2 + 4 + ... + 512 = 1023, что меньше 2n при n = 1000. 4) Значит, общая работа для n добавлений меньше 3n, а среднее на одно добавление постоянно, то есть O(1) амортизированно.",
+    "tips_en": "Amortized is not the same as average-case: it is a guarantee over any sequence of operations, with no randomness. Use real numbers when you explain practical value: n = 1,000,000 with O(n^2) is about a trillion steps and is unusable.",
+    "tips_ru": "Амортизированная сложность — не то же самое, что средний случай: это гарантия на любую последовательность операций без случайности. Объясняя практическую пользу, приводите реальные числа: при n = 1 000 000 и O(n^2) это около триллиона шагов, и код непригоден.",
+    "terms": [
+      {
+        "term": "Amortized analysis",
+        "type": "Analysis concept (Понятие анализа)",
+        "description": "Averages the cost over a sequence of operations. (Усредняет стоимость по последовательности операций.)"
+      },
+      {
+        "term": "Dynamic array",
+        "type": "Data structure (Структура данных)",
+        "description": "An array that grows by copying into a larger buffer. (Массив, который растёт копированием в больший буфер.)"
+      },
+      {
+        "term": "Scalability",
+        "type": "Quality attribute (Качественная характеристика)",
+        "description": "How well code behaves as the data size grows. (Насколько хорошо код ведёт себя при росте объёма данных.)"
+      }
+    ]
+  },
+  {
+    "category": "Алгоритмы и структуры данных",
+    "subcategory": "Массивы и строки",
+    "question": "How do you search and modify array elements, and what do these operations cost?",
+    "translation": "Как искать и изменять элементы массива и какова стоимость этих операций?",
+    "answer": "Reading or writing an element by index is O(1) because the position is calculated directly. Searching an unsorted array with indexOf is O(n). Adding or removing at the end (push, pop) is O(1) amortized, but inserting or removing at the beginning or middle (unshift, shift, splice) is O(n), because later elements must be moved.",
+    "answer_translation": "Чтение или запись элемента по индексу — O(1), так как позиция вычисляется напрямую. Поиск в неотсортированном массиве через indexOf — O(n). Добавление и удаление в конце (push, pop) — O(1) амортизированно, а вставка и удаление в начале или середине (unshift, shift, splice) — O(n), потому что последующие элементы нужно сдвигать.",
+    "example": "const a = [10, 20, 30, 40];\n\nconsole.log(a[2]);            // 30, O(1) access\nconsole.log(a.indexOf(40));   // 3, O(n) search\nconsole.log(a.indexOf(99));   // -1, not found\n\na.push(50);                   // [10, 20, 30, 40, 50] O(1) amortized\na.splice(1, 0, 15);           // insert at index 1 -> [10, 15, 20, 30, 40, 50] O(n)\na.splice(3, 1);               // remove index 3    -> [10, 15, 20, 40, 50]    O(n)\na.pop();                      // [10, 15, 20, 40] O(1)\n\nconsole.log(a);               // [10, 15, 20, 40]",
+    "explanation_en": "Index access jumps straight to the position. indexOf walks from the start until it finds the value, or returns -1 after checking everything. splice(1, 0, 15) inserts at index 1 and shifts every later item one place right. splice(3, 1) removes one item and shifts the tail left. pop only drops the last item, so nothing moves.",
+    "explanation_ru": "Доступ по индексу сразу переходит к позиции. indexOf идёт с начала, пока не найдёт значение, либо возвращает -1 после проверки всех элементов. splice(1, 0, 15) вставляет элемент по индексу 1 и сдвигает все следующие на одну позицию вправо. splice(3, 1) удаляет один элемент и сдвигает хвост влево. pop лишь убирает последний элемент, поэтому ничего не сдвигается.",
+    "tips_en": "Remember that shift in a loop makes the whole loop O(n^2). Always check the empty array and the index bounds, and note that splice and sort change the array in place.",
+    "tips_ru": "Помните, что shift в цикле делает весь цикл O(n^2). Всегда проверяйте пустой массив и границы индексов и учитывайте, что splice и sort изменяют массив на месте.",
+    "terms": [
+      {
+        "term": "Random access",
+        "type": "Array property (Свойство массива)",
+        "description": "Reading an element by index takes constant time. (Чтение элемента по индексу выполняется за постоянное время.)"
+      },
+      {
+        "term": "splice",
+        "type": "Array method (Метод массива)",
+        "description": "Inserts or removes items at any position in place. (Вставляет или удаляет элементы в любой позиции на месте.)"
+      },
+      {
+        "term": "In-place",
+        "type": "Modification style (Стиль изменения)",
+        "description": "Changes the original array instead of making a copy. (Изменяет исходный массив, а не создаёт копию.)"
+      }
+    ]
+  },
+  {
+    "category": "Алгоритмы и структуры данных",
+    "subcategory": "Массивы и строки",
+    "question": "What is the Two Pointers technique and when do you use it?",
+    "translation": "Что такое техника двух указателей (Two Pointers) и когда её применять?",
+    "answer": "Two Pointers uses two indexes that move through an array, usually from both ends towards the middle or in the same direction, to avoid checking every pair. It works well on sorted arrays and for in-place tasks such as finding a pair with a target sum, reversing, or removing duplicates. It reduces O(n^2) brute force to O(n) time with O(1) space.",
+    "answer_translation": "Метод двух указателей использует два индекса, которые движутся по массиву, обычно с двух концов к середине или в одном направлении, чтобы не проверять каждую пару. Он хорошо работает на отсортированных массивах и в задачах на месте: поиск пары с заданной суммой, разворот, удаление дубликатов. Он сокращает перебор O(n^2) до O(n) по времени при O(1) по памяти.",
+    "example": "function twoSumSorted(nums, target) {\n  let left = 0;\n  let right = nums.length - 1;\n  while (left < right) {\n    const sum = nums[left] + nums[right];\n    if (sum === target) return [left, right];\n    if (sum < target) left++;     // need a bigger sum\n    else right--;                 // need a smaller sum\n  }\n  return null;\n}\n\nconsole.log(twoSumSorted([1, 3, 4, 6, 9, 11], 10)); // [0, 4]  (1 + 9)\nconsole.log(twoSumSorted([-4, -1, 0, 3, 8], 2));    // [1, 3]  (-1 + 3)\nconsole.log(twoSumSorted([5], 10));                 // null\nconsole.log(twoSumSorted([], 0));                   // null",
+    "explanation_en": "The array is sorted, so the sum tells us which pointer to move. 1) Start with the smallest and largest value. 2) If the sum is too small, only a larger left value can help, so left moves right. 3) If it is too big, right moves left. 4) Each step discards one element, so at most n steps happen. Arrays with 0 or 1 element never enter the loop.",
+    "explanation_ru": "Массив отсортирован, поэтому сумма подсказывает, какой указатель двигать. 1) Начинаем с наименьшего и наибольшего значений. 2) Если сумма мала, помочь может только большее левое значение, поэтому left сдвигается вправо. 3) Если сумма велика, right сдвигается влево. 4) Каждый шаг отбрасывает один элемент, поэтому шагов не больше n. Массивы из 0 или 1 элемента в цикл не входят.",
+    "tips_en": "Say the key condition aloud: the array must be sorted. If it is not sorted, use a hash map instead, or sort first at O(n log n) cost and remember that sorting loses the original indexes.",
+    "tips_ru": "Произнесите ключевое условие вслух: массив должен быть отсортирован. Если он не отсортирован, используйте хеш-таблицу или сначала отсортируйте за O(n log n), помня, что сортировка теряет исходные индексы.",
+    "terms": [
+      {
+        "term": "Two pointers",
+        "type": "Technique (Приём)",
+        "description": "Two indexes scan the data without checking every pair. (Два индекса сканируют данные, не проверяя каждую пару.)"
+      },
+      {
+        "term": "Brute force",
+        "type": "Approach (Подход)",
+        "description": "Tries all possible combinations. (Перебирает все возможные комбинации.)"
+      },
+      {
+        "term": "Sorted array",
+        "type": "Precondition (Предусловие)",
+        "description": "Elements are in order, which allows pruning decisions. (Элементы упорядочены, что позволяет отбрасывать варианты.)"
+      }
+    ]
+  },
+  {
+    "category": "Алгоритмы и структуры данных",
+    "subcategory": "Массивы и строки",
+    "question": "What is the Sliding Window technique? Solve: longest substring without repeating characters.",
+    "translation": "Что такое техника скользящего окна (Sliding Window)? Решите задачу: самая длинная подстрока без повторяющихся символов.",
+    "answer": "Sliding Window keeps a range [left, right] over an array or string and moves its edges instead of recomputing from scratch. The right edge expands the window, and the left edge shrinks it when a condition breaks. For the longest substring without repeats, store the last index of every character, and when a repeat appears inside the window, jump left past it. This gives O(n) time.",
+    "answer_translation": "Скользящее окно хранит диапазон [left, right] над массивом или строкой и сдвигает его границы, а не пересчитывает всё заново. Правая граница расширяет окно, а левая сужает его, когда условие нарушается. Для самой длинной подстроки без повторов храним последний индекс каждого символа, и когда повтор оказывается внутри окна, переносим left за него. Это даёт O(n) по времени.",
+    "example": "function longestUnique(s) {\n  const lastSeen = new Map();\n  let left = 0;\n  let best = 0;\n  for (let right = 0; right < s.length; right++) {\n    const ch = s[right];\n    if (lastSeen.has(ch) && lastSeen.get(ch) >= left) {\n      left = lastSeen.get(ch) + 1;      // skip past the previous copy\n    }\n    lastSeen.set(ch, right);\n    best = Math.max(best, right - left + 1);\n  }\n  return best;\n}\n\nconsole.log(longestUnique(\"abcabcbb\")); // 3  (\"abc\")\nconsole.log(longestUnique(\"pwwkew\"));   // 3  (\"wke\")\nconsole.log(longestUnique(\"abba\"));     // 2\nconsole.log(longestUnique(\"\"));         // 0",
+    "explanation_en": "1) right moves one character at a time. 2) If the character was seen at an index inside the current window (>= left), left jumps right after that old copy. 3) The condition >= left matters: in 'abba' the old 'a' at index 0 is outside the window already, so left must not move back. 4) The window length right - left + 1 updates the best answer. Each index is visited once, so O(n) time and O(k) space for k distinct characters.",
+    "explanation_ru": "1) right двигается по одному символу. 2) Если символ уже встречался по индексу внутри текущего окна (>= left), left перескакивает сразу за эту старую копию. 3) Условие >= left важно: в 'abba' старая 'a' с индексом 0 уже вне окна, поэтому left нельзя возвращать назад. 4) Длина окна right - left + 1 обновляет лучший ответ. Каждый индекс посещается один раз, поэтому O(n) по времени и O(k) по памяти для k различных символов.",
+    "tips_en": "Recognize the pattern by words like contiguous subarray or substring and longest, shortest or maximum sum of size k. The abba case is a favorite trap, so test it aloud.",
+    "tips_ru": "Распознавайте паттерн по словам «непрерывный подмассив или подстрока» и «самый длинный, самый короткий или максимальная сумма размера k». Случай abba — любимая ловушка, поэтому проговорите его на тесте.",
+    "terms": [
+      {
+        "term": "Sliding window",
+        "type": "Technique (Приём)",
+        "description": "A range whose edges move as the data is scanned. (Диапазон, границы которого сдвигаются при просмотре данных.)"
+      },
+      {
+        "term": "Contiguous subarray",
+        "type": "Problem term (Термин задачи)",
+        "description": "A block of neighboring elements without gaps. (Блок соседних элементов без пропусков.)"
+      },
+      {
+        "term": "Window invariant",
+        "type": "Reasoning tool (Инструмент рассуждения)",
+        "description": "A condition that stays true for the current window. (Условие, которое остаётся верным для текущего окна.)"
+      }
+    ]
+  },
+  {
+    "category": "Алгоритмы и структуры данных",
+    "subcategory": "Массивы и строки",
+    "question": "How do you count element frequencies with a hash map? Solve: first non-repeating character.",
+    "translation": "Как подсчитывать частоты элементов с помощью Hash Map? Решите задачу: первый неповторяющийся символ.",
+    "answer": "Frequency counting stores how many times each value appears in a hash map, so later lookups take O(1). The solution uses two passes: the first pass builds the counts, and the second pass walks the original order and returns the first item whose count is 1. Total time is O(n) and space is O(k) for k distinct values, instead of O(n^2) with nested loops.",
+    "answer_translation": "Подсчёт частот хранит в хеш-таблице, сколько раз встречается каждое значение, поэтому дальнейшие обращения выполняются за O(1). Решение использует два прохода: первый строит счётчики, второй идёт в исходном порядке и возвращает первый элемент со счётчиком 1. Общее время O(n), память O(k) для k различных значений, вместо O(n^2) при вложенных циклах.",
+    "example": "<?php\nfunction firstUniqueChar(string $s): ?string\n{\n    if ($s === '') {\n        return null;                       // edge case: empty string\n    }\n    $chars = str_split($s);\n    $counts = [];\n    foreach ($chars as $ch) {              // pass 1: count\n        $counts[$ch] = ($counts[$ch] ?? 0) + 1;\n    }\n    foreach ($chars as $ch) {              // pass 2: keep original order\n        if ($counts[$ch] === 1) {\n            return $ch;\n        }\n    }\n    return null;                           // every character repeats\n}\n\nvar_dump(firstUniqueChar(\"swiss\"));   // string(1) \"w\"\nvar_dump(firstUniqueChar(\"aabb\"));    // NULL\nvar_dump(firstUniqueChar(\"\"));        // NULL",
+    "explanation_en": "For 'swiss' pass 1 gives s=3, w=1, i=1. Pass 2 goes through s, w, i, s, s in order and stops at w, the first character with count 1. A second pass over the string, not over the map, is what keeps the answer in the original order. The empty-string guard avoids a PHP quirk of older versions, where str_split('') returns one empty string.",
+    "explanation_ru": "Для 'swiss' первый проход даёт s=3, w=1, i=1. Второй проход идёт по s, w, i, s, s в исходном порядке и останавливается на w — первом символе со счётчиком 1. Именно второй проход по строке, а не по таблице, сохраняет порядок ответа. Проверка пустой строки избегает особенности старых версий PHP, где str_split('') возвращает одну пустую строку.",
+    "tips_en": "The same pattern solves top-k frequent items, majority element and many anagram tasks. For Unicode text use mb_str_split in PHP, because str_split works on bytes.",
+    "tips_ru": "Тот же паттерн решает задачи на top-k частых элементов, мажоритарный элемент и многие задачи на анаграммы. Для Unicode-текста в PHP используйте mb_str_split, так как str_split работает с байтами.",
+    "terms": [
+      {
+        "term": "Frequency map",
+        "type": "Data structure usage (Применение структуры данных)",
+        "description": "A hash map from value to its number of occurrences. (Хеш-таблица от значения к числу его вхождений.)"
+      },
+      {
+        "term": "Two-pass algorithm",
+        "type": "Technique (Приём)",
+        "description": "First collects data, then uses it in a second scan. (Сначала собирает данные, затем использует их во втором проходе.)"
+      },
+      {
+        "term": "Null coalescing ??",
+        "type": "PHP operator (Оператор PHP)",
+        "description": "Returns the right side when the left is missing or null. (Возвращает правую часть, если левая отсутствует или равна null.)"
+      }
+    ]
+  },
+  {
+    "category": "Алгоритмы и структуры данных",
+    "subcategory": "Массивы и строки",
+    "question": "How do you check a palindrome and an anagram, and what are the edge cases?",
+    "translation": "Как проверить палиндром и анаграмму и какие здесь граничные случаи?",
+    "answer": "A palindrome reads the same forwards and backwards, so use two pointers from both ends after normalizing the text, in O(n) time. Two strings are anagrams if they contain the same characters with the same counts, so compare frequency maps in O(n) instead of sorting at O(n log n). Edge cases are case, spaces and punctuation, empty strings and different lengths.",
+    "answer_translation": "Палиндром читается одинаково слева направо и справа налево, поэтому после нормализации текста используйте два указателя с двух концов, это O(n) по времени. Две строки — анаграммы, если содержат одни и те же символы с одинаковым числом вхождений, поэтому сравнивайте карты частот за O(n), а не сортируйте за O(n log n). Граничные случаи: регистр, пробелы и знаки препинания, пустые строки и разная длина.",
+    "example": "function isPalindrome(text) {\n  const s = text.toLowerCase().replace(/[^a-z0-9]/g, \"\");\n  let i = 0, j = s.length - 1;\n  while (i < j) {\n    if (s[i] !== s[j]) return false;\n    i++; j--;\n  }\n  return true;\n}\n\nfunction isAnagram(a, b) {\n  if (a.length !== b.length) return false;     // quick exit\n  const counts = new Map();\n  for (const ch of a) counts.set(ch, (counts.get(ch) || 0) + 1);\n  for (const ch of b) {\n    if (!counts.get(ch)) return false;          // missing or used up\n    counts.set(ch, counts.get(ch) - 1);\n  }\n  return true;\n}\n\nconsole.log(isPalindrome(\"A man, a plan, a canal: Panama\")); // true\nconsole.log(isPalindrome(\"\"));                                // true\nconsole.log(isAnagram(\"listen\", \"silent\"));                   // true\nconsole.log(isAnagram(\"aab\", \"abb\"));                         // false",
+    "explanation_en": "isPalindrome first removes everything except letters and digits, then compares the first and last character and moves inwards until the pointers meet. An empty string is a palindrome. isAnagram counts letters of the first word, then subtracts letters of the second one. If a letter is missing or its count is already zero, the words differ. Equal length plus no failed subtraction proves equal counts.",
+    "explanation_ru": "isPalindrome сначала удаляет всё, кроме букв и цифр, затем сравнивает первый и последний символы и движется внутрь, пока указатели не встретятся. Пустая строка — палиндром. isAnagram считает буквы первого слова, затем вычитает буквы второго. Если буквы нет или её счётчик уже равен нулю, слова различаются. Равная длина и отсутствие неудачных вычитаний доказывают равенство счётчиков.",
+    "tips_en": "Ask whether case and punctuation matter before coding. Mention the sorting solution too: sort both strings and compare, which is simpler but slower at O(n log n).",
+    "tips_ru": "Перед кодом уточните, важны ли регистр и знаки препинания. Упомяните и решение через сортировку: отсортировать обе строки и сравнить, это проще, но медленнее, O(n log n).",
+    "terms": [
+      {
+        "term": "Palindrome",
+        "type": "String property (Свойство строки)",
+        "description": "A string equal to its reverse. (Строка, равная своей перевёрнутой версии.)"
+      },
+      {
+        "term": "Anagram",
+        "type": "String relation (Отношение строк)",
+        "description": "Strings made of the same letters in a different order. (Строки из одних и тех же букв в другом порядке.)"
+      },
+      {
+        "term": "Normalization",
+        "type": "Preprocessing step (Шаг предобработки)",
+        "description": "Cleans text, such as lowercase and removing symbols. (Очищает текст: приведение к нижнему регистру, удаление символов.)"
+      }
+    ]
+  },
+  {
+    "category": "Алгоритмы и структуры данных",
+    "subcategory": "Связанные списки, стеки и очереди",
+    "question": "What are singly and doubly linked lists and how do they differ from arrays?",
+    "translation": "Что такое односвязные и двусвязные списки и чем они отличаются от массивов?",
+    "answer": "A linked list is a chain of nodes where each node stores a value and a pointer to the next node, so elements are not stored side by side. A singly linked list moves only forward. A doubly linked list also keeps a pointer to the previous node, so it can move backwards and delete a known node in O(1), at the cost of more memory per node. Unlike arrays, there is no index access: reading the k-th item is O(n).",
+    "answer_translation": "Связный список — это цепочка узлов, где каждый узел хранит значение и указатель на следующий узел, поэтому элементы не лежат рядом в памяти. Односвязный список движется только вперёд. Двусвязный список хранит ещё и указатель на предыдущий узел, поэтому может двигаться назад и удалять известный узел за O(1), ценой большего расхода памяти на узел. В отличие от массивов, доступа по индексу нет: чтение k-го элемента — O(n).",
+    "example": "class Node {\n  constructor(value, next = null) { this.value = value; this.next = next; }\n}\n\nclass DNode {\n  constructor(value) { this.value = value; this.prev = null; this.next = null; }\n}\n\n// singly: 1 -> 2 -> 3\nconst head = new Node(1, new Node(2, new Node(3)));\nconsole.log(head.next.next.value);   // 3  (walk 2 steps, O(k))\n\n// doubly: 1 <-> 2 <-> 3\nconst a = new DNode(1), b = new DNode(2), c = new DNode(3);\na.next = b; b.prev = a; b.next = c; c.prev = b;\n\nconsole.log(c.prev.value);           // 2  (can go backwards)\n\n// remove b in O(1), because b knows both neighbours\nb.prev.next = b.next;\nb.next.prev = b.prev;\nconsole.log(a.next.value);           // 3",
+    "explanation_en": "The singly list reaches the third value only by following next twice. In the doubly list c can step back to b through prev. To remove b we do not search anything: its left neighbour is linked straight to its right neighbour and vice versa. In a singly list the same removal needs the previous node, which means walking from the head first.",
+    "explanation_ru": "В односвязном списке до третьего значения можно добраться, только дважды пройдя по next. В двусвязном списке c может шагнуть назад к b через prev. Чтобы удалить b, ничего искать не нужно: его левый сосед связывается напрямую с правым и наоборот. В односвязном списке для такого удаления нужен предыдущий узел, то есть сначала придётся идти от головы.",
+    "tips_en": "Compare with arrays in numbers: arrays win on index access and cache locality, lists win on insertion or deletion at a known position. In JavaScript, plain arrays are usually faster in practice, so say when a list really helps, for example an LRU cache.",
+    "tips_ru": "Сравнивайте с массивами в числах: массивы выигрывают в доступе по индексу и локальности кэша, списки — во вставке и удалении в известной позиции. В JavaScript обычные массивы на практике чаще быстрее, поэтому скажите, когда список действительно полезен, например в LRU-кэше.",
+    "terms": [
+      {
+        "term": "Node",
+        "type": "Data structure element (Элемент структуры данных)",
+        "description": "Holds a value and a link to another node. (Хранит значение и ссылку на другой узел.)"
+      },
+      {
+        "term": "Singly linked list",
+        "type": "Data structure (Структура данных)",
+        "description": "Each node points only to the next node. (Каждый узел указывает только на следующий.)"
+      },
+      {
+        "term": "Doubly linked list",
+        "type": "Data structure (Структура данных)",
+        "description": "Each node points to the next and the previous node. (Каждый узел указывает на следующий и предыдущий.)"
+      }
+    ]
+  },
+  {
+    "category": "Алгоритмы и структуры данных",
+    "subcategory": "Связанные списки, стеки и очереди",
+    "question": "How do you insert and delete nodes in a linked list?",
+    "translation": "Как вставлять и удалять элементы связанного списка?",
+    "answer": "To insert after a given node, create the new node pointing to the old next node first, and only then link the given node to it, otherwise the rest of the list is lost. To delete, find the previous node and skip over the target with prev.next = prev.next.next. A dummy head node removes special cases for deleting the first node. Both operations are O(1) once the position is known, but finding it is O(n).",
+    "answer_translation": "Чтобы вставить элемент после данного узла, сначала создайте новый узел, указывающий на прежний следующий узел, и только потом свяжите с ним данный узел, иначе остаток списка будет потерян. Чтобы удалить, найдите предыдущий узел и пропустите цель через prev.next = prev.next.next. Фиктивный головной узел убирает особый случай удаления первого узла. Обе операции O(1), когда позиция известна, но её поиск — O(n).",
+    "example": "class Node {\n  constructor(value, next = null) { this.value = value; this.next = next; }\n}\nconst fromArray = (arr) => arr.reduceRight((next, v) => new Node(v, next), null);\nconst toArray = (head) => { const out = []; for (let n = head; n; n = n.next) out.push(n.value); return out; };\n\nfunction insertAfter(node, value) {\n  node.next = new Node(value, node.next);   // new node keeps the tail first\n}\n\nfunction deleteValue(head, target) {\n  const dummy = new Node(0, head);          // handles deleting the head\n  let cur = dummy;\n  while (cur.next) {\n    if (cur.next.value === target) cur.next = cur.next.next;   // skip it\n    else cur = cur.next;\n  }\n  return dummy.next;\n}\n\nconst list = fromArray([1, 2, 3, 2]);\ninsertAfter(list, 9);                              // 1 -> 9 -> 2 -> 3 -> 2\nconsole.log(toArray(list));                        // [1, 9, 2, 3, 2]\nconsole.log(toArray(deleteValue(list, 2)));        // [1, 9, 3]\nconsole.log(toArray(deleteValue(fromArray([7, 7]), 7))); // []\nconsole.log(toArray(deleteValue(null, 5)));        // []",
+    "explanation_en": "In insertAfter the new node is built with node.next as its tail, so no link is lost, and then node.next points to the new node. In deleteValue the dummy node sits before the head, so removing the first element works like any other. When a match is found we skip it and do not advance, because the next node may also match. The whole pass is O(n) time and O(1) space.",
+    "explanation_ru": "В insertAfter новый узел создаётся с node.next в качестве хвоста, поэтому ни одна связь не теряется, и только затем node.next указывает на новый узел. В deleteValue фиктивный узел стоит перед головой, поэтому удаление первого элемента работает как любое другое. Найдя совпадение, мы пропускаем узел и не продвигаемся, так как следующий узел тоже может совпасть. Весь проход — O(n) по времени и O(1) по памяти.",
+    "tips_en": "The classic bug is the wrong order of pointer updates, which loses the tail. Draw boxes and arrows on paper or the whiteboard and test: delete the head, delete the last, delete the only node, empty list.",
+    "tips_ru": "Классическая ошибка — неверный порядок обновления указателей, из-за которого теряется хвост. Рисуйте блоки и стрелки и проверяйте случаи: удаление головы, последнего узла, единственного узла и пустой список.",
+    "terms": [
+      {
+        "term": "Dummy node",
+        "type": "Technique (Приём)",
+        "description": "A fake head that removes special cases for the first node. (Фиктивная голова, убирающая особый случай для первого узла.)"
+      },
+      {
+        "term": "Pointer update",
+        "type": "Operation (Операция)",
+        "description": "Changing a next link to insert or remove a node. (Изменение ссылки next для вставки или удаления узла.)"
+      },
+      {
+        "term": "Tail",
+        "type": "List part (Часть списка)",
+        "description": "The rest of the list after a given node. (Остаток списка после данного узла.)"
+      }
+    ]
+  },
+  {
+    "category": "Алгоритмы и структуры данных",
+    "subcategory": "Связанные списки, стеки и очереди",
+    "question": "What is a stack and the LIFO principle? Solve: valid parentheses.",
+    "translation": "Что такое стек и принцип LIFO? Решите задачу: правильная скобочная последовательность.",
+    "answer": "A stack is a collection where the last item added is the first one removed (LIFO, last in first out). Its main operations push, pop and peek are O(1). A stack fits any problem where the most recent unfinished item must be handled first, such as matching brackets, undo history, or the call stack. For valid parentheses, push every opening bracket and check that each closing bracket matches the top.",
+    "answer_translation": "Стек — это коллекция, в которой последний добавленный элемент удаляется первым (LIFO, last in first out). Основные операции push, pop и peek выполняются за O(1). Стек подходит для задач, где нужно сначала обработать самый недавний незавершённый элемент: сопоставление скобок, история отмен, стек вызовов. Для правильных скобок помещаем каждую открывающую скобку в стек и проверяем, что каждая закрывающая соответствует вершине.",
+    "example": "function isBalanced(s) {\n  const pairs = { \")\": \"(\", \"]\": \"[\", \"}\": \"{\" };\n  const stack = [];\n  for (const ch of s) {\n    if (ch === \"(\" || ch === \"[\" || ch === \"{\") {\n      stack.push(ch);\n    } else if (ch in pairs) {\n      if (stack.pop() !== pairs[ch]) return false;   // wrong or missing opener\n    }\n  }\n  return stack.length === 0;                          // nothing left open\n}\n\nconsole.log(isBalanced(\"({[]})\")); // true\nconsole.log(isBalanced(\"(]\"));     // false\nconsole.log(isBalanced(\"((\"));     // false\nconsole.log(isBalanced(\")\"));      // false\nconsole.log(isBalanced(\"\"));       // true",
+    "explanation_en": "Each opening bracket waits on the stack. A closing bracket must match the most recent opener, which is exactly the top. If pop returns the wrong bracket, or undefined because the stack is empty, the string is invalid. At the end an empty stack proves every opener was closed. Each character is handled once, so O(n) time and O(n) space.",
+    "explanation_ru": "Каждая открывающая скобка ждёт в стеке. Закрывающая скобка должна соответствовать самой недавней открывающей, то есть вершине. Если pop возвращает неверную скобку или undefined из-за пустого стека, строка некорректна. В конце пустой стек доказывает, что все открытые скобки закрыты. Каждый символ обрабатывается один раз, поэтому O(n) по времени и O(n) по памяти.",
+    "tips_en": "The three failure types are a wrong closer, a closer with an empty stack, and leftover openers: name them all. In JavaScript an array with push and pop is a stack, and in PHP use SplStack or an array with array_push and array_pop.",
+    "tips_ru": "Три вида отказа: неверная закрывающая скобка, закрывающая при пустом стеке и оставшиеся открывающие — назовите их все. В JavaScript стек — это массив с push и pop, а в PHP используйте SplStack или массив с array_push и array_pop.",
+    "terms": [
+      {
+        "term": "Stack",
+        "type": "Data structure (Структура данных)",
+        "description": "Adds and removes items only at one end. (Добавляет и удаляет элементы только с одного конца.)"
+      },
+      {
+        "term": "LIFO",
+        "type": "Ordering principle (Принцип порядка)",
+        "description": "The newest item leaves first. (Самый новый элемент уходит первым.)"
+      },
+      {
+        "term": "Call stack",
+        "type": "Runtime structure (Структура времени выполнения)",
+        "description": "Keeps the active function calls of a program. (Хранит активные вызовы функций программы.)"
+      }
+    ]
+  },
+  {
+    "category": "Алгоритмы и структуры данных",
+    "subcategory": "Связанные списки, стеки и очереди",
+    "question": "What is a queue and the FIFO principle? How do you implement one efficiently?",
+    "translation": "Что такое очередь и принцип FIFO? Как реализовать её эффективно?",
+    "answer": "A queue is a collection where the first item added is the first one removed (FIFO, first in first out), with enqueue at the back and dequeue at the front. It models task processing, print jobs and breadth-first search. Using array.shift() for dequeue can be O(n) because items are moved, so an efficient queue keeps a head index or uses a linked list, which gives O(1) operations.",
+    "answer_translation": "Очередь — это коллекция, в которой первый добавленный элемент удаляется первым (FIFO, first in first out): enqueue в конец, dequeue из начала. Она моделирует обработку задач, задания печати и поиск в ширину. Использование array.shift() для dequeue может быть O(n), так как элементы сдвигаются, поэтому эффективная очередь хранит индекс головы или использует связный список, что даёт O(1) на операцию.",
+    "example": "class Queue {\n  constructor() { this.items = []; this.head = 0; }\n  enqueue(value) { this.items.push(value); }\n  dequeue() {\n    if (this.isEmpty()) return undefined;\n    const value = this.items[this.head];\n    this.items[this.head] = undefined;        // release the reference\n    this.head++;\n    if (this.head > 32 && this.head * 2 >= this.items.length) {\n      this.items = this.items.slice(this.head);  // compact occasionally\n      this.head = 0;\n    }\n    return value;\n  }\n  peek() { return this.items[this.head]; }\n  isEmpty() { return this.head >= this.items.length; }\n  get size() { return this.items.length - this.head; }\n}\n\nconst jobs = new Queue();\njobs.enqueue(\"email\");\njobs.enqueue(\"report\");\njobs.enqueue(\"backup\");\nconsole.log(jobs.dequeue(), jobs.size); // email 2\nconsole.log(jobs.dequeue(), jobs.dequeue(), jobs.dequeue()); // report backup undefined",
+    "explanation_en": "enqueue appends to the end. dequeue reads the item at head and only moves the head index forward, so no element is shifted. The occasional slice removes the dead prefix, and it is cheap on average because it happens only after many dequeues. Jobs leave in the order they arrived: email, report, backup. Dequeue on an empty queue returns undefined instead of crashing.",
+    "explanation_ru": "enqueue добавляет в конец. dequeue читает элемент в позиции head и лишь сдвигает индекс головы вперёд, поэтому ни один элемент не сдвигается. Редкий slice убирает мёртвый префикс и в среднем обходится дёшево, так как выполняется лишь после многих dequeue. Задачи уходят в порядке поступления: email, report, backup. Dequeue пустой очереди возвращает undefined вместо ошибки.",
+    "tips_en": "Contrast queue and stack with one sentence about order. For PHP mention SplQueue. A circular buffer is another O(1) design, and a priority queue is a different structure where the order depends on priority.",
+    "tips_ru": "Противопоставьте очередь и стек одной фразой о порядке. Для PHP упомяните SplQueue. Кольцевой буфер — ещё один вариант с O(1), а очередь с приоритетом — другая структура, где порядок зависит от приоритета.",
+    "terms": [
+      {
+        "term": "Queue",
+        "type": "Data structure (Структура данных)",
+        "description": "Adds at the back and removes from the front. (Добавляет в конец и удаляет из начала.)"
+      },
+      {
+        "term": "FIFO",
+        "type": "Ordering principle (Принцип порядка)",
+        "description": "The oldest item leaves first. (Самый старый элемент уходит первым.)"
+      },
+      {
+        "term": "Circular buffer",
+        "type": "Implementation technique (Приём реализации)",
+        "description": "A fixed array that wraps around to reuse space. (Фиксированный массив, который замыкается по кругу для повторного использования места.)"
+      }
+    ]
+  },
+  {
+    "category": "Алгоритмы и структуры данных",
+    "subcategory": "Связанные списки, стеки и очереди",
+    "question": "How do you detect a cycle in a linked list using Floyd's Tortoise and Hare algorithm?",
+    "translation": "Как обнаружить цикл в связном списке с помощью алгоритма Floyd's Tortoise and Hare?",
+    "answer": "Use two pointers that start at the head: the slow one moves one step and the fast one moves two steps. If the list has no cycle, the fast pointer reaches the end. If there is a cycle, the fast pointer gains one node per step on the slow one inside the loop, so they must meet. It runs in O(n) time and O(1) space, while the Set approach needs O(n) space.",
+    "answer_translation": "Используйте два указателя, которые стартуют с головы: медленный делает один шаг, быстрый — два. Если цикла нет, быстрый указатель доходит до конца. Если цикл есть, внутри него быстрый указатель настигает медленный, выигрывая один узел за шаг, поэтому они обязательно встретятся. Алгоритм работает за O(n) по времени и O(1) по памяти, тогда как подход с Set требует O(n) памяти.",
+    "example": "class Node {\n  constructor(value) { this.value = value; this.next = null; }\n}\n\nfunction hasCycle(head) {\n  let slow = head, fast = head;\n  while (fast && fast.next) {\n    slow = slow.next;\n    fast = fast.next.next;\n    if (slow === fast) return true;\n  }\n  return false;\n}\n\nfunction cycleStart(head) {\n  let slow = head, fast = head;\n  while (fast && fast.next) {\n    slow = slow.next;\n    fast = fast.next.next;\n    if (slow === fast) {\n      slow = head;                       // restart one pointer from the head\n      while (slow !== fast) { slow = slow.next; fast = fast.next; }\n      return slow;                       // both meet at the cycle entrance\n    }\n  }\n  return null;\n}\n\nconst n = [1, 2, 3, 4, 5].map((v) => new Node(v));\nn.forEach((node, i) => { if (i < 4) node.next = n[i + 1]; });\nconsole.log(hasCycle(n[0]));            // false\nn[4].next = n[2];                       // 5 -> 3 closes the loop\nconsole.log(hasCycle(n[0]));            // true\nconsole.log(cycleStart(n[0]).value);    // 3\nconsole.log(hasCycle(null));            // false",
+    "explanation_en": "The loop condition checks fast and fast.next, so the fast pointer never steps on null. Without a cycle it falls off the end and the answer is false. Inside a cycle the gap between the pointers shrinks by one each step, so it reaches zero and they meet. To find the entrance, restart one pointer at the head and move both one step at a time: they meet at the first node of the cycle, node 3.",
+    "explanation_ru": "Условие цикла проверяет fast и fast.next, поэтому быстрый указатель никогда не наступает на null. Без цикла он выходит за конец списка и ответ false. Внутри цикла расстояние между указателями сокращается на единицу за шаг, достигает нуля, и они встречаются. Чтобы найти вход в цикл, перезапустите один указатель с головы и двигайте оба по одному шагу: они встретятся в первом узле цикла, узле 3.",
+    "tips_en": "Mention the Set solution first as the simple approach, then offer Floyd as the O(1) memory improvement. The empty list and one-node list are valid inputs, so test hasCycle(null).",
+    "tips_ru": "Сначала упомяните решение через Set как простое, затем предложите Floyd как улучшение до O(1) памяти. Пустой список и список из одного узла — допустимые входные данные, поэтому проверьте hasCycle(null).",
+    "terms": [
+      {
+        "term": "Floyd's algorithm",
+        "type": "Algorithm (Алгоритм)",
+        "description": "Detects a cycle using a slow and a fast pointer. (Обнаруживает цикл с помощью медленного и быстрого указателей.)"
+      },
+      {
+        "term": "Cycle",
+        "type": "Structure property (Свойство структуры)",
+        "description": "A node chain whose last link leads back into itself. (Цепочка узлов, последняя ссылка которой ведёт обратно в неё.)"
+      },
+      {
+        "term": "Fast and slow pointers",
+        "type": "Technique (Приём)",
+        "description": "Two pointers moving at different speeds. (Два указателя, движущихся с разной скоростью.)"
+      }
+    ]
+  },
+  {
+    "category": "Алгоритмы и структуры данных",
+    "subcategory": "Хеш-таблицы и множества",
+    "question": "How does a hash table work?",
+    "translation": "Как работает хеш-таблица (Hash Table)?",
+    "answer": "A hash table stores key-value pairs in an array of buckets. A hash function turns the key into a number, and the number modulo the array size gives the bucket index, so a lookup jumps directly to one bucket instead of scanning everything. Get, set and delete are O(1) on average, and O(n) in the worst case when many keys land in the same bucket. When the table gets too full, it is resized and the keys are rehashed.",
+    "answer_translation": "Хеш-таблица хранит пары ключ-значение в массиве корзин. Хеш-функция превращает ключ в число, а остаток от деления на размер массива даёт индекс корзины, поэтому поиск переходит сразу к одной корзине, а не просматривает всё. Получение, запись и удаление в среднем O(1), а в худшем случае O(n), когда много ключей попадает в одну корзину. Когда таблица становится слишком заполненной, её увеличивают и ключи хешируются заново.",
+    "example": "class HashTable {\n  constructor(size = 8) {\n    this.buckets = Array.from({ length: size }, () => []);\n  }\n  hash(key) {\n    let h = 0;\n    for (const ch of String(key)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;\n    return h % this.buckets.length;           // bucket index\n  }\n  set(key, value) {\n    const bucket = this.buckets[this.hash(key)];\n    for (const pair of bucket) {\n      if (pair[0] === key) { pair[1] = value; return; }   // update existing\n    }\n    bucket.push([key, value]);\n  }\n  get(key) {\n    for (const [k, v] of this.buckets[this.hash(key)]) {\n      if (k === key) return v;\n    }\n    return undefined;\n  }\n}\n\nconst stock = new HashTable();\nstock.set(\"apple\", 12);\nstock.set(\"pear\", 7);\nstock.set(\"apple\", 15);\nconsole.log(stock.get(\"apple\")); // 15\nconsole.log(stock.get(\"kiwi\"));  // undefined",
+    "explanation_en": "1) hash() mixes all characters of the key into one non-negative number. 2) The modulo turns it into a valid bucket index. 3) set() scans only that small bucket: if the key exists, its value is updated, otherwise a new pair is added. 4) get() scans the same bucket and returns undefined when the key is absent. This version has a fixed size, while real tables grow when the load factor gets high.",
+    "explanation_ru": "1) hash() смешивает все символы ключа в одно неотрицательное число. 2) Остаток от деления превращает его в допустимый индекс корзины. 3) set() просматривает только эту небольшую корзину: если ключ есть, значение обновляется, иначе добавляется новая пара. 4) get() просматривает ту же корзину и возвращает undefined, если ключа нет. Эта версия имеет фиксированный размер, а настоящие таблицы растут при высоком коэффициенте заполнения.",
+    "tips_en": "Explain the three steps: hash, index, bucket. Mention that keys must be hashable and consistent, and that iteration order is not guaranteed in a classic hash table, although JavaScript Map and PHP arrays keep insertion order.",
+    "tips_ru": "Объясните три шага: хеш, индекс, корзина. Упомяните, что ключи должны быть хешируемыми и стабильными, а порядок обхода в классической хеш-таблице не гарантируется, хотя Map в JavaScript и массивы PHP сохраняют порядок вставки.",
+    "terms": [
+      {
+        "term": "Hash function",
+        "type": "Function (Функция)",
+        "description": "Maps a key to a number deterministically. (Детерминированно отображает ключ в число.)"
+      },
+      {
+        "term": "Bucket",
+        "type": "Storage slot (Ячейка хранения)",
+        "description": "A slot of the table that holds the pairs with one index. (Ячейка таблицы, хранящая пары с одним индексом.)"
+      },
+      {
+        "term": "Load factor",
+        "type": "Metric (Метрика)",
+        "description": "The ratio of stored items to buckets. (Отношение числа элементов к числу корзин.)"
+      }
+    ]
+  },
+  {
+    "category": "Алгоритмы и структуры данных",
+    "subcategory": "Хеш-таблицы и множества",
+    "question": "What are hash collisions and how are they resolved?",
+    "translation": "Что такое коллизии в хеш-таблицах и как они разрешаются?",
+    "answer": "A collision happens when two different keys produce the same bucket index. Chaining stores all colliding pairs in a list inside the bucket. Open addressing keeps one pair per slot and probes for the next free slot, for example with linear probing. A good hash function spreads keys evenly and keeps chains short, while a bad one makes lookups degrade towards O(n).",
+    "answer_translation": "Коллизия возникает, когда два разных ключа дают один и тот же индекс корзины. Метод цепочек хранит все конфликтующие пары в списке внутри корзины. Открытая адресация держит одну пару в ячейке и ищет следующую свободную ячейку, например линейным пробированием. Хорошая хеш-функция равномерно распределяет ключи и держит цепочки короткими, а плохая заставляет поиск деградировать к O(n).",
+    "example": "const keys = [\"cat\", \"dog\", \"pig\", \"cow\", \"ant\", \"bee\"];\nconst size = 8;\n\nconst badHash = (k) => k.length % size;               // all keys have length 3\nconst goodHash = (k) => {\n  let h = 0;\n  for (const ch of k) h = (h * 31 + ch.charCodeAt(0)) >>> 0;\n  return h % size;\n};\n\nfunction distribution(hashFn) {\n  const buckets = Array.from({ length: size }, () => []);\n  for (const k of keys) buckets[hashFn(k)].push(k);\n  return buckets.map((b) => b.length);                // chain length per bucket\n}\n\nconsole.log(distribution(badHash));  // [0,0,0,6,0,0,0,0]  one chain of 6\nconsole.log(distribution(goodHash)); // [0,0,1,1,1,0,2,1]  short chains\n\n// Linear probing idea: on collision try (index + 1) % size, then +2 ...",
+    "explanation_en": "badHash uses only the length, so all six three-letter keys fall into bucket 3 and form one chain of 6: every lookup scans 6 items, which is O(n). goodHash uses all characters, so the longest chain has length 2. The final comment shows the open addressing alternative: instead of chaining, the next slot is tried until a free one is found.",
+    "explanation_ru": "badHash использует только длину, поэтому все шесть трёхбуквенных ключей попадают в корзину 3 и образуют одну цепочку из 6: каждый поиск просматривает 6 элементов, то есть O(n). goodHash использует все символы, поэтому самая длинная цепочка имеет длину 2. Финальный комментарий показывает альтернативу — открытую адресацию: вместо цепочки пробуется следующая ячейка, пока не найдётся свободная.",
+    "tips_en": "Know the trade-off: chaining is simpler and handles high load, open addressing uses less memory and has better cache behavior but needs care with deletion. Say that collisions are unavoidable by the pigeonhole principle, so the goal is to manage them.",
+    "tips_ru": "Знайте компромисс: цепочки проще и выдерживают высокую загрузку, открытая адресация экономит память и лучше работает с кэшем, но требует осторожности при удалении. Скажите, что коллизии неизбежны по принципу Дирихле, поэтому цель — управлять ими.",
+    "terms": [
+      {
+        "term": "Collision",
+        "type": "Hash table event (Событие хеш-таблицы)",
+        "description": "Two keys map to the same bucket index. (Два ключа отображаются в один индекс корзины.)"
+      },
+      {
+        "term": "Chaining",
+        "type": "Collision strategy (Стратегия коллизий)",
+        "description": "Keeps colliding pairs in a list inside the bucket. (Хранит конфликтующие пары в списке внутри корзины.)"
+      },
+      {
+        "term": "Open addressing",
+        "type": "Collision strategy (Стратегия коллизий)",
+        "description": "Probes other slots in the array to find a free one. (Проверяет другие ячейки массива, чтобы найти свободную.)"
+      }
+    ]
+  },
+  {
+    "category": "Алгоритмы и структуры данных",
+    "subcategory": "Хеш-таблицы и множества",
+    "question": "What is the difference between a Hash Set and a Hash Map and where do you use each?",
+    "translation": "Чем отличаются Hash Set и Hash Map и где применяется каждая структура?",
+    "answer": "A Hash Map stores key-value pairs and answers the question what is associated with this key. A Hash Set stores only unique values and answers the question is this value present. Both give O(1) average lookup. Use a Set for removing duplicates and fast membership checks, and a Map for counting, caching and finding a complement, for example in the Two Sum problem.",
+    "answer_translation": "Hash Map хранит пары ключ-значение и отвечает на вопрос, что связано с этим ключом. Hash Set хранит только уникальные значения и отвечает на вопрос, есть ли это значение. Обе структуры дают поиск в среднем за O(1). Set используют для удаления дубликатов и быстрых проверок принадлежности, а Map — для подсчёта, кэширования и поиска дополнения, например в задаче Two Sum.",
+    "example": "// Set: unique values and membership\nconst emails = [\"A@x.com\", \"b@x.com\", \"a@x.com\"];\nconst unique = [...new Set(emails.map((e) => e.toLowerCase()))];\nconsole.log(unique);                 // [\"a@x.com\", \"b@x.com\"]\n\n// Map: remember the index of every value seen so far\nfunction twoSum(nums, target) {\n  const seen = new Map();            // value -> index\n  for (let i = 0; i < nums.length; i++) {\n    const need = target - nums[i];\n    if (seen.has(need)) return [seen.get(need), i];\n    seen.set(nums[i], i);\n  }\n  return null;\n}\n\nconsole.log(twoSum([2, 7, 11, 15], 9)); // [0, 1]\nconsole.log(twoSum([3, 3], 6));         // [0, 1]\nconsole.log(twoSum([-1, -2, -3], -5));  // [1, 2]\nconsole.log(twoSum([1], 2));            // null",
+    "explanation_en": "The Set removes duplicates after normalizing case, because it keeps each value once. In twoSum, for every number we ask whether its complement was seen before. If yes, the stored index and the current index are the answer. If not, we remember the current value and its index. One pass gives O(n) time and O(n) space, and it works on unsorted data, unlike two pointers.",
+    "explanation_ru": "Set удаляет дубликаты после нормализации регистра, так как хранит каждое значение один раз. В twoSum для каждого числа мы спрашиваем, встречалось ли его дополнение раньше. Если да, сохранённый индекс и текущий индекс — ответ. Если нет, запоминаем текущее значение и его индекс. Один проход даёт O(n) по времени и O(n) по памяти и работает на неотсортированных данных, в отличие от двух указателей.",
+    "tips_en": "Check the order of the lookup and the insert in twoSum, which prevents using the same element twice. In PHP, an array with isset gives a Set and a normal associative array gives a Map.",
+    "tips_ru": "Следите за порядком проверки и вставки в twoSum, это предотвращает повторное использование одного элемента. В PHP массив с isset играет роль Set, а обычный ассоциативный массив — роль Map.",
+    "terms": [
+      {
+        "term": "Hash Set",
+        "type": "Data structure (Структура данных)",
+        "description": "A collection of unique values with fast lookup. (Коллекция уникальных значений с быстрым поиском.)"
+      },
+      {
+        "term": "Hash Map",
+        "type": "Data structure (Структура данных)",
+        "description": "A collection of key-value pairs with fast lookup. (Коллекция пар ключ-значение с быстрым поиском.)"
+      },
+      {
+        "term": "Complement",
+        "type": "Problem term (Термин задачи)",
+        "description": "The value needed to reach the target together with the current one. (Значение, которое вместе с текущим даёт целевую сумму.)"
+      }
+    ]
+  },
+  {
+    "category": "Алгоритмы и структуры данных",
+    "subcategory": "Поиск и сортировка",
+    "question": "What is the difference between linear search and binary search?",
+    "translation": "В чём разница между линейным и бинарным поиском?",
+    "answer": "Linear search checks elements one by one until it finds the target or reaches the end, so it is O(n) and works on any data. Binary search compares the target with the middle element of a sorted array and discards half of the remaining range at each step, so it is O(log n). For 1000 items linear search may need 1000 steps and binary search only about 10.",
+    "answer_translation": "Линейный поиск проверяет элементы по одному, пока не найдёт цель или не дойдёт до конца, поэтому он O(n) и работает с любыми данными. Бинарный поиск сравнивает цель со средним элементом отсортированного массива и отбрасывает половину оставшегося диапазона на каждом шаге, поэтому он O(log n). Для 1000 элементов линейному поиску может потребоваться 1000 шагов, а бинарному — около 10.",
+    "example": "function linearSearch(arr, target) {\n  let steps = 0;\n  for (let i = 0; i < arr.length; i++) {\n    steps++;\n    if (arr[i] === target) return { index: i, steps };\n  }\n  return { index: -1, steps };\n}\n\nfunction binarySearch(arr, target) {\n  let lo = 0, hi = arr.length - 1, steps = 0;\n  while (lo <= hi) {\n    steps++;\n    const mid = lo + Math.floor((hi - lo) / 2);\n    if (arr[mid] === target) return { index: mid, steps };\n    if (arr[mid] < target) lo = mid + 1;\n    else hi = mid - 1;\n  }\n  return { index: -1, steps };\n}\n\nconst arr = Array.from({ length: 1000 }, (_, i) => i * 2); // 0, 2, ..., 1998\nconsole.log(linearSearch(arr, 1998)); // { index: 999, steps: 1000 }\nconsole.log(binarySearch(arr, 1998)); // { index: 999, steps: 10 }\nconsole.log(binarySearch(arr, 7));    // { index: -1, steps: 10 }",
+    "explanation_en": "Both functions return the number of steps to make the difference visible. Linear search walks through the entire array to reach the last value. Binary search looks at the middle, then at the middle of the remaining half, and so on: 1000 items shrink to 1 in about 10 halvings. Missing values are handled too: the range becomes empty and -1 is returned.",
+    "explanation_ru": "Обе функции возвращают число шагов, чтобы разница была наглядной. Линейный поиск проходит весь массив, чтобы дойти до последнего значения. Бинарный поиск смотрит на середину, затем на середину оставшейся половины и так далее: 1000 элементов сжимаются до 1 примерно за 10 делений пополам. Отсутствующие значения тоже обработаны: диапазон становится пустым и возвращается -1.",
+    "tips_en": "Do not say binary search is always better: for a small or unsorted array linear search is fine, and sorting first costs O(n log n). For repeated lookups on static data, sort once, or use a hash map for O(1).",
+    "tips_ru": "Не говорите, что бинарный поиск всегда лучше: для небольшого или неотсортированного массива достаточно линейного, а предварительная сортировка стоит O(n log n). Для многократных поисков в неизменных данных отсортируйте один раз или используйте хеш-таблицу с O(1).",
+    "terms": [
+      {
+        "term": "Linear search",
+        "type": "Search algorithm (Алгоритм поиска)",
+        "description": "Checks elements one after another. (Проверяет элементы один за другим.)"
+      },
+      {
+        "term": "Binary search",
+        "type": "Search algorithm (Алгоритм поиска)",
+        "description": "Halves a sorted range at every step. (Делит отсортированный диапазон пополам на каждом шаге.)"
+      },
+      {
+        "term": "Logarithm",
+        "type": "Math concept (Математическое понятие)",
+        "description": "The number of halvings needed to reach 1. (Число делений пополам, необходимое для достижения 1.)"
+      }
+    ]
+  },
+  {
+    "category": "Алгоритмы и структуры данных",
+    "subcategory": "Поиск и сортировка",
+    "question": "What input does binary search require, and how do you find the first occurrence or the insertion position?",
+    "translation": "Какие входные данные нужны бинарному поиску и как найти первое вхождение или позицию вставки?",
+    "answer": "Binary search needs data sorted by the same order used in the comparison, and random access, such as an array. It cannot be used on an unsorted array or a linked list efficiently. With duplicates the classic version returns any matching index, so for the first occurrence use the lower bound variant: find the first position whose value is not less than the target. The same position is the insertion point for a missing value.",
+    "answer_translation": "Бинарному поиску нужны данные, отсортированные в том же порядке, что используется при сравнении, и произвольный доступ, как в массиве. Он неэффективен на неотсортированном массиве или связном списке. При наличии дубликатов классическая версия возвращает любой подходящий индекс, поэтому для первого вхождения используют вариант lower bound: найти первую позицию, значение в которой не меньше цели. Эта же позиция — точка вставки для отсутствующего значения.",
+    "example": "<?php\nfunction lowerBound(array $a, int $target): int\n{\n    $lo = 0;\n    $hi = count($a);                 // hi is exclusive\n    while ($lo < $hi) {\n        $mid = intdiv($lo + $hi, 2);\n        if ($a[$mid] < $target) {\n            $lo = $mid + 1;          // answer is to the right\n        } else {\n            $hi = $mid;              // mid may be the answer, keep it\n        }\n    }\n    return $lo;\n}\n\n$data = [1, 2, 2, 2, 5];\necho lowerBound($data, 2), \"\\n\";    // 1  first occurrence of 2\necho lowerBound($data, 3), \"\\n\";    // 4  insertion position for 3\necho lowerBound($data, 9), \"\\n\";    // 5  after the last element\necho lowerBound([], 4), \"\\n\";       // 0  empty array\n\n$i = lowerBound($data, 5);\n$found = $i < count($data) && $data[$i] === 5;   // true: always verify",
+    "explanation_en": "The range [lo, hi) always contains the answer. If the middle value is less than the target, the answer is strictly to the right, so lo moves past mid. Otherwise mid can still be the first match, so hi becomes mid and is not skipped. When lo equals hi the position is found. Because the position may point to a different value or to the end, check the index and the value before claiming a match.",
+    "explanation_ru": "Диапазон [lo, hi) всегда содержит ответ. Если среднее значение меньше цели, ответ строго справа, поэтому lo переходит за mid. Иначе mid всё ещё может быть первым совпадением, поэтому hi становится mid и не пропускается. Когда lo равно hi, позиция найдена. Так как позиция может указывать на другое значение или на конец, перед утверждением о совпадении проверьте индекс и значение.",
+    "tips_en": "Off-by-one errors are the main risk, so state your loop invariant and whether hi is inclusive. In languages with fixed-width integers use lo + (hi - lo) / 2 to avoid overflow. Test the empty array, one element, all duplicates and a target outside the range.",
+    "tips_ru": "Ошибки на единицу — главный риск, поэтому назовите инвариант цикла и включает ли hi границу. В языках с целыми фиксированной разрядности используйте lo + (hi - lo) / 2, чтобы избежать переполнения. Проверьте пустой массив, один элемент, все дубликаты и цель вне диапазона.",
+    "terms": [
+      {
+        "term": "Lower bound",
+        "type": "Search variant (Вариант поиска)",
+        "description": "The first position with a value not less than the target. (Первая позиция со значением не меньше цели.)"
+      },
+      {
+        "term": "Loop invariant",
+        "type": "Reasoning tool (Инструмент рассуждения)",
+        "description": "A condition that is true before and after every iteration. (Условие, истинное до и после каждой итерации.)"
+      },
+      {
+        "term": "Off-by-one error",
+        "type": "Common bug (Распространённая ошибка)",
+        "description": "A boundary mistake of exactly one position. (Ошибка границы ровно на одну позицию.)"
+      }
+    ]
+  },
+  {
+    "category": "Алгоритмы и структуры данных",
+    "subcategory": "Поиск и сортировка",
+    "question": "How do Bubble Sort, Selection Sort and Insertion Sort work and when is each acceptable?",
+    "translation": "Как работают сортировки Bubble, Selection и Insertion и когда каждая допустима?",
+    "answer": "All three are simple in-place sorts that take O(n^2) time in the average and worst cases and O(1) extra space. Bubble Sort repeatedly swaps adjacent out-of-order items, and with an early exit flag it is O(n) on sorted data. Selection Sort picks the minimum of the unsorted part each pass and always takes O(n^2) comparisons, but makes at most n-1 swaps. Insertion Sort grows a sorted prefix by inserting each item, is O(n) on nearly sorted data and is stable, so it is the practical choice for small inputs.",
+    "answer_translation": "Все три — простые сортировки на месте со временем O(n^2) в среднем и худшем случаях и O(1) дополнительной памяти. Bubble Sort многократно меняет местами соседние элементы не по порядку, а с флагом раннего выхода он работает за O(n) на отсортированных данных. Selection Sort на каждом проходе выбирает минимум неотсортированной части и всегда делает O(n^2) сравнений, но не более n-1 обменов. Insertion Sort наращивает отсортированный префикс, вставляя каждый элемент, работает за O(n) на почти отсортированных данных и устойчив, поэтому практичен для небольших входов.",
+    "example": "function bubbleSort(a) {\n  const arr = [...a];\n  for (let end = arr.length - 1; end > 0; end--) {\n    let swapped = false;\n    for (let i = 0; i < end; i++) {\n      if (arr[i] > arr[i + 1]) {\n        [arr[i], arr[i + 1]] = [arr[i + 1], arr[i]];\n        swapped = true;\n      }\n    }\n    if (!swapped) break;                 // already sorted: stop early\n  }\n  return arr;\n}\n\nfunction selectionSort(a) {\n  const arr = [...a];\n  for (let i = 0; i < arr.length - 1; i++) {\n    let min = i;\n    for (let j = i + 1; j < arr.length; j++) if (arr[j] < arr[min]) min = j;\n    if (min !== i) [arr[i], arr[min]] = [arr[min], arr[i]];\n  }\n  return arr;\n}\n\nfunction insertionSort(a) {\n  const arr = [...a];\n  for (let i = 1; i < arr.length; i++) {\n    const key = arr[i];\n    let j = i - 1;\n    while (j >= 0 && arr[j] > key) { arr[j + 1] = arr[j]; j--; }\n    arr[j + 1] = key;\n  }\n  return arr;\n}\n\nconst data = [5, 2, 9, 1, 5, -3];\nconsole.log(bubbleSort(data), selectionSort(data), insertionSort(data));\n// each prints [-3, 1, 2, 5, 5, 9]; the input stays unchanged",
+    "explanation_en": "Bubble: after each pass the largest remaining item has bubbled to the end, so the range shrinks; no swaps in a pass means the array is sorted. Selection: find the smallest value in the unsorted part and swap it to the front. Insertion: take the next item, shift larger items of the sorted prefix to the right and drop the item into the gap. Each function copies the input first, so the original array is not modified.",
+    "explanation_ru": "Bubble: после каждого прохода наибольший из оставшихся элементов «всплывает» в конец, поэтому диапазон сокращается; отсутствие обменов за проход означает, что массив отсортирован. Selection: найти наименьшее значение в неотсортированной части и обменять его в начало. Insertion: взять следующий элемент, сдвинуть большие элементы отсортированного префикса вправо и поставить элемент в освободившееся место. Каждая функция сначала копирует вход, поэтому исходный массив не изменяется.",
+    "tips_en": "Say that none of them is used for large data and name what is: Merge Sort or Quick Sort, and built-in sorts. Mention that real libraries often switch to insertion sort for tiny ranges. Define stable sort: equal items keep their original order.",
+    "tips_ru": "Скажите, что ни одна из них не используется для больших данных, и назовите, что используется: Merge Sort или Quick Sort и встроенные сортировки. Упомяните, что библиотеки часто переключаются на сортировку вставками для крошечных диапазонов. Определите устойчивую сортировку: равные элементы сохраняют исходный порядок.",
+    "terms": [
+      {
+        "term": "In-place sort",
+        "type": "Sorting property (Свойство сортировки)",
+        "description": "Uses only O(1) additional memory. (Использует только O(1) дополнительной памяти.)"
+      },
+      {
+        "term": "Stable sort",
+        "type": "Sorting property (Свойство сортировки)",
+        "description": "Equal items keep their original relative order. (Равные элементы сохраняют исходный относительный порядок.)"
+      },
+      {
+        "term": "Swap",
+        "type": "Operation (Операция)",
+        "description": "Exchanges the positions of two elements. (Меняет местами два элемента.)"
+      }
+    ]
+  },
+  {
+    "category": "Алгоритмы и структуры данных",
+    "subcategory": "Поиск и сортировка",
+    "question": "How does Merge Sort work and what is its complexity?",
+    "translation": "Как работает Merge Sort и какова его сложность?",
+    "answer": "Merge Sort is a divide and conquer algorithm: it splits the array in half, sorts each half recursively and merges the two sorted halves into one. The merge step compares the front items of both halves and takes the smaller one. It takes O(n log n) time in the best, average and worst cases, because there are log n levels and each level does O(n) work, and it needs O(n) extra space. It is stable.",
+    "answer_translation": "Merge Sort — алгоритм «разделяй и властвуй»: он делит массив пополам, рекурсивно сортирует каждую половину и сливает две отсортированные половины в одну. Шаг слияния сравнивает первые элементы обеих половин и берёт меньший. Он работает за O(n log n) в лучшем, среднем и худшем случаях, потому что уровней log n, а на каждом уровне выполняется O(n) работы, и требует O(n) дополнительной памяти. Сортировка устойчива.",
+    "example": "function mergeSort(arr) {\n  if (arr.length <= 1) return arr;             // base case\n  const mid = Math.floor(arr.length / 2);\n  const left = mergeSort(arr.slice(0, mid));\n  const right = mergeSort(arr.slice(mid));\n  return merge(left, right);\n}\n\nfunction merge(left, right) {\n  const out = [];\n  let i = 0, j = 0;\n  while (i < left.length && j < right.length) {\n    if (left[i] <= right[j]) out.push(left[i++]);   // <= keeps it stable\n    else out.push(right[j++]);\n  }\n  while (i < left.length) out.push(left[i++]);       // leftovers\n  while (j < right.length) out.push(right[j++]);\n  return out;\n}\n\nconsole.log(mergeSort([38, 27, 43, 3, 9, 82, 10])); // [3, 9, 10, 27, 38, 43, 82]\nconsole.log(mergeSort([2, 2, 1]));                   // [1, 2, 2]\nconsole.log(mergeSort([]));                          // []",
+    "explanation_en": "1) An array of 0 or 1 items is already sorted, which is the base case. 2) Otherwise split at the middle and sort both halves. 3) merge keeps one index per half and always takes the smaller front item, and the <= makes equal items keep their original order. 4) When one half is used up, the rest of the other half is copied. The splitting makes log n levels, and merging touches n items per level, which gives n log n.",
+    "explanation_ru": "1) Массив из 0 или 1 элемента уже отсортирован, это базовый случай. 2) Иначе делим посередине и сортируем обе половины. 3) merge хранит по одному индексу на половину и всегда берёт меньший из первых элементов, а <= сохраняет исходный порядок равных элементов. 4) Когда одна половина закончилась, остаток другой копируется. Деление даёт log n уровней, а слияние обрабатывает n элементов на уровне, что в сумме даёт n log n.",
+    "tips_en": "Explain why it is n log n by levels and work per level, not just as a memorized fact. Mention its strengths: guaranteed performance and stability, good for linked lists and external sorting, and its weakness: extra memory.",
+    "tips_ru": "Объясните, почему получается n log n, через уровни и работу на уровне, а не как заученный факт. Упомяните сильные стороны: гарантированная скорость и устойчивость, хорошая применимость к связным спискам и внешней сортировке, и слабую: дополнительную память.",
+    "terms": [
+      {
+        "term": "Divide and conquer",
+        "type": "Algorithm paradigm (Парадигма алгоритмов)",
+        "description": "Splits a problem into parts, solves them and combines the results. (Делит задачу на части, решает их и объединяет результаты.)"
+      },
+      {
+        "term": "Merge",
+        "type": "Operation (Операция)",
+        "description": "Combines two sorted lists into one sorted list. (Объединяет два отсортированных списка в один.)"
+      },
+      {
+        "term": "Base case",
+        "type": "Recursion element (Элемент рекурсии)",
+        "description": "The smallest input solved without further recursion. (Наименьший вход, решаемый без дальнейшей рекурсии.)"
+      }
+    ]
+  },
+  {
+    "category": "Алгоритмы и структуры данных",
+    "subcategory": "Поиск и сортировка",
+    "question": "How does Quick Sort work and what are its average and worst-case complexities?",
+    "translation": "Как работает Quick Sort и какова его средняя и худшая сложность?",
+    "answer": "Quick Sort picks a pivot, partitions the array so that smaller items go left and larger items go right, and then sorts both sides recursively. On average it is O(n log n) with O(log n) stack space and is very fast in practice. The worst case is O(n^2), when pivots split the data badly, for example choosing the first element on already sorted input. It is not stable, and a random pivot makes bad cases unlikely.",
+    "answer_translation": "Quick Sort выбирает опорный элемент, разделяет массив так, что меньшие элементы идут влево, а большие вправо, а затем рекурсивно сортирует обе части. В среднем он работает за O(n log n) при O(log n) памяти под стек и очень быстр на практике. Худший случай — O(n^2), когда опорные элементы делят данные неудачно, например при выборе первого элемента на уже отсортированном входе. Сортировка неустойчива, а случайный опорный элемент делает плохие случаи маловероятными.",
+    "example": "function quickSort(arr, lo = 0, hi = arr.length - 1) {\n  if (lo >= hi) return arr;                     // 0 or 1 element\n  const p = partition(arr, lo, hi);\n  quickSort(arr, lo, p - 1);\n  quickSort(arr, p + 1, hi);\n  return arr;\n}\n\nfunction partition(arr, lo, hi) {\n  const r = lo + Math.floor(Math.random() * (hi - lo + 1));\n  [arr[r], arr[hi]] = [arr[hi], arr[r]];        // random pivot goes to the end\n  const pivot = arr[hi];\n  let i = lo;                                    // next slot for a small item\n  for (let j = lo; j < hi; j++) {\n    if (arr[j] < pivot) {\n      [arr[i], arr[j]] = [arr[j], arr[i]];\n      i++;\n    }\n  }\n  [arr[i], arr[hi]] = [arr[hi], arr[i]];        // pivot to its final place\n  return i;\n}\n\nconsole.log(quickSort([8, 3, 5, 3, 9, 1])); // [1, 3, 3, 5, 8, 9]\nconsole.log(quickSort([4]));                // [4]\nconsole.log(quickSort([]));                 // []",
+    "explanation_en": "The pivot is moved to the end. i marks the boundary of items smaller than the pivot: every smaller item found by j is swapped behind that boundary. At the end the pivot is swapped into position i, so everything left of it is smaller and everything right is not smaller. The pivot is now in its final place, and the two sides are sorted recursively. quickSort works in place and changes the original array.",
+    "explanation_ru": "Опорный элемент переносится в конец. i обозначает границу элементов, меньших опорного: каждый меньший элемент, найденный j, обменивается за эту границу. В конце опорный элемент ставится на позицию i, поэтому всё слева от него меньше, а всё справа не меньше. Опорный элемент уже на своём итоговом месте, а две части сортируются рекурсивно. quickSort работает на месте и изменяет исходный массив.",
+    "tips_en": "Know why the worst case happens and how to avoid it: random or median-of-three pivot. This Lomuto version degrades on many equal values, so mention the three-way partition. Compare with Merge Sort: Quick Sort uses less memory, Merge Sort has guaranteed n log n.",
+    "tips_ru": "Знайте, почему возникает худший случай и как его избежать: случайный опорный элемент или медиана из трёх. Эта версия Ломуто деградирует на множестве равных значений, поэтому упомяните трёхстороннее разбиение. Сравните с Merge Sort: Quick Sort использует меньше памяти, а Merge Sort гарантирует n log n.",
+    "terms": [
+      {
+        "term": "Pivot",
+        "type": "Algorithm element (Элемент алгоритма)",
+        "description": "The value used to split the array into two parts. (Значение, по которому массив делится на две части.)"
+      },
+      {
+        "term": "Partition",
+        "type": "Operation (Операция)",
+        "description": "Rearranges items around the pivot. (Переставляет элементы вокруг опорного.)"
+      },
+      {
+        "term": "Worst case",
+        "type": "Analysis term (Термин анализа)",
+        "description": "The input that makes the algorithm slowest. (Вход, на котором алгоритм работает медленнее всего.)"
+      }
+    ]
+  },
+  {
+    "category": "Алгоритмы и структуры данных",
+    "subcategory": "Рекурсия и деревья",
+    "question": "What is recursion and why is the base case essential?",
+    "translation": "Что такое рекурсия и почему базовый случай обязателен?",
+    "answer": "Recursion is a technique where a function solves a problem by calling itself on a smaller version of the same problem. Every recursive function needs a base case that returns without another call, and a recursive step that moves towards it. Without a base case the calls never stop, the call stack grows until it overflows, and the program crashes with a stack overflow error.",
+    "answer_translation": "Рекурсия — это приём, при котором функция решает задачу, вызывая саму себя для меньшей версии той же задачи. Каждой рекурсивной функции нужны базовый случай, который возвращает результат без нового вызова, и рекурсивный шаг, приближающий к нему. Без базового случая вызовы никогда не прекращаются, стек вызовов растёт до переполнения, и программа падает с ошибкой переполнения стека.",
+    "example": "function factorial(n) {\n  if (n < 0) throw new RangeError(\"n must be >= 0\");  // invalid input\n  if (n === 0) return 1;                               // base case\n  return n * factorial(n - 1);                         // smaller problem\n}\n\nfunction broken(n) {\n  return n * broken(n - 1);                            // no base case!\n}\n\nconsole.log(factorial(5)); // 120\nconsole.log(factorial(0)); // 1\n\ntry {\n  broken(5);\n} catch (e) {\n  console.log(e instanceof RangeError); // true: Maximum call stack size exceeded\n}",
+    "explanation_en": "factorial(5) becomes 5 * factorial(4), and so on down to factorial(0), which returns 1 without further calls. Then the results multiply on the way back: 1, 1, 2, 6, 24, 120. broken has no stopping condition, so n goes 5, 4, 3, 2, 1, 0, -1 forever until the engine throws RangeError. A guard for invalid input also prevents infinite recursion for negative n.",
+    "explanation_ru": "factorial(5) превращается в 5 * factorial(4) и так далее вплоть до factorial(0), который возвращает 1 без дальнейших вызовов. Затем результаты перемножаются на обратном пути: 1, 1, 2, 6, 24, 120. У broken нет условия остановки, поэтому n идёт 5, 4, 3, 2, 1, 0, -1 бесконечно, пока движок не выбросит RangeError. Проверка некорректного ввода также предотвращает бесконечную рекурсию при отрицательном n.",
+    "tips_en": "Start every recursive answer by naming the base case and proving the step gets closer to it. Mention that some languages do not optimize tail calls, so deep recursion may need an iterative loop instead.",
+    "tips_ru": "Начинайте каждый рекурсивный ответ с названия базового случая и доказательства, что шаг приближает к нему. Упомяните, что некоторые языки не оптимизируют хвостовые вызовы, поэтому для глубокой рекурсии может понадобиться итеративный цикл.",
+    "terms": [
+      {
+        "term": "Recursion",
+        "type": "Technique (Приём)",
+        "description": "A function that calls itself on a smaller input. (Функция, вызывающая саму себя для меньшего входа.)"
+      },
+      {
+        "term": "Base case",
+        "type": "Recursion element (Элемент рекурсии)",
+        "description": "The condition that stops the recursion. (Условие, останавливающее рекурсию.)"
+      },
+      {
+        "term": "Stack overflow",
+        "type": "Runtime error (Ошибка выполнения)",
+        "description": "The call stack exceeds its maximum size. (Стек вызовов превышает максимальный размер.)"
+      }
+    ]
+  },
+  {
+    "category": "Алгоритмы и структуры данных",
+    "subcategory": "Рекурсия и деревья",
+    "question": "How does the call stack work in recursion and how do you combine results of recursive calls? Solve: sum of a nested array.",
+    "translation": "Как работает стек вызовов при рекурсии и как объединять результаты рекурсивных вызовов? Решите задачу: сумма вложенного массива.",
+    "answer": "Each function call adds a frame with its own variables to the call stack, and the frame is removed when the call returns. In recursion, a caller waits until the deeper calls finish, then uses their return values to build its own result. For a nested array, the sum of a list is the sum of its numbers plus the sums of its sublists, so every sublist is handled by a recursive call. Space is O(depth) for the stack.",
+    "answer_translation": "Каждый вызов функции добавляет в стек вызовов фрейм с собственными переменными, а при возврате фрейм удаляется. В рекурсии вызывающая функция ждёт завершения более глубоких вызовов, а затем использует их возвращаемые значения для своего результата. Для вложенного массива сумма списка — это сумма его чисел плюс суммы его подсписков, поэтому каждый подсписок обрабатывается рекурсивным вызовом. Память — O(глубина) под стек.",
+    "example": "function sumNested(items) {\n  let total = 0;\n  for (const item of items) {\n    if (Array.isArray(item)) {\n      total += sumNested(item);      // wait for the deeper result, then add it\n    } else {\n      total += item;\n    }\n  }\n  return total;\n}\n\nconsole.log(sumNested([1, [2, [3, 4]], 5])); // 15\nconsole.log(sumNested([]));                   // 0\nconsole.log(sumNested([[], [[]]]));           // 0\n\n// Call stack for [1, [2, [3, 4]], 5]:\n// sumNested([1,[2,[3,4]],5])\n//   sumNested([2,[3,4]])\n//     sumNested([3,4]) -> 7\n//   -> 2 + 7 = 9\n// -> 1 + 9 + 5 = 15",
+    "explanation_en": "1) The first call adds 1 and meets a sublist, so it pauses and calls sumNested([2,[3,4]]). 2) That call adds 2 and pauses again for [3,4]. 3) The deepest call sums 3 + 4 and returns 7, and its frame leaves the stack. 4) The caller adds 7 to its 2 and returns 9. 5) The first call adds 9 and 5 to 1 and returns 15. Empty lists return 0 because the loop does nothing, so the base case is built into the loop.",
+    "explanation_ru": "1) Первый вызов добавляет 1 и встречает подсписок, поэтому приостанавливается и вызывает sumNested([2,[3,4]]). 2) Тот вызов добавляет 2 и снова приостанавливается ради [3,4]. 3) Самый глубокий вызов суммирует 3 + 4 и возвращает 7, а его фрейм покидает стек. 4) Вызывающая функция добавляет 7 к своим 2 и возвращает 9. 5) Первый вызов добавляет 9 и 5 к 1 и возвращает 15. Пустые списки возвращают 0, так как цикл ничего не делает, то есть базовый случай встроен в цикл.",
+    "tips_en": "Draw the stack on the board while you explain. Mention the risk of very deep nesting causing stack overflow, and that an explicit stack array turns the same algorithm into an iterative one.",
+    "tips_ru": "Рисуйте стек на доске, пока объясняете. Упомяните риск переполнения стека при очень глубокой вложенности и то, что явный массив-стек превращает тот же алгоритм в итеративный.",
+    "terms": [
+      {
+        "term": "Call stack",
+        "type": "Runtime structure (Структура времени выполнения)",
+        "description": "Stores frames of the functions that are currently active. (Хранит фреймы функций, активных в данный момент.)"
+      },
+      {
+        "term": "Stack frame",
+        "type": "Runtime structure (Структура времени выполнения)",
+        "description": "The saved variables and position of one function call. (Сохранённые переменные и позиция одного вызова функции.)"
+      },
+      {
+        "term": "Return value",
+        "type": "Function result (Результат функции)",
+        "description": "The result that a call hands back to its caller. (Результат, который вызов передаёт вызывающей функции.)"
+      }
+    ]
+  },
+  {
+    "category": "Алгоритмы и структуры данных",
+    "subcategory": "Рекурсия и деревья",
+    "question": "What are binary trees and Binary Search Trees (BST), and how do insert and search work?",
+    "translation": "Что такое бинарные деревья и Binary Search Tree (BST), как работают вставка и поиск?",
+    "answer": "A binary tree is a hierarchy where each node has at most two children, left and right. A Binary Search Tree adds an ordering rule: every value in the left subtree is smaller than the node and every value in the right subtree is larger. This lets search and insert discard half of the tree at each step. They take O(log n) when the tree is balanced, but O(n) when it degenerates into a chain, for example after inserting sorted data.",
+    "answer_translation": "Бинарное дерево — это иерархия, где у каждого узла не более двух потомков: левого и правого. Binary Search Tree добавляет правило порядка: все значения в левом поддереве меньше значения узла, а в правом больше. Это позволяет при поиске и вставке отбрасывать половину дерева на каждом шаге. Операции занимают O(log n), когда дерево сбалансировано, но O(n), когда оно вырождается в цепочку, например при вставке отсортированных данных.",
+    "example": "class TreeNode {\n  constructor(value) { this.value = value; this.left = null; this.right = null; }\n}\n\nclass BST {\n  constructor() { this.root = null; }\n\n  insert(value) {\n    const node = new TreeNode(value);\n    if (!this.root) { this.root = node; return; }\n    let cur = this.root;\n    while (true) {\n      if (value === cur.value) return;               // ignore duplicates\n      if (value < cur.value) {\n        if (!cur.left) { cur.left = node; return; }\n        cur = cur.left;\n      } else {\n        if (!cur.right) { cur.right = node; return; }\n        cur = cur.right;\n      }\n    }\n  }\n\n  contains(value) {\n    let cur = this.root;\n    while (cur) {\n      if (value === cur.value) return true;\n      cur = value < cur.value ? cur.left : cur.right;\n    }\n    return false;\n  }\n}\n\nconst tree = new BST();\n[8, 3, 10, 1, 6, 14].forEach((v) => tree.insert(v));\nconsole.log(tree.contains(6));  // true\nconsole.log(tree.contains(7));  // false\nconsole.log(new BST().contains(1)); // false (empty tree)",
+    "explanation_en": "Insert 8 becomes the root. 3 is smaller, so it goes left of 8. 10 is larger, so right. 1 goes left of 3, 6 goes right of 3, and 14 goes right of 10. To find 6: start at 8, go left because 6 < 8, reach 3, go right because 6 > 3, and find 6 after 3 steps. To search 7 we reach an empty spot under 6 and stop with false.",
+    "explanation_ru": "Вставка: 8 становится корнем. 3 меньше, поэтому идёт влево от 8. 10 больше, поэтому вправо. 1 идёт влево от 3, 6 — вправо от 3, а 14 — вправо от 10. Чтобы найти 6: начинаем с 8, идём влево, так как 6 < 8, приходим в 3, идём вправо, так как 6 > 3, и находим 6 за 3 шага. При поиске 7 мы доходим до пустого места под 6 и останавливаемся с результатом false.",
+    "tips_en": "State the BST rule precisely and mention balance: AVL and Red-Black trees keep the height at O(log n). Know that a database index is usually a B-tree, which is a related but different tree.",
+    "tips_ru": "Сформулируйте правило BST точно и упомяните баланс: AVL- и красно-чёрные деревья удерживают высоту на уровне O(log n). Знайте, что индекс базы данных обычно — B-дерево, родственная, но другая структура.",
+    "terms": [
+      {
+        "term": "Binary tree",
+        "type": "Data structure (Структура данных)",
+        "description": "A tree where each node has at most two children. (Дерево, где у каждого узла не более двух потомков.)"
+      },
+      {
+        "term": "BST property",
+        "type": "Ordering rule (Правило порядка)",
+        "description": "Left values are smaller and right values are larger. (Левые значения меньше, а правые больше.)"
+      },
+      {
+        "term": "Balanced tree",
+        "type": "Tree property (Свойство дерева)",
+        "description": "A tree whose height stays close to log n. (Дерево, высота которого остаётся близкой к log n.)"
+      }
+    ]
+  },
+  {
+    "category": "Алгоритмы и структуры данных",
+    "subcategory": "Рекурсия и деревья",
+    "question": "What are Inorder, Preorder and Postorder tree traversals?",
+    "translation": "Что такое обходы дерева Inorder, Preorder и Postorder?",
+    "answer": "They are three depth-first orders that differ in when the node itself is visited. Preorder visits the node first, then the left and right subtrees. Inorder visits the left subtree, then the node, then the right subtree, and on a BST it produces values in sorted order. Postorder visits both subtrees first and the node last, which suits deleting a tree or computing a size from children. Each takes O(n) time and O(h) stack space for tree height h.",
+    "answer_translation": "Это три порядка обхода в глубину, различающиеся моментом посещения самого узла. Preorder посещает сначала узел, затем левое и правое поддеревья. Inorder посещает левое поддерево, затем узел, затем правое поддерево и на BST выдаёт значения в отсортированном порядке. Postorder сначала посещает оба поддерева, а узел последним, что подходит для удаления дерева или вычисления размера по потомкам. Каждый обход занимает O(n) по времени и O(h) стека для высоты дерева h.",
+    "example": "const node = (value, left = null, right = null) => ({ value, left, right });\n\n//        8\n//      /   \\\n//     3     10\n//    / \\      \\\n//   1   6      14\nconst root = node(8, node(3, node(1), node(6)), node(10, null, node(14)));\n\nfunction preorder(n, out = []) {\n  if (!n) return out;                    // base case: empty subtree\n  out.push(n.value); preorder(n.left, out); preorder(n.right, out);\n  return out;\n}\nfunction inorder(n, out = []) {\n  if (!n) return out;\n  inorder(n.left, out); out.push(n.value); inorder(n.right, out);\n  return out;\n}\nfunction postorder(n, out = []) {\n  if (!n) return out;\n  postorder(n.left, out); postorder(n.right, out); out.push(n.value);\n  return out;\n}\n\nconsole.log(preorder(root));  // [8, 3, 1, 6, 10, 14]\nconsole.log(inorder(root));   // [1, 3, 6, 8, 10, 14]  sorted: it is a BST\nconsole.log(postorder(root)); // [1, 6, 3, 14, 10, 8]\nconsole.log(inorder(null));   // []",
+    "explanation_en": "The three functions are identical except for the line that records the node. Preorder records 8 first, then goes down the left side. Inorder reaches the leftmost node 1 first and records values in increasing order. Postorder records a node only after both of its subtrees, so the root 8 comes last. A null node is the base case that stops the recursion.",
+    "explanation_ru": "Три функции одинаковы, кроме строки, которая записывает узел. Preorder записывает 8 первым, затем спускается по левой стороне. Inorder сначала достигает самого левого узла 1 и записывает значения по возрастанию. Postorder записывает узел только после обоих его поддеревьев, поэтому корень 8 идёт последним. Узел null — базовый случай, останавливающий рекурсию.",
+    "tips_en": "A memory trick: the name tells where the root goes, before, in the middle or after. Use preorder to copy or serialize a tree and postorder to delete it. Be ready to write one traversal iteratively with an explicit stack.",
+    "tips_ru": "Запоминалка: название говорит, где находится корень: до, посередине или после. Preorder используйте для копирования или сериализации дерева, а postorder — для удаления. Будьте готовы написать один из обходов итеративно с явным стеком.",
+    "terms": [
+      {
+        "term": "Inorder",
+        "type": "Traversal order (Порядок обхода)",
+        "description": "Left subtree, node, right subtree. (Левое поддерево, узел, правое поддерево.)"
+      },
+      {
+        "term": "Preorder",
+        "type": "Traversal order (Порядок обхода)",
+        "description": "Node, left subtree, right subtree. (Узел, левое поддерево, правое поддерево.)"
+      },
+      {
+        "term": "Postorder",
+        "type": "Traversal order (Порядок обхода)",
+        "description": "Left subtree, right subtree, node. (Левое поддерево, правое поддерево, узел.)"
+      }
+    ]
+  },
+  {
+    "category": "Алгоритмы и структуры данных",
+    "subcategory": "Рекурсия и деревья",
+    "question": "What is the difference between BFS and DFS on a tree?",
+    "translation": "В чём разница между обходом дерева в ширину (BFS) и в глубину (DFS)?",
+    "answer": "BFS visits nodes level by level using a queue, so it finds the closest nodes first and suits level-order output or the shortest path to a node. DFS goes as deep as possible along one branch before backtracking, using recursion or a stack, so it suits path problems and computing depth. Both take O(n) time. BFS needs O(w) memory for the widest level w, and DFS needs O(h) for the height h.",
+    "answer_translation": "BFS обходит узлы по уровням с помощью очереди, поэтому сначала находит ближайшие узлы и подходит для вывода по уровням или кратчайшего пути до узла. DFS уходит как можно глубже по одной ветви перед возвратом, используя рекурсию или стек, поэтому подходит для задач о путях и вычисления глубины. Оба обхода занимают O(n) по времени. BFS требует O(w) памяти для самого широкого уровня w, а DFS — O(h) для высоты h.",
+    "example": "const node = (value, left = null, right = null) => ({ value, left, right });\nconst root = node(8, node(3, node(1), node(6)), node(10, null, node(14)));\n\nfunction bfsLevels(root) {                       // queue: level by level\n  if (!root) return [];\n  const levels = [];\n  let queue = [root];\n  while (queue.length) {\n    levels.push(queue.map((n) => n.value));\n    queue = queue.flatMap((n) => [n.left, n.right].filter(Boolean));\n  }\n  return levels;\n}\n\nfunction dfsIterative(root) {                    // stack: go deep first\n  const order = [];\n  const stack = root ? [root] : [];\n  while (stack.length) {\n    const n = stack.pop();\n    order.push(n.value);\n    if (n.right) stack.push(n.right);            // right first, so left pops first\n    if (n.left) stack.push(n.left);\n  }\n  return order;\n}\n\nconst maxDepth = (n) => (n ? 1 + Math.max(maxDepth(n.left), maxDepth(n.right)) : 0);\n\nconsole.log(bfsLevels(root));    // [[8], [3, 10], [1, 6, 14]]\nconsole.log(dfsIterative(root)); // [8, 3, 1, 6, 10, 14]\nconsole.log(maxDepth(root));     // 3\nconsole.log(bfsLevels(null));    // []",
+    "explanation_en": "bfsLevels keeps the current level in an array: it records the values and then builds the next level from the children, so the output is grouped by depth. dfsIterative uses a stack and pushes the right child first so that the left child is processed next, which dives down the left branch before moving right. maxDepth shows recursive DFS: the depth of a tree is 1 plus the deeper of its subtrees.",
+    "explanation_ru": "bfsLevels хранит текущий уровень в массиве: записывает значения, а затем строит следующий уровень из потомков, поэтому вывод сгруппирован по глубине. dfsIterative использует стек и помещает правого потомка первым, чтобы следующим обработался левый, то есть сначала спускается по левой ветви, затем идёт вправо. maxDepth показывает рекурсивный DFS: глубина дерева — это 1 плюс большая из глубин поддеревьев.",
+    "tips_en": "Choose by the question: shortest path or nearest, use BFS; explore all paths, depth or backtracking, use DFS. Note that preorder, inorder and postorder are all DFS variants.",
+    "tips_ru": "Выбирайте по вопросу: кратчайший путь или ближайший — BFS; перебор всех путей, глубина или поиск с возвратом — DFS. Отметьте, что preorder, inorder и postorder — всё это варианты DFS.",
+    "terms": [
+      {
+        "term": "BFS",
+        "type": "Traversal strategy (Стратегия обхода)",
+        "description": "Visits nodes level by level using a queue. (Посещает узлы по уровням с помощью очереди.)"
+      },
+      {
+        "term": "DFS",
+        "type": "Traversal strategy (Стратегия обхода)",
+        "description": "Goes deep along a branch before backtracking. (Уходит вглубь по ветви перед возвратом.)"
+      },
+      {
+        "term": "Level order",
+        "type": "Traversal order (Порядок обхода)",
+        "description": "Nodes grouped by their depth from the root. (Узлы, сгруппированные по глубине от корня.)"
+      }
+    ]
+  },
+  {
+    "category": "Алгоритмы и структуры данных",
+    "subcategory": "Графы и обходы",
+    "question": "What are graphs, vertices and edges, and how are graphs represented?",
+    "translation": "Что такое графы, вершины и рёбра и как представляют графы?",
+    "answer": "A graph is a set of vertices (nodes) connected by edges. Edges can be directed or undirected and may carry weights, such as distances. An adjacency list stores for every vertex the list of its neighbours, using O(V + E) memory, and it is best for sparse graphs. An adjacency matrix is a V by V table that uses O(V^2) memory but checks whether an edge exists in O(1), so it suits dense graphs.",
+    "answer_translation": "Граф — это набор вершин (узлов), соединённых рёбрами. Рёбра могут быть направленными или ненаправленными и иметь веса, например расстояния. Список смежности хранит для каждой вершины список её соседей, использует O(V + E) памяти и лучше всего подходит для разреженных графов. Матрица смежности — таблица V на V, которая использует O(V^2) памяти, но проверяет наличие ребра за O(1), поэтому подходит для плотных графов.",
+    "example": "const n = 4;\nconst edges = [[0, 1], [0, 2], [1, 3], [2, 3]];   // undirected\n\n// adjacency list\nconst list = Array.from({ length: n }, () => []);\nfor (const [u, v] of edges) {\n  list[u].push(v);\n  list[v].push(u);                                 // both directions\n}\n\n// adjacency matrix\nconst matrix = Array.from({ length: n }, () => Array(n).fill(0));\nfor (const [u, v] of edges) {\n  matrix[u][v] = 1;\n  matrix[v][u] = 1;\n}\n\nconsole.log(JSON.stringify(list));   // [[1,2],[0,3],[0,3],[1,2]]\nconsole.log(matrix[0][3]);           // 0  no direct edge between 0 and 3\nconsole.log(list[0].includes(2));    // true  O(degree) check\n// weighted edge: list[u].push([v, weight])",
+    "explanation_en": "The edges describe a square: 0-1, 0-2, 1-3 and 2-3. The list gives each vertex its neighbours, and because the graph is undirected each edge is added twice. The matrix stores 1 at the position (u, v) and (v, u). Checking whether 0 and 3 are connected is a single table lookup in the matrix, but needs a scan of neighbours in the list. For a directed graph only the first direction would be stored.",
+    "explanation_ru": "Рёбра описывают квадрат: 0-1, 0-2, 1-3 и 2-3. Список даёт каждой вершине её соседей, а так как граф ненаправленный, каждое ребро добавляется дважды. Матрица хранит 1 в позициях (u, v) и (v, u). Проверка, соединены ли 0 и 3, — одно обращение к таблице в матрице, но просмотр соседей в списке. Для направленного графа сохранялось бы только первое направление.",
+    "tips_en": "Ask whether the graph is directed, weighted and sparse before choosing the representation. Most interview problems use an adjacency list. Many graphs are hidden in tasks: grids, dependencies, friends, routes.",
+    "tips_ru": "Уточните, направлен ли граф, имеет ли он веса и разрежен ли он, прежде чем выбирать представление. В большинстве задач на собеседованиях используется список смежности. Во многих задачах графы скрыты: сетки, зависимости, друзья, маршруты.",
+    "terms": [
+      {
+        "term": "Vertex",
+        "type": "Graph element (Элемент графа)",
+        "description": "A node of a graph. (Узел графа.)"
+      },
+      {
+        "term": "Edge",
+        "type": "Graph element (Элемент графа)",
+        "description": "A connection between two vertices. (Связь между двумя вершинами.)"
+      },
+      {
+        "term": "Adjacency list",
+        "type": "Graph representation (Представление графа)",
+        "description": "Stores the neighbours of every vertex. (Хранит соседей каждой вершины.)"
+      },
+      {
+        "term": "Sparse graph",
+        "type": "Graph property (Свойство графа)",
+        "description": "A graph with far fewer edges than possible. (Граф с намного меньшим числом рёбер, чем возможно.)"
+      }
+    ]
+  },
+  {
+    "category": "Алгоритмы и структуры данных",
+    "subcategory": "Графы и обходы",
+    "question": "What is the difference between BFS and DFS on a graph and when do you use each?",
+    "translation": "В чём разница между BFS и DFS в графе и когда применять каждый?",
+    "answer": "Both visit every reachable vertex in O(V + E) time and need a visited set, because graphs can contain cycles. BFS uses a queue and explores neighbours layer by layer, so it finds the shortest path in an unweighted graph. DFS uses recursion or a stack and follows one path to the end before backtracking, so it suits connectivity, cycle detection, topological sort and exploring all possibilities.",
+    "answer_translation": "Оба обхода посещают все достижимые вершины за O(V + E) и требуют множества посещённых вершин, так как в графах бывают циклы. BFS использует очередь и исследует соседей слой за слоем, поэтому находит кратчайший путь в невзвешенном графе. DFS использует рекурсию или стек и идёт по одному пути до конца перед возвратом, поэтому подходит для связности, поиска циклов, топологической сортировки и перебора всех вариантов.",
+    "example": "const graph = {\n  A: [\"B\", \"C\"],\n  B: [\"D\"],\n  C: [\"D\", \"E\"],\n  D: [\"F\"],\n  E: [\"F\"],\n  F: [],\n};\n\nfunction bfs(graph, start) {\n  const visited = new Set([start]);\n  const dist = new Map([[start, 0]]);\n  const queue = [start];\n  const order = [];\n  for (let head = 0; head < queue.length; head++) {\n    const node = queue[head];\n    order.push(node);\n    for (const next of graph[node]) {\n      if (!visited.has(next)) {\n        visited.add(next);                       // mark when enqueued\n        dist.set(next, dist.get(node) + 1);\n        queue.push(next);\n      }\n    }\n  }\n  return { order, dist };\n}\n\nfunction dfs(graph, node, visited = new Set(), order = []) {\n  visited.add(node);\n  order.push(node);\n  for (const next of graph[node]) {\n    if (!visited.has(next)) dfs(graph, next, visited, order);\n  }\n  return order;\n}\n\nconst result = bfs(graph, \"A\");\nconsole.log(result.order.join(\"\"));   // ABCDEF  layer by layer\nconsole.log(result.dist.get(\"F\"));    // 3  fewest edges from A to F\nconsole.log(dfs(graph, \"A\").join(\"\")); // ABDFCE  deep first",
+    "explanation_en": "BFS order is A, then its neighbours B and C, then D and E, then F, and dist records how many edges each vertex is from A, so F is 3 steps away. DFS from A goes A, B, D, F to the very end, then backtracks and visits C and E. D and F are not visited twice because of the visited set; without it a cyclic graph would loop forever.",
+    "explanation_ru": "Порядок BFS: A, затем её соседи B и C, затем D и E, затем F, а dist фиксирует, сколько рёбер каждая вершина находится от A, поэтому F находится в 3 шагах. DFS из A идёт A, B, D, F до самого конца, затем возвращается и посещает C и E. D и F не посещаются дважды благодаря множеству visited; без него граф с циклами зациклился бы навсегда.",
+    "tips_en": "Mark a vertex as visited when it is added to the queue in BFS, not when it is removed, otherwise it can be queued many times. Mention that BFS is not correct for weighted shortest paths: use Dijkstra there.",
+    "tips_ru": "Помечайте вершину посещённой при добавлении в очередь в BFS, а не при извлечении, иначе она может попасть в очередь многократно. Упомяните, что BFS неверен для кратчайших путей во взвешенных графах: там используют Dijkstra.",
+    "terms": [
+      {
+        "term": "Visited set",
+        "type": "Traversal tool (Инструмент обхода)",
+        "description": "Remembers vertices that were already processed. (Запоминает уже обработанные вершины.)"
+      },
+      {
+        "term": "Shortest path (unweighted)",
+        "type": "Problem type (Тип задачи)",
+        "description": "The path with the fewest edges. (Путь с наименьшим числом рёбер.)"
+      },
+      {
+        "term": "Backtracking",
+        "type": "Strategy (Стратегия)",
+        "description": "Returning to an earlier choice after a dead end. (Возврат к более раннему выбору после тупика.)"
+      }
+    ]
+  },
+  {
+    "category": "Алгоритмы и структуры данных",
+    "subcategory": "Графы и обходы",
+    "question": "How does Dijkstra's algorithm find the shortest path in a weighted graph?",
+    "translation": "Как алгоритм Dijkstra находит кратчайший путь во взвешенном графе?",
+    "answer": "Dijkstra's algorithm finds the shortest distances from one source to all vertices when all edge weights are non-negative. It keeps the best known distance to every vertex and repeatedly takes the unvisited vertex with the smallest distance from a priority queue. Then it relaxes its edges: if going through this vertex gives a shorter path to a neighbour, the neighbour's distance is updated. With a binary heap it runs in O((V + E) log V). It fails with negative weights.",
+    "answer_translation": "Алгоритм Dijkstra находит кратчайшие расстояния от одного источника до всех вершин, когда все веса рёбер неотрицательны. Он хранит лучшее известное расстояние до каждой вершины и многократно берёт из очереди с приоритетом необработанную вершину с наименьшим расстоянием. Затем релаксирует её рёбра: если путь через эту вершину короче пути до соседа, расстояние соседа обновляется. С бинарной кучей он работает за O((V + E) log V). С отрицательными весами алгоритм неверен.",
+    "example": "<?php\nfunction dijkstra(array $graph, string $start): array\n{\n    $dist = [];\n    foreach (array_keys($graph) as $node) {\n        $dist[$node] = INF;\n    }\n    $dist[$start] = 0;\n\n    $pq = new SplPriorityQueue();            // max-heap: use negative priority\n    $pq->insert([$start, 0], 0);\n\n    while (!$pq->isEmpty()) {\n        [$node, $d] = $pq->extract();\n        if ($d > $dist[$node]) {\n            continue;                         // outdated queue entry\n        }\n        foreach ($graph[$node] as $next => $weight) {\n            $newDist = $d + $weight;\n            if ($newDist < $dist[$next]) {    // relaxation\n                $dist[$next] = $newDist;\n                $pq->insert([$next, $newDist], -$newDist);\n            }\n        }\n    }\n    return $dist;\n}\n\n$graph = [\n    'A' => ['B' => 4, 'C' => 1],\n    'B' => ['D' => 1],\n    'C' => ['B' => 2, 'D' => 5],\n    'D' => [],\n];\n\nprint_r(dijkstra($graph, 'A'));   // A => 0, B => 3, C => 1, D => 4",
+    "explanation_en": "Start with A at distance 0 and everything else at infinity. Take A and relax: B becomes 4 and C becomes 1. The closest vertex is now C: going to B through C costs 1 + 2 = 3, better than 4, and D becomes 6. Then B at 3 improves D to 3 + 1 = 4. Outdated queue entries such as B at 4 are skipped by the d > dist check. SplPriorityQueue is a max-heap, so distances are inserted as negative priorities.",
+    "explanation_ru": "Начинаем с A на расстоянии 0, остальные — бесконечность. Берём A и релаксируем: B становится 4, а C — 1. Теперь ближайшая вершина C: путь до B через C стоит 1 + 2 = 3, что лучше 4, а D становится 6. Затем B на расстоянии 3 улучшает D до 3 + 1 = 4. Устаревшие записи очереди, например B с 4, пропускаются проверкой d > dist. SplPriorityQueue — это max-куча, поэтому расстояния вставляются как отрицательные приоритеты.",
+    "tips_en": "Name the conditions: non-negative weights. For negative weights say Bellman-Ford, and for unweighted graphs BFS is enough. Unreachable vertices stay at infinity, and to restore the actual path store the previous vertex for each update.",
+    "tips_ru": "Назовите условия: неотрицательные веса. Для отрицательных весов скажите Bellman-Ford, а для невзвешенных графов достаточно BFS. Недостижимые вершины остаются на бесконечности, а для восстановления самого пути сохраняйте предыдущую вершину при каждом обновлении.",
+    "terms": [
+      {
+        "term": "Dijkstra's algorithm",
+        "type": "Algorithm (Алгоритм)",
+        "description": "Finds shortest paths from one source with non-negative weights. (Находит кратчайшие пути от одного источника при неотрицательных весах.)"
+      },
+      {
+        "term": "Relaxation",
+        "type": "Operation (Операция)",
+        "description": "Updates a distance when a shorter route is found. (Обновляет расстояние, когда найден более короткий маршрут.)"
+      },
+      {
+        "term": "Priority queue",
+        "type": "Data structure (Структура данных)",
+        "description": "Always returns the item with the highest priority first. (Всегда первым возвращает элемент с наивысшим приоритетом.)"
+      }
+    ]
+  },
+  {
+    "category": "Алгоритмы и структуры данных",
+    "subcategory": "Продвинутые алгоритмические подходы",
+    "question": "What are Greedy algorithms and when do they give the correct answer?",
+    "translation": "Что такое жадные алгоритмы (Greedy) и когда они дают правильный ответ?",
+    "answer": "A greedy algorithm builds a solution by always taking the choice that looks best right now and never reconsidering it. It is fast and simple, usually O(n log n) because of sorting. It is correct only when the problem has the greedy-choice property, which has to be justified. Interval scheduling is a classic success: always pick the meeting that ends first. Coin change with arbitrary coins is a classic failure.",
+    "answer_translation": "Жадный алгоритм строит решение, всегда выбирая вариант, который сейчас выглядит лучшим, и никогда его не пересматривая. Он быстрый и простой, обычно O(n log n) из-за сортировки. Он корректен только тогда, когда у задачи есть свойство жадного выбора, которое нужно обосновать. Классический успех — планирование интервалов: всегда выбирайте встречу, которая заканчивается раньше всех. Классический провал — размен монет с произвольными номиналами.",
+    "example": "function maxMeetings(meetings) {\n  const sorted = [...meetings].sort((a, b) => a[1] - b[1]);  // by end time\n  let count = 0;\n  let lastEnd = -Infinity;\n  for (const [start, end] of sorted) {\n    if (start >= lastEnd) {          // fits after the last chosen meeting\n      count++;\n      lastEnd = end;\n    }\n  }\n  return count;\n}\n\nfunction greedyCoins(amount, coins) {\n  let count = 0;\n  for (const c of [...coins].sort((a, b) => b - a)) {\n    count += Math.floor(amount / c);\n    amount %= c;\n  }\n  return amount === 0 ? count : -1;\n}\n\nconsole.log(maxMeetings([[1, 4], [3, 5], [0, 6], [5, 7], [3, 9], [5, 9], [6, 10], [8, 11], [8, 12], [2, 14], [12, 16]])); // 4\nconsole.log(maxMeetings([]));                         // 0\nconsole.log(greedyCoins(63, [25, 10, 5, 1]));         // 6  correct for these coins\nconsole.log(greedyCoins(6, [1, 3, 4]));               // 3  WRONG: best is 3 + 3 = 2 coins",
+    "explanation_en": "Sorting by end time means the chosen meeting leaves the most room for later ones. Each next meeting is taken only if it starts after the previous one ended, which yields 4 meetings: (1,4), (5,7), (8,11), (12,16). For US-style coins taking the largest coin first is correct. For coins 1, 3, 4 and amount 6 greedy takes 4 + 1 + 1 = 3 coins, while 3 + 3 uses only 2, so the local choice was wrong and dynamic programming is required.",
+    "explanation_ru": "Сортировка по времени окончания означает, что выбранная встреча оставляет больше всего места для следующих. Каждая следующая встреча берётся, только если начинается после окончания предыдущей, что даёт 4 встречи: (1,4), (5,7), (8,11), (12,16). Для американских монет выбор самой крупной монеты первым корректен. Для монет 1, 3, 4 и суммы 6 жадный алгоритм берёт 4 + 1 + 1 = 3 монеты, хотя 3 + 3 использует всего 2, поэтому локальный выбор оказался неверным и нужно динамическое программирование.",
+    "tips_en": "Always give a counterexample or a short proof idea: an exchange argument shows that the greedy choice is safe. Interviewers value knowing when greedy fails, so mention the coin example.",
+    "tips_ru": "Всегда приводите контрпример или краткую идею доказательства: аргумент замены показывает, что жадный выбор безопасен. Интервьюеры ценят знание того, когда жадный подход не работает, поэтому упомяните пример с монетами.",
+    "terms": [
+      {
+        "term": "Greedy algorithm",
+        "type": "Algorithm paradigm (Парадигма алгоритмов)",
+        "description": "Takes the best local choice at each step. (Берёт лучший локальный выбор на каждом шаге.)"
+      },
+      {
+        "term": "Greedy-choice property",
+        "type": "Correctness condition (Условие корректности)",
+        "description": "A local best choice can be part of a global optimum. (Лучший локальный выбор может входить в глобальный оптимум.)"
+      },
+      {
+        "term": "Counterexample",
+        "type": "Proof tool (Инструмент доказательства)",
+        "description": "An input that shows an approach is wrong. (Входные данные, показывающие, что подход неверен.)"
+      }
+    ]
+  },
+  {
+    "category": "Алгоритмы и структуры данных",
+    "subcategory": "Продвинутые алгоритмические подходы",
+    "question": "What is Dynamic Programming and how does memoization work?",
+    "translation": "Что такое динамическое программирование и как работает мемоизация?",
+    "answer": "Dynamic Programming solves problems that have overlapping subproblems and optimal substructure by solving each subproblem once and reusing the result. Memoization is the top-down way: write the natural recursive solution and cache each result in a map keyed by the arguments. This turns an exponential recursion into a linear one. Example: the number of ways to climb n stairs taking 1 or 2 steps at a time.",
+    "answer_translation": "Динамическое программирование решает задачи с перекрывающимися подзадачами и оптимальной подструктурой, решая каждую подзадачу один раз и переиспользуя результат. Мемоизация — нисходящий способ: напишите естественное рекурсивное решение и кэшируйте каждый результат в таблице по аргументам. Это превращает экспоненциальную рекурсию в линейную. Пример: число способов подняться по n ступенькам, делая за раз 1 или 2 шага.",
+    "example": "function waysNaive(n, counter) {\n  counter.calls++;\n  if (n <= 1) return 1;                              // base cases\n  return waysNaive(n - 1, counter) + waysNaive(n - 2, counter);\n}\n\nfunction waysMemo(n, memo = new Map(), counter = { calls: 0 }) {\n  counter.calls++;\n  if (n <= 1) return 1;\n  if (memo.has(n)) return memo.get(n);               // reuse a known answer\n  const result = waysMemo(n - 1, memo, counter) + waysMemo(n - 2, memo, counter);\n  memo.set(n, result);\n  return result;\n}\n\nconst naive = { calls: 0 };\nconsole.log(waysNaive(20, naive), naive.calls);      // 10946 21891\nconst memoCounter = { calls: 0 };\nconsole.log(waysMemo(20, new Map(), memoCounter), memoCounter.calls); // 10946 39",
+    "explanation_en": "To reach step n you come from step n-1 or n-2, so ways(n) = ways(n-1) + ways(n-2). The naive version recomputes the same values again and again: 21891 calls for n = 20, growing about 1.6 times per extra step, which is exponential. The memoized version computes each n once and then reads it from the Map: only 39 calls, which is O(n) time and O(n) space. The recursion depth is still n, so very large n needs the iterative approach.",
+    "explanation_ru": "Чтобы попасть на ступеньку n, нужно прийти со ступеньки n-1 или n-2, поэтому ways(n) = ways(n-1) + ways(n-2). Наивная версия снова и снова пересчитывает одни и те же значения: 21891 вызов для n = 20, с ростом примерно в 1,6 раза на каждый дополнительный шаг, то есть экспоненциально. Версия с мемоизацией вычисляет каждое n один раз и затем читает из Map: всего 39 вызовов, то есть O(n) по времени и O(n) по памяти. Глубина рекурсии всё ещё n, поэтому для очень больших n нужен итеративный подход.",
+    "tips_en": "Use the recipe: define the state, write the recurrence, add base cases, then cache. Say the two signs of DP: overlapping subproblems and optimal substructure. Be careful with the cache key when the state has several parameters.",
+    "tips_ru": "Используйте рецепт: определите состояние, запишите рекуррентное соотношение, добавьте базовые случаи, затем кэшируйте. Назовите два признака ДП: перекрывающиеся подзадачи и оптимальная подструктура. Будьте внимательны с ключом кэша, когда состояние содержит несколько параметров.",
+    "terms": [
+      {
+        "term": "Dynamic programming",
+        "type": "Algorithm paradigm (Парадигма алгоритмов)",
+        "description": "Solves each subproblem once and reuses the answer. (Решает каждую подзадачу один раз и переиспользует ответ.)"
+      },
+      {
+        "term": "Memoization",
+        "type": "DP technique (Приём ДП)",
+        "description": "Caches the results of a recursive function. (Кэширует результаты рекурсивной функции.)"
+      },
+      {
+        "term": "Overlapping subproblems",
+        "type": "Problem property (Свойство задачи)",
+        "description": "The same smaller problem appears many times. (Одна и та же меньшая задача встречается много раз.)"
+      }
+    ]
+  },
+  {
+    "category": "Алгоритмы и структуры данных",
+    "subcategory": "Продвинутые алгоритмические подходы",
+    "question": "What is tabulation and how does it differ from memoization? Solve: minimum number of coins.",
+    "translation": "Что такое табуляция (Tabulation) и чем она отличается от мемоизации? Решите задачу: минимальное число монет.",
+    "answer": "Tabulation is the bottom-up form of Dynamic Programming: you fill a table from the smallest subproblems upward using a loop, so there is no recursion. Memoization is top-down: recursion starts from the full problem and caches results on demand. Both have the same asymptotic cost. Tabulation avoids stack depth limits and computes every state, while memoization computes only the states that are actually needed.",
+    "answer_translation": "Табуляция — восходящая форма динамического программирования: вы заполняете таблицу от наименьших подзадач вверх с помощью цикла, поэтому рекурсии нет. Мемоизация — нисходящая: рекурсия начинается с полной задачи и кэширует результаты по мере необходимости. Асимптотическая стоимость у них одинакова. Табуляция избегает ограничений глубины стека и вычисляет все состояния, а мемоизация вычисляет только действительно нужные состояния.",
+    "example": "// Tabulation (bottom-up): dp[a] = fewest coins to make amount a\nfunction minCoins(coins, amount) {\n  const dp = Array(amount + 1).fill(Infinity);\n  dp[0] = 0;                                   // 0 coins make amount 0\n  for (let a = 1; a <= amount; a++) {\n    for (const c of coins) {\n      if (c <= a && dp[a - c] + 1 < dp[a]) dp[a] = dp[a - c] + 1;\n    }\n  }\n  return dp[amount] === Infinity ? -1 : dp[amount];\n}\n\n// Memoization (top-down) for the same problem\nfunction minCoinsMemo(coins, amount, memo = new Map()) {\n  if (amount === 0) return 0;\n  if (amount < 0) return Infinity;\n  if (memo.has(amount)) return memo.get(amount);\n  let best = Infinity;\n  for (const c of coins) best = Math.min(best, 1 + minCoinsMemo(coins, amount - c, memo));\n  memo.set(amount, best);\n  return best;\n}\n\nconsole.log(minCoins([1, 3, 4], 6));        // 2  (3 + 3)\nconsole.log(minCoins([2], 3));              // -1 impossible\nconsole.log(minCoins([5], 0));              // 0\nconsole.log(minCoinsMemo([1, 3, 4], 6));    // 2",
+    "explanation_en": "dp[a] means the fewest coins for amount a. The loop goes from 1 up to amount, so dp[a - c] is always computed before it is needed. For amount 6 with coins 1, 3, 4: dp[3] = 1, dp[4] = 1, and dp[6] = dp[3] + 1 = 2. If no coin combination works, the value stays Infinity and we return -1. The memoized version computes the same recurrence starting from 6 and going down. Time is O(amount * coins) and space is O(amount) in both.",
+    "explanation_ru": "dp[a] означает наименьшее число монет для суммы a. Цикл идёт от 1 до amount, поэтому dp[a - c] всегда вычислено до того, как понадобится. Для суммы 6 с монетами 1, 3, 4: dp[3] = 1, dp[4] = 1, а dp[6] = dp[3] + 1 = 2. Если ни одна комбинация монет не подходит, значение остаётся Infinity и мы возвращаем -1. Версия с мемоизацией вычисляет то же соотношение, начиная с 6 и спускаясь вниз. Время O(amount * монеты), память O(amount) в обоих вариантах.",
+    "tips_en": "Do not confuse them: memoization is recursion plus a cache, tabulation is a loop plus a table. Say which you would choose: tabulation for deep inputs and space optimization, memoization when only a few states are reachable. Always test impossible and zero amounts.",
+    "tips_ru": "Не путайте их: мемоизация — это рекурсия плюс кэш, табуляция — цикл плюс таблица. Скажите, что выберете: табуляцию для больших входов и оптимизации памяти, мемоизацию, когда достижимо лишь несколько состояний. Всегда проверяйте невозможные и нулевые суммы.",
+    "terms": [
+      {
+        "term": "Tabulation",
+        "type": "DP technique (Приём ДП)",
+        "description": "Fills a table bottom-up with a loop. (Заполняет таблицу снизу вверх с помощью цикла.)"
+      },
+      {
+        "term": "Top-down",
+        "type": "Approach (Подход)",
+        "description": "Starts from the full problem and recurses to smaller ones. (Начинает с полной задачи и рекурсивно переходит к меньшим.)"
+      },
+      {
+        "term": "Recurrence relation",
+        "type": "Math concept (Математическое понятие)",
+        "description": "A formula that defines a state through smaller states. (Формула, определяющая состояние через меньшие состояния.)"
+      }
+    ]
+  },
+  {
+    "category": "Алгоритмы и структуры данных",
+    "subcategory": "Продвинутые алгоритмические подходы",
+    "question": "What is backtracking? Solve: find all combinations of numbers that sum to a target.",
+    "translation": "Что такое поиск с возвратом (Backtracking)? Решите задачу: найти все комбинации чисел с заданной суммой.",
+    "answer": "Backtracking builds a solution step by step, and when the current partial solution cannot lead to a valid answer, it undoes the last choice and tries another one. The pattern is choose, explore, un-choose. It is a depth-first search over a tree of choices, and its power comes from pruning: cutting a branch as soon as it becomes impossible. In the worst case it is exponential.",
+    "answer_translation": "Поиск с возвратом строит решение шаг за шагом, и когда текущее частичное решение не может привести к правильному ответу, он отменяет последний выбор и пробует другой. Шаблон такой: выбрать, исследовать, отменить выбор. Это поиск в глубину по дереву выборов, а его сила — в отсечении: ветвь обрывается, как только становится невозможной. В худшем случае сложность экспоненциальная.",
+    "example": "function combinationSum(candidates, target) {\n  const result = [];\n  const sorted = [...candidates].sort((a, b) => a - b);\n\n  function explore(start, remaining, path) {\n    if (remaining === 0) {                    // valid combination found\n      result.push([...path]);\n      return;\n    }\n    for (let i = start; i < sorted.length; i++) {\n      if (sorted[i] > remaining) break;       // pruning: the rest are bigger\n      path.push(sorted[i]);                   // choose\n      explore(i, remaining - sorted[i], path);// explore (i: reuse allowed)\n      path.pop();                             // un-choose\n    }\n  }\n\n  explore(0, target, []);\n  return result;\n}\n\nconsole.log(combinationSum([2, 3, 6, 7], 7)); // [[2, 2, 3], [7]]\nconsole.log(combinationSum([2], 1));          // []\nconsole.log(combinationSum([5, 3], 0));       // [[]]",
+    "explanation_en": "The numbers are positive and sorted. explore tries each candidate from index start: it adds the number to path, recurses with a smaller remaining sum, and then removes it with pop to try the next one. Passing i, not i + 1, allows reusing the same number, while starting from i prevents the duplicate combinations 2,3 and 3,2. When remaining is 0 we copy the path. When a number is larger than remaining, break prunes this branch and all larger numbers.",
+    "explanation_ru": "Числа положительные и отсортированные. explore пробует каждого кандидата начиная с индекса start: добавляет число в path, рекурсивно вызывается с меньшей оставшейся суммой, а затем убирает его через pop, чтобы попробовать следующее. Передача i, а не i + 1, разрешает повторное использование числа, а старт с i предотвращает дубликаты комбинаций 2,3 и 3,2. Когда remaining равно 0, мы копируем path. Когда число больше remaining, break отсекает эту ветвь и все большие числа.",
+    "tips_en": "Always copy the path before saving it, otherwise later changes corrupt the result. The function relies on positive numbers, so state this assumption: zeros or negatives could cause infinite recursion. Mention typical backtracking tasks: permutations, subsets, N-Queens and Sudoku.",
+    "tips_ru": "Всегда копируйте path перед сохранением, иначе последующие изменения испортят результат. Функция опирается на положительные числа, поэтому озвучьте это допущение: нули или отрицательные числа могли бы вызвать бесконечную рекурсию. Упомяните типичные задачи: перестановки, подмножества, N ферзей и судоку.",
+    "terms": [
+      {
+        "term": "Backtracking",
+        "type": "Algorithm paradigm (Парадигма алгоритмов)",
+        "description": "Builds solutions and undoes choices that fail. (Строит решения и отменяет неудачные выборы.)"
+      },
+      {
+        "term": "Pruning",
+        "type": "Optimization (Оптимизация)",
+        "description": "Cuts search branches that cannot succeed. (Отсекает ветви поиска, которые не могут привести к успеху.)"
+      },
+      {
+        "term": "Choose-explore-un-choose",
+        "type": "Pattern (Шаблон)",
+        "description": "Add a choice, recurse, then remove the choice. (Добавить выбор, вызвать рекурсию, затем убрать выбор.)"
+      }
+    ]
+  }
+]

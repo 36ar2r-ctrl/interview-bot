@@ -1,0 +1,1352 @@
+[
+  {
+    "category": "Frontend и React",
+    "subcategory": "Основы React и компонентный подход",
+    "question": "What is React and what problem does it solve?",
+    "translation": "Что такое React и какую проблему он решает?",
+    "answer": "React is a JavaScript library for building user interfaces from small reusable pieces called components. It solves the problem of keeping the screen in sync with changing data: you describe what the UI should look like for the current state, and React updates the page when that state changes.",
+    "answer_translation": "React — это JavaScript-библиотека для построения интерфейсов из небольших переиспользуемых частей, называемых компонентами. Она решает проблему синхронизации экрана с изменяющимися данными: вы описываете, как должен выглядеть интерфейс для текущего состояния, а React обновляет страницу при его изменении.",
+    "example": "import { useState } from \"react\";\n\nfunction Counter() {\n  const [count, setCount] = useState(0);\n  return (\n    <button onClick={() => setCount(count + 1)}>\n      Clicked {count} times\n    </button>\n  );\n}",
+    "explanation_en": "The Counter component keeps a number in state and renders a button with it. Each click calls setCount with a new value, React re-runs the component and updates only the text that changed. You never touch the DOM manually.",
+    "explanation_ru": "Компонент Counter хранит число в состоянии и отображает кнопку с ним. Каждый клик вызывает setCount с новым значением, React заново вызывает компонент и обновляет только изменившийся текст. Вручную работать с DOM не нужно.",
+    "tips_en": "React is a library, not a full framework: routing, data fetching and build tools come from other packages. Interviewers like to hear this distinction compared with Angular.",
+    "tips_ru": "React — это библиотека, а не полноценный фреймворк: маршрутизация, загрузка данных и сборка берутся из других пакетов. На собеседованиях часто просят сравнить это с Angular.",
+    "terms": [
+      {
+        "term": "Component",
+        "type": "UI building block (Строительный блок интерфейса)",
+        "description": "A reusable piece of UI described by a function. (Переиспользуемая часть интерфейса, описанная функцией.)"
+      },
+      {
+        "term": "State",
+        "type": "Component data (Данные компонента)",
+        "description": "Data that changes over time and triggers a re-render. (Данные, которые меняются со временем и вызывают повторный рендер.)"
+      },
+      {
+        "term": "useState",
+        "type": "Hook (Хук)",
+        "description": "Adds a state variable to a function component. (Добавляет переменную состояния в функциональный компонент.)"
+      }
+    ]
+  },
+  {
+    "category": "Frontend и React",
+    "subcategory": "Основы React и компонентный подход",
+    "question": "What is the declarative approach and what is the Virtual DOM?",
+    "translation": "Что такое декларативный подход и что такое Virtual DOM?",
+    "answer": "In the declarative approach you describe the result you want, not the steps to reach it. React keeps a lightweight copy of the UI in memory called the Virtual DOM. After a state change it builds a new copy, compares it with the previous one and applies only the differences to the real DOM.",
+    "answer_translation": "При декларативном подходе вы описываете желаемый результат, а не шаги для его достижения. React хранит в памяти лёгкую копию интерфейса — Virtual DOM. После изменения состояния он строит новую копию, сравнивает её с предыдущей и применяет к настоящему DOM только различия.",
+    "example": "// Imperative: manual DOM steps\nconst li = document.createElement(\"li\");\nli.textContent = \"Milk\";\nlist.appendChild(li);\n\n// Declarative: describe the result\nfunction Shopping({ items }) {\n  return (\n    <ul>\n      {items.map((item) => <li key={item}>{item}</li>)}\n    </ul>\n  );\n}",
+    "explanation_en": "The first part shows the imperative way: you create and insert each element yourself. In the second part the component just returns the list that matches the items array. When the array changes, React works out which li elements must be added or removed.",
+    "explanation_ru": "Первая часть показывает императивный способ: вы сами создаёте и вставляете каждый элемент. Во второй части компонент просто возвращает список, соответствующий массиву items. Когда массив меняется, React сам определяет, какие элементы li нужно добавить или удалить.",
+    "tips_en": "The Virtual DOM is not magic and not always faster than hand-written DOM code. Its value is a simple programming model with good-enough performance.",
+    "tips_ru": "Virtual DOM — не магия и не всегда быстрее ручной работы с DOM. Его ценность в простой модели программирования с достаточной производительностью.",
+    "terms": [
+      {
+        "term": "Declarative",
+        "type": "Programming style (Стиль программирования)",
+        "description": "Describes what the result should be, not how to build it. (Описывает, каким должен быть результат, а не как его строить.)"
+      },
+      {
+        "term": "Virtual DOM",
+        "type": "In-memory UI tree (Дерево интерфейса в памяти)",
+        "description": "A lightweight JavaScript copy of the real DOM. (Лёгкая JavaScript-копия настоящего DOM.)"
+      },
+      {
+        "term": "Diffing",
+        "type": "Comparison algorithm (Алгоритм сравнения)",
+        "description": "Finds the differences between two Virtual DOM trees. (Находит различия между двумя деревьями Virtual DOM.)"
+      }
+    ]
+  },
+  {
+    "category": "Frontend и React",
+    "subcategory": "Основы React и компонентный подход",
+    "question": "What is JSX and how does it differ from HTML?",
+    "translation": "Что такое JSX и чем он отличается от HTML?",
+    "answer": "JSX is a syntax extension that lets you write markup inside JavaScript. A compiler such as Babel turns it into React.createElement or jsx calls. It looks like HTML but follows JavaScript rules: attributes are camelCase, class becomes className, every tag must be closed, and an expression goes inside curly braces.",
+    "answer_translation": "JSX — это расширение синтаксиса, позволяющее писать разметку внутри JavaScript. Компилятор, например Babel, превращает её в вызовы React.createElement или jsx. Она похожа на HTML, но подчиняется правилам JavaScript: атрибуты пишутся в camelCase, class заменяется на className, все теги закрываются, а выражения помещаются в фигурные скобки.",
+    "example": "function Avatar({ user }) {\n  return (\n    <label htmlFor=\"name\" className=\"field\">\n      <img src={user.photo} alt={user.name} />\n      <input id=\"name\" defaultValue={user.name} />\n      {user.isAdmin && <b>Admin</b>}\n    </label>\n  );\n}",
+    "explanation_en": "The component returns one root element, a label. Differences from HTML are visible: htmlFor instead of for, className instead of class, defaultValue on the input and a self-closing input tag. The curly braces insert JavaScript values and a conditional badge.",
+    "explanation_ru": "Компонент возвращает один корневой элемент label. Отличия от HTML видны сразу: htmlFor вместо for, className вместо class, defaultValue у input и самозакрывающийся тег input. Фигурные скобки вставляют значения JavaScript и условный бейдж.",
+    "tips_en": "A component must return a single root element, or a fragment <>...</>. Remember that JSX is an expression, so you can store it in variables and return it from functions.",
+    "tips_ru": "Компонент должен возвращать один корневой элемент или фрагмент <>...</>. Помните, что JSX — это выражение, его можно хранить в переменных и возвращать из функций.",
+    "terms": [
+      {
+        "term": "JSX",
+        "type": "Syntax extension (Расширение синтаксиса)",
+        "description": "Markup-like syntax compiled into JavaScript calls. (Разметкоподобный синтаксис, компилируемый в вызовы JavaScript.)"
+      },
+      {
+        "term": "className",
+        "type": "JSX attribute (Атрибут JSX)",
+        "description": "The JSX name for the HTML class attribute. (Имя в JSX для HTML-атрибута class.)"
+      },
+      {
+        "term": "Fragment",
+        "type": "Wrapper element (Элемент-обёртка)",
+        "description": "Groups children without adding a DOM node. (Группирует дочерние элементы без добавления узла в DOM.)"
+      }
+    ]
+  },
+  {
+    "category": "Frontend и React",
+    "subcategory": "Основы React и компонентный подход",
+    "question": "What are function components and the component tree?",
+    "translation": "Что такое функциональные компоненты и дерево компонентов?",
+    "answer": "A function component is a plain JavaScript function that receives props and returns JSX. Components render other components, so an application forms a tree with a root component at the top. Data flows down this tree, and each branch can be developed and tested separately.",
+    "answer_translation": "Функциональный компонент — это обычная JavaScript-функция, которая принимает props и возвращает JSX. Компоненты отображают другие компоненты, поэтому приложение образует дерево с корневым компонентом наверху. Данные движутся вниз по этому дереву, а каждую ветку можно разрабатывать и тестировать отдельно.",
+    "example": "function Header({ title }) {\n  return <h1>{title}</h1>;\n}\n\nfunction App() {\n  return (\n    <main>\n      <Header title=\"Shop\" />\n      <p>Welcome!</p>\n    </main>\n  );\n}",
+    "explanation_en": "Header is a small component that renders a title. App is the root and uses Header inside its JSX, passing the title prop. The tree is App with the children main, Header and p.",
+    "explanation_ru": "Header — небольшой компонент, отображающий заголовок. App — корневой компонент, который использует Header в своём JSX и передаёт ему проп title. Дерево состоит из App с потомками main, Header и p.",
+    "tips_en": "Component names must start with a capital letter, otherwise React treats them as HTML tags. Class components still exist in old code, but new code uses functions and hooks.",
+    "tips_ru": "Имена компонентов должны начинаться с заглавной буквы, иначе React воспримет их как HTML-теги. Классовые компоненты ещё встречаются в старом коде, но новый код пишут на функциях и хуках.",
+    "terms": [
+      {
+        "term": "Function component",
+        "type": "Component type (Тип компонента)",
+        "description": "A function that takes props and returns JSX. (Функция, принимающая props и возвращающая JSX.)"
+      },
+      {
+        "term": "Component tree",
+        "type": "Hierarchy (Иерархия)",
+        "description": "Parent and child components nested in each other. (Родительские и дочерние компоненты, вложенные друг в друга.)"
+      },
+      {
+        "term": "Root component",
+        "type": "Top-level component (Компонент верхнего уровня)",
+        "description": "The component that contains all others. (Компонент, содержащий все остальные.)"
+      }
+    ]
+  },
+  {
+    "category": "Frontend и React",
+    "subcategory": "Компоненты, Props и State",
+    "question": "What are props and how is data passed between components?",
+    "translation": "Что такое props и как передаются данные между компонентами?",
+    "answer": "Props are the inputs of a component, passed by a parent as attributes in JSX. The child receives them as one object and can read, but must never modify them. Props can hold any value: strings, numbers, objects, functions and even other JSX.",
+    "answer_translation": "Props — это входные данные компонента, которые родитель передаёт как атрибуты в JSX. Потомок получает их одним объектом и может читать, но не должен изменять. В props можно передавать любые значения: строки, числа, объекты, функции и даже другой JSX.",
+    "example": "function Greeting({ name, age = 18, onHello }) {\n  return (\n    <button onClick={() => onHello(name)}>\n      {name}, {age}\n    </button>\n  );\n}\n\n<Greeting name=\"Anna\" age={25} onHello={(n) => alert(n)} />",
+    "explanation_en": "Greeting destructures three props from its argument and gives age a default value. The parent passes a string, a number and a callback function. Passing a function is how a child sends information back to its parent.",
+    "explanation_ru": "Greeting деструктурирует три пропа из аргумента и задаёт для age значение по умолчанию. Родитель передаёт строку, число и функцию обратного вызова. Передача функции — способ потомка отправить информацию родителю.",
+    "tips_en": "Props are read-only, and mutating them is a classic interview trap. Strings can be passed in quotes, but numbers, booleans and objects need curly braces.",
+    "tips_ru": "Props доступны только для чтения, а попытка их изменить — классическая ловушка на собеседовании. Строки можно передавать в кавычках, а числа, булевы значения и объекты — только в фигурных скобках.",
+    "terms": [
+      {
+        "term": "Props",
+        "type": "Component input (Входные данные компонента)",
+        "description": "Read-only data passed from a parent to a child. (Данные только для чтения, передаваемые от родителя к потомку.)"
+      },
+      {
+        "term": "Destructuring",
+        "type": "JavaScript syntax (Синтаксис JavaScript)",
+        "description": "Extracts object fields into separate variables. (Извлекает поля объекта в отдельные переменные.)"
+      },
+      {
+        "term": "Callback prop",
+        "type": "Function prop (Проп-функция)",
+        "description": "A function passed down so a child can notify its parent. (Функция, переданная вниз, чтобы потомок мог уведомить родителя.)"
+      }
+    ]
+  },
+  {
+    "category": "Frontend и React",
+    "subcategory": "Компоненты, Props и State",
+    "question": "What is state and what is the rule for changing it?",
+    "translation": "Что такое state и по какому принципу его изменяют?",
+    "answer": "State is data that a component remembers between renders and that can change over time. You must never change it directly. Instead you call the setter function with a new value, and React schedules a re-render. For objects and arrays you create a new copy rather than mutating the old one.",
+    "answer_translation": "State — это данные, которые компонент помнит между рендерами и которые могут изменяться со временем. Менять его напрямую нельзя. Вместо этого вызывается функция-сеттер с новым значением, и React планирует повторный рендер. Для объектов и массивов создаётся новая копия, а не изменяется старая.",
+    "example": "const [todos, setTodos] = useState([\"Learn React\"]);\n\nfunction addTodo(text) {\n  // wrong: todos.push(text);\n  setTodos([...todos, text]);\n}\n\nfunction removeTodo(index) {\n  setTodos(todos.filter((_, i) => i !== index));\n}",
+    "explanation_en": "The wrong line is commented out because push mutates the existing array, so React would not notice a change. The correct versions build a new array with spread and filter. A new reference tells React that the state has really changed.",
+    "explanation_ru": "Неправильная строка закомментирована, потому что push изменяет существующий массив, и React не заметит перемены. Правильные варианты создают новый массив через spread и filter. Новая ссылка сообщает React, что состояние действительно изменилось.",
+    "tips_en": "State updates are asynchronous and batched, so the variable does not change immediately after calling the setter. When the new value depends on the old one, use setCount(c => c + 1).",
+    "tips_ru": "Обновления состояния асинхронны и группируются, поэтому переменная не меняется сразу после вызова сеттера. Если новое значение зависит от старого, используйте setCount(c => c + 1).",
+    "terms": [
+      {
+        "term": "State",
+        "type": "Component memory (Память компонента)",
+        "description": "Data kept by React between renders. (Данные, которые React хранит между рендерами.)"
+      },
+      {
+        "term": "Immutability",
+        "type": "Principle (Принцип)",
+        "description": "Create new objects instead of changing existing ones. (Создавать новые объекты вместо изменения существующих.)"
+      },
+      {
+        "term": "Re-render",
+        "type": "Update cycle (Цикл обновления)",
+        "description": "React calls the component again to get fresh JSX. (React снова вызывает компонент, чтобы получить свежий JSX.)"
+      }
+    ]
+  },
+  {
+    "category": "Frontend и React",
+    "subcategory": "Компоненты, Props и State",
+    "question": "What is one-way data flow in React?",
+    "translation": "Что такое однонаправленный поток данных в React?",
+    "answer": "One-way data flow means that data moves only from parents to children through props. A child cannot change the parent state directly. To request a change, it calls a function passed from the parent. This makes the application predictable because every piece of state has a clear owner.",
+    "answer_translation": "Однонаправленный поток данных означает, что данные движутся только от родителей к потомкам через props. Потомок не может напрямую изменить состояние родителя. Чтобы запросить изменение, он вызывает функцию, переданную родителем. Это делает приложение предсказуемым, так как у каждого состояния есть понятный владелец.",
+    "example": "function Parent() {\n  const [likes, setLikes] = useState(0);\n  return <LikeButton count={likes} onLike={() => setLikes(likes + 1)} />;\n}\n\nfunction LikeButton({ count, onLike }) {\n  return <button onClick={onLike}>Likes: {count}</button>;\n}",
+    "explanation_en": "The state lives in Parent. The value goes down as the count prop, and the change request goes up through the onLike callback. LikeButton never modifies the count itself.",
+    "explanation_ru": "Состояние живёт в Parent. Значение движется вниз через проп count, а запрос на изменение идёт вверх через колбэк onLike. LikeButton сам никогда не меняет count.",
+    "tips_en": "Say that data flows down and events flow up. Contrast it with two-way binding in Angular or Vue's v-model, which interviewers often ask about.",
+    "tips_ru": "Скажите, что данные идут вниз, а события — вверх. Сравните с двусторонней привязкой в Angular или v-model во Vue — об этом часто спрашивают.",
+    "terms": [
+      {
+        "term": "One-way data flow",
+        "type": "Architecture rule (Архитектурное правило)",
+        "description": "Data goes down by props, changes go up by callbacks. (Данные идут вниз через props, изменения идут вверх через колбэки.)"
+      },
+      {
+        "term": "Single owner",
+        "type": "State principle (Принцип состояния)",
+        "description": "Each piece of state belongs to exactly one component. (Каждое состояние принадлежит ровно одному компоненту.)"
+      },
+      {
+        "term": "Callback",
+        "type": "Function (Функция)",
+        "description": "Called by a child to inform its parent about an event. (Вызывается потомком, чтобы сообщить родителю о событии.)"
+      }
+    ]
+  },
+  {
+    "category": "Frontend и React",
+    "subcategory": "Компоненты, Props и State",
+    "question": "What is lifting state up and when do you need it?",
+    "translation": "Что такое поднятие состояния (Lifting State Up) и когда оно нужно?",
+    "answer": "Lifting state up means moving state from a child to the closest common parent when two or more components need the same data. The parent owns the state and passes the value and update function down by props. This keeps siblings synchronized with a single source of truth.",
+    "answer_translation": "Поднятие состояния — это перенос состояния из потомка в ближайшего общего родителя, когда одни и те же данные нужны двум или более компонентам. Родитель владеет состоянием и передаёт значение и функцию обновления вниз через props. Так соседние компоненты остаются синхронизированными благодаря единому источнику истины.",
+    "example": "function Search() {\n  const [query, setQuery] = useState(\"\");\n  return (\n    <>\n      <SearchBox value={query} onChange={setQuery} />\n      <Results query={query} />\n    </>\n  );\n}\n\nfunction SearchBox({ value, onChange }) {\n  return <input value={value} onChange={(e) => onChange(e.target.value)} />;\n}",
+    "explanation_en": "Both SearchBox and Results need the query, so the state is moved up into Search. SearchBox gets the value and a setter, and Results only reads the value. Typing in the input updates the results at once.",
+    "explanation_ru": "И SearchBox, и Results нужен query, поэтому состояние поднято в Search. SearchBox получает значение и сеттер, а Results только читает значение. Ввод в поле сразу обновляет результаты.",
+    "tips_en": "Lift state only as high as needed. If many levels of props pass through, consider context or composition to avoid prop drilling.",
+    "tips_ru": "Поднимайте состояние только на необходимую высоту. Если props проходят через много уровней, рассмотрите контекст или композицию, чтобы избежать prop drilling.",
+    "terms": [
+      {
+        "term": "Lifting state up",
+        "type": "Pattern (Паттерн)",
+        "description": "Moves shared state to the closest common ancestor. (Переносит общее состояние к ближайшему общему предку.)"
+      },
+      {
+        "term": "Single source of truth",
+        "type": "Principle (Принцип)",
+        "description": "One place that holds the real value of the data. (Одно место, где хранится настоящее значение данных.)"
+      },
+      {
+        "term": "Prop drilling",
+        "type": "Anti-pattern (Антипаттерн)",
+        "description": "Passing props through many layers that do not use them. (Передача props через много уровней, которым они не нужны.)"
+      }
+    ]
+  },
+  {
+    "category": "Frontend и React",
+    "subcategory": "Компоненты, Props и State",
+    "question": "What is component composition and how does it help reuse?",
+    "translation": "Что такое композиция компонентов и как она помогает переиспользованию?",
+    "answer": "Composition means building complex components by combining simpler ones, instead of using inheritance. A component can receive other elements through the special children prop or through regular props, so one generic wrapper can be reused with any content. React recommends composition as the main reuse tool.",
+    "answer_translation": "Композиция — это построение сложных компонентов из более простых вместо использования наследования. Компонент может получать другие элементы через специальный проп children или через обычные props, поэтому одну универсальную обёртку можно использовать с любым содержимым. React рекомендует композицию как основной способ переиспользования.",
+    "example": "function Card({ title, children }) {\n  return (\n    <section className=\"card\">\n      <h2>{title}</h2>\n      {children}\n    </section>\n  );\n}\n\n<Card title=\"Profile\"><p>Anna, 25</p></Card>\n<Card title=\"Orders\"><OrderList /></Card>",
+    "explanation_en": "Card defines the shared look and renders whatever is placed between its tags in the children prop. The same wrapper is used for plain text and for a full component. The content is decided by the caller.",
+    "explanation_ru": "Card задаёт общий внешний вид и отображает всё, что помещено между его тегами, через проп children. Одна и та же обёртка используется и для простого текста, и для целого компонента. Содержимое определяет вызывающий код.",
+    "tips_en": "Mention that React almost never needs inheritance. Custom hooks are the other reuse tool, used for sharing logic rather than markup.",
+    "tips_ru": "Упомяните, что в React почти никогда не нужно наследование. Другой инструмент переиспользования — собственные хуки, которые делятся логикой, а не разметкой.",
+    "terms": [
+      {
+        "term": "Composition",
+        "type": "Design principle (Принцип проектирования)",
+        "description": "Builds complex UI by combining simple components. (Строит сложный интерфейс из простых компонентов.)"
+      },
+      {
+        "term": "children",
+        "type": "Special prop (Специальный проп)",
+        "description": "Holds the content placed between a component's tags. (Содержит то, что помещено между тегами компонента.)"
+      },
+      {
+        "term": "Custom hook",
+        "type": "Reuse tool (Инструмент переиспользования)",
+        "description": "A function that shares stateful logic between components. (Функция, которая делится логикой с состоянием между компонентами.)"
+      }
+    ]
+  },
+  {
+    "category": "Frontend и React",
+    "subcategory": "React Hooks",
+    "question": "How does useState work?",
+    "translation": "Как работает хук useState?",
+    "answer": "useState adds a state variable to a function component. It takes an initial value and returns an array of two items: the current value and a function to update it. Calling the setter schedules a re-render, and the component gets the new value on the next render.",
+    "answer_translation": "useState добавляет переменную состояния в функциональный компонент. Он принимает начальное значение и возвращает массив из двух элементов: текущее значение и функцию для его обновления. Вызов сеттера планирует повторный рендер, и компонент получает новое значение при следующем рендере.",
+    "example": "function Counter() {\n  const [count, setCount] = useState(0);\n\n  function addThree() {\n    setCount((c) => c + 1);\n    setCount((c) => c + 1);\n    setCount((c) => c + 1);\n  }\n\n  return <button onClick={addThree}>{count}</button>;\n}",
+    "explanation_en": "Each setCount receives an updater function that gets the latest pending value, so one click adds three. With setCount(count + 1) three times, the result would be only one, because count is the same in the whole render.",
+    "explanation_ru": "Каждый setCount получает функцию-обновитель, которая принимает последнее ожидающее значение, поэтому один клик прибавляет три. Если три раза вызвать setCount(count + 1), результат будет только +1, так как count одинаков во всём рендере.",
+    "tips_en": "For expensive initial values pass a function, useState(() => compute()), so it runs only once. Hooks must be called at the top level, never inside conditions or loops.",
+    "tips_ru": "Для дорогого начального значения передавайте функцию useState(() => compute()), тогда она выполнится только один раз. Хуки вызываются только на верхнем уровне, не внутри условий и циклов.",
+    "terms": [
+      {
+        "term": "useState",
+        "type": "Hook (Хук)",
+        "description": "Returns a value and a setter function. (Возвращает значение и функцию-сеттер.)"
+      },
+      {
+        "term": "Updater function",
+        "type": "Setter argument (Аргумент сеттера)",
+        "description": "Receives the previous state and returns the next one. (Принимает предыдущее состояние и возвращает следующее.)"
+      },
+      {
+        "term": "Lazy initialization",
+        "type": "Optimization (Оптимизация)",
+        "description": "Passes a function so the initial value is computed once. (Передаёт функцию, чтобы начальное значение вычислялось один раз.)"
+      }
+    ]
+  },
+  {
+    "category": "Frontend и React",
+    "subcategory": "React Hooks",
+    "question": "What is useEffect and how does the dependency array work?",
+    "translation": "Что такое useEffect и как работает массив зависимостей?",
+    "answer": "useEffect runs side effects after React has rendered, such as fetching data, subscriptions or changing the document title. The dependency array controls when it runs. Without an array it runs after every render, with an empty array only after the first render, and with values it runs when any of them changes.",
+    "answer_translation": "useEffect выполняет побочные эффекты после того, как React отрисовал компонент, например загрузку данных, подписки или смену заголовка документа. Массив зависимостей определяет, когда он запускается. Без массива эффект выполняется после каждого рендера, с пустым массивом — только после первого, а со значениями — когда любое из них меняется.",
+    "example": "function UserPage({ userId }) {\n  const [user, setUser] = useState(null);\n\n  useEffect(() => {\n    fetch(`/api/users/${userId}`)\n      .then((res) => res.json())\n      .then(setUser);\n  }, [userId]);\n\n  return <h1>{user ? user.name : \"Loading...\"}</h1>;\n}",
+    "explanation_en": "The effect loads a user after the render. Because userId is in the dependency array, the request is repeated every time the id changes, and not on other renders. Until the data arrives the component shows a loading text.",
+    "explanation_ru": "Эффект загружает пользователя после рендера. Так как userId находится в массиве зависимостей, запрос повторяется при каждой смене id и не выполняется при других рендерах. Пока данные не пришли, компонент показывает текст загрузки.",
+    "tips_en": "Every reactive value used inside the effect must be listed in the array, and the eslint rule react-hooks/exhaustive-deps checks this. In Strict Mode development, effects run twice on purpose to reveal bugs.",
+    "tips_ru": "Каждое реактивное значение, используемое внутри эффекта, нужно указать в массиве, и это проверяет правило eslint react-hooks/exhaustive-deps. В режиме Strict Mode при разработке эффекты намеренно запускаются дважды, чтобы выявлять ошибки.",
+    "terms": [
+      {
+        "term": "Side effect",
+        "type": "Concept (Понятие)",
+        "description": "Work outside rendering, like requests or subscriptions. (Работа вне рендеринга, например запросы или подписки.)"
+      },
+      {
+        "term": "Dependency array",
+        "type": "useEffect argument (Аргумент useEffect)",
+        "description": "Lists values that trigger the effect when they change. (Перечисляет значения, при изменении которых запускается эффект.)"
+      },
+      {
+        "term": "exhaustive-deps",
+        "type": "ESLint rule (Правило ESLint)",
+        "description": "Warns about missing dependencies in hooks. (Предупреждает о пропущенных зависимостях в хуках.)"
+      }
+    ]
+  },
+  {
+    "category": "Frontend и React",
+    "subcategory": "React Hooks",
+    "question": "What is effect cleanup in useEffect and why is it needed?",
+    "translation": "Что такое очистка эффекта (cleanup) в useEffect и зачем она нужна?",
+    "answer": "Cleanup is a function that an effect can return. React calls it before running the effect again and when the component unmounts. It is used to undo what the effect started, such as removing event listeners, clearing timers, closing connections or cancelling requests, so there are no memory leaks or outdated callbacks.",
+    "answer_translation": "Cleanup — это функция, которую эффект может вернуть. React вызывает её перед повторным запуском эффекта и при размонтировании компонента. Она нужна, чтобы отменить то, что запустил эффект: удалить слушатели событий, очистить таймеры, закрыть соединения или отменить запросы, чтобы не было утечек памяти и устаревших колбэков.",
+    "example": "useEffect(() => {\n  const id = setInterval(() => {\n    setSeconds((s) => s + 1);\n  }, 1000);\n\n  return () => clearInterval(id);\n}, []);",
+    "explanation_en": "The effect starts a timer once after mounting. The returned function stops the timer when the component is removed. Without it, the interval would keep running and update state of a component that no longer exists.",
+    "explanation_ru": "Эффект один раз запускает таймер после монтирования. Возвращаемая функция останавливает таймер при удалении компонента. Без неё интервал продолжал бы работать и обновлять состояние уже не существующего компонента.",
+    "tips_en": "Fetch requests can be cancelled with AbortController inside cleanup, which also protects against race conditions. A good rule: every subscribe needs a matching unsubscribe.",
+    "tips_ru": "Fetch-запросы можно отменять через AbortController в cleanup, что также защищает от состояния гонки. Хорошее правило: каждой подписке нужна парная отписка.",
+    "terms": [
+      {
+        "term": "Cleanup function",
+        "type": "Effect return value (Возвращаемое значение эффекта)",
+        "description": "Runs before the next effect and on unmount. (Выполняется перед следующим эффектом и при размонтировании.)"
+      },
+      {
+        "term": "Memory leak",
+        "type": "Problem (Проблема)",
+        "description": "Resources that are never released after use. (Ресурсы, которые не освобождаются после использования.)"
+      },
+      {
+        "term": "AbortController",
+        "type": "Browser API (API браузера)",
+        "description": "Cancels a fetch request in progress. (Отменяет выполняющийся fetch-запрос.)"
+      }
+    ]
+  },
+  {
+    "category": "Frontend и React",
+    "subcategory": "React Hooks",
+    "question": "What is useRef and how is it different from useState?",
+    "translation": "Что такое useRef и чем он отличается от useState?",
+    "answer": "useRef returns a mutable object with a current property that stays the same between renders. Changing ref.current does not trigger a re-render, unlike a state update. Refs are used to access DOM elements and to keep values such as timer ids that must survive renders without affecting the screen.",
+    "answer_translation": "useRef возвращает изменяемый объект со свойством current, который сохраняется между рендерами. Изменение ref.current не вызывает повторный рендер, в отличие от обновления состояния. Рефы используют для доступа к DOM-элементам и для хранения значений, например id таймера, которые должны переживать рендеры, но не влиять на экран.",
+    "example": "function SearchField() {\n  const inputRef = useRef(null);\n  const renders = useRef(0);\n  renders.current += 1;\n\n  return (\n    <>\n      <input ref={inputRef} />\n      <button onClick={() => inputRef.current.focus()}>Focus</button>\n    </>\n  );\n}",
+    "explanation_en": "The ref is attached to the input, so inputRef.current is the real DOM element and the button can focus it. The second ref counts renders; changing it does not cause another render. State would create an endless update loop here.",
+    "explanation_ru": "Реф привязан к input, поэтому inputRef.current — настоящий DOM-элемент, и кнопка может установить на него фокус. Второй реф считает рендеры; его изменение не вызывает новый рендер. Состояние здесь создало бы бесконечный цикл обновлений.",
+    "tips_en": "Do not read or write ref.current during rendering, except for initialization. Use state when the value is shown on screen, and a ref when it is not.",
+    "tips_ru": "Не читайте и не записывайте ref.current во время рендера, кроме инициализации. Используйте состояние, если значение показывается на экране, и реф, если нет.",
+    "terms": [
+      {
+        "term": "useRef",
+        "type": "Hook (Хук)",
+        "description": "Stores a mutable value that survives renders. (Хранит изменяемое значение, которое переживает рендеры.)"
+      },
+      {
+        "term": "ref.current",
+        "type": "Ref property (Свойство рефа)",
+        "description": "Holds the DOM node or the stored value. (Содержит DOM-узел или сохранённое значение.)"
+      },
+      {
+        "term": "DOM node",
+        "type": "Browser element (Элемент браузера)",
+        "description": "The real HTML element on the page. (Настоящий HTML-элемент на странице.)"
+      }
+    ]
+  },
+  {
+    "category": "Frontend и React",
+    "subcategory": "React Hooks",
+    "question": "What does useMemo do and when should you use it?",
+    "translation": "Что делает useMemo и когда его стоит использовать?",
+    "answer": "useMemo caches the result of a calculation between renders and recalculates it only when its dependencies change. It is useful for expensive computations and for keeping the same object or array reference so that memoized children do not re-render. It is an optimization, so the code must work correctly without it.",
+    "answer_translation": "useMemo кэширует результат вычисления между рендерами и пересчитывает его только при изменении зависимостей. Он полезен для затратных вычислений и для сохранения одной и той же ссылки на объект или массив, чтобы мемоизированные потомки не перерисовывались. Это оптимизация, поэтому код должен корректно работать и без него.",
+    "example": "function ProductList({ products, query }) {\n  const visible = useMemo(\n    () => products.filter((p) => p.name.includes(query)),\n    [products, query]\n  );\n  return <ul>{visible.map((p) => <li key={p.id}>{p.name}</li>)}</ul>;\n}",
+    "explanation_en": "The filter runs again only when products or query change. If the component re-renders for another reason, React reuses the previous filtered array. For a short list this is not needed, but for thousands of items it saves time.",
+    "explanation_ru": "Фильтрация выполняется заново, только когда меняются products или query. Если компонент перерисовывается по другой причине, React использует прежний отфильтрованный массив. Для короткого списка это не нужно, но для тысяч элементов экономит время.",
+    "tips_en": "Do not wrap everything in useMemo: it has its own cost. Measure first with the React Profiler, and then optimize.",
+    "tips_ru": "Не оборачивайте всё подряд в useMemo: у него есть собственная цена. Сначала измерьте производительность в React Profiler, затем оптимизируйте.",
+    "terms": [
+      {
+        "term": "useMemo",
+        "type": "Hook (Хук)",
+        "description": "Caches a computed value between renders. (Кэширует вычисленное значение между рендерами.)"
+      },
+      {
+        "term": "Memoization",
+        "type": "Optimization technique (Приём оптимизации)",
+        "description": "Stores a result to avoid repeating the calculation. (Сохраняет результат, чтобы не повторять вычисление.)"
+      },
+      {
+        "term": "React Profiler",
+        "type": "Dev tool (Инструмент разработчика)",
+        "description": "Measures how long components take to render. (Измеряет, сколько времени занимает рендер компонентов.)"
+      }
+    ]
+  },
+  {
+    "category": "Frontend и React",
+    "subcategory": "React Hooks",
+    "question": "What does useCallback do and how does it relate to useMemo?",
+    "translation": "Что делает useCallback и как он связан с useMemo?",
+    "answer": "useCallback returns the same function instance between renders until its dependencies change. Normally a new function is created on each render, which breaks memoization of child components that receive it as a prop. useCallback(fn, deps) is equal to useMemo(() => fn, deps): one caches a function, the other caches any value.",
+    "answer_translation": "useCallback возвращает один и тот же экземпляр функции между рендерами, пока не изменятся зависимости. Обычно при каждом рендере создаётся новая функция, что ломает мемоизацию дочерних компонентов, получающих её как проп. useCallback(fn, deps) равен useMemo(() => fn, deps): один кэширует функцию, другой — любое значение.",
+    "example": "const Row = React.memo(function Row({ item, onRemove }) {\n  return <li onClick={() => onRemove(item.id)}>{item.name}</li>;\n});\n\nfunction List({ items, setItems }) {\n  const handleRemove = useCallback(\n    (id) => setItems((prev) => prev.filter((i) => i.id !== id)),\n    [setItems]\n  );\n  return <ul>{items.map((i) => <Row key={i.id} item={i} onRemove={handleRemove} />)}</ul>;\n}",
+    "explanation_en": "Row is wrapped in React.memo, so it re-renders only if its props change. Thanks to useCallback, handleRemove keeps the same reference, so unchanged rows are skipped. Without it, every row would render on every update of List.",
+    "explanation_ru": "Row обёрнут в React.memo, поэтому перерисовывается, только если изменились его props. Благодаря useCallback функция handleRemove сохраняет ссылку, и неизменившиеся строки пропускаются. Без него каждая строка рендерилась бы при любом обновлении List.",
+    "tips_en": "useCallback helps only when combined with React.memo or when the function is a dependency of another hook. Alone it brings no benefit, which is a common interview question.",
+    "tips_ru": "useCallback помогает только в связке с React.memo или когда функция является зависимостью другого хука. Сам по себе он не даёт выгоды, и об этом часто спрашивают.",
+    "terms": [
+      {
+        "term": "useCallback",
+        "type": "Hook (Хук)",
+        "description": "Keeps the same function reference between renders. (Сохраняет ссылку на функцию между рендерами.)"
+      },
+      {
+        "term": "React.memo",
+        "type": "Higher-order component (Компонент высшего порядка)",
+        "description": "Skips re-render when props are unchanged. (Пропускает рендер, если props не изменились.)"
+      },
+      {
+        "term": "Reference equality",
+        "type": "JavaScript concept (Понятие JavaScript)",
+        "description": "Two functions are equal only if they are the same object. (Две функции равны, только если это один и тот же объект.)"
+      }
+    ]
+  },
+  {
+    "category": "Frontend и React",
+    "subcategory": "React Hooks",
+    "question": "What is useContext and what problem does it solve?",
+    "translation": "Что такое useContext и какую проблему он решает?",
+    "answer": "useContext lets a component read a value from the nearest Context Provider above it, without passing props through every level. It solves prop drilling for data needed by many components, such as the theme, the current user or the language. When the value changes, all components that read it re-render.",
+    "answer_translation": "useContext позволяет компоненту читать значение из ближайшего Context Provider выше по дереву без передачи props через каждый уровень. Он решает проблему prop drilling для данных, нужных многим компонентам, например темы, текущего пользователя или языка. Когда значение меняется, все читающие его компоненты перерисовываются.",
+    "example": "const ThemeContext = createContext(\"light\");\n\nfunction App() {\n  return (\n    <ThemeContext.Provider value=\"dark\">\n      <Toolbar />\n    </ThemeContext.Provider>\n  );\n}\n\nfunction ThemedButton() {\n  const theme = useContext(ThemeContext);\n  return <button className={theme}>Save</button>;\n}",
+    "explanation_en": "The Provider supplies the value dark to everything inside it. ThemedButton reads it directly with useContext, even if it is deeply nested in Toolbar. Without a Provider, the default value light is used.",
+    "explanation_ru": "Provider передаёт значение dark всему, что находится внутри него. ThemedButton читает его напрямую через useContext, даже если он глубоко вложен в Toolbar. Без Provider используется значение по умолчанию light.",
+    "tips_en": "Context is not a full state manager: any change re-renders every consumer. Split contexts by topic and keep rarely changing and frequently changing data apart.",
+    "tips_ru": "Контекст — не полноценный менеджер состояния: любое изменение перерисовывает всех потребителей. Разделяйте контексты по темам и держите редко и часто меняющиеся данные отдельно.",
+    "terms": [
+      {
+        "term": "Context",
+        "type": "React feature (Возможность React)",
+        "description": "Shares a value with a whole subtree of components. (Передаёт значение всему поддереву компонентов.)"
+      },
+      {
+        "term": "Provider",
+        "type": "Context component (Компонент контекста)",
+        "description": "Supplies the value to its descendants. (Предоставляет значение своим потомкам.)"
+      },
+      {
+        "term": "Consumer",
+        "type": "Context reader (Читатель контекста)",
+        "description": "A component that reads the value with useContext. (Компонент, читающий значение через useContext.)"
+      }
+    ]
+  },
+  {
+    "category": "Frontend и React",
+    "subcategory": "React Hooks",
+    "question": "What is useReducer and when is it better than useState?",
+    "translation": "Что такое useReducer и когда он лучше, чем useState?",
+    "answer": "useReducer manages state through a reducer, a pure function that takes the current state and an action and returns the next state. Components send actions with dispatch instead of setting values directly. It is better than useState when state is complex, has several related fields or when the next value depends on many different events.",
+    "answer_translation": "useReducer управляет состоянием через редьюсер — чистую функцию, которая принимает текущее состояние и действие и возвращает следующее состояние. Компоненты отправляют действия через dispatch, а не задают значения напрямую. Он лучше useState, когда состояние сложное, содержит несколько связанных полей или следующее значение зависит от множества разных событий.",
+    "example": "function reducer(state, action) {\n  switch (action.type) {\n    case \"add\":\n      return { ...state, count: state.count + 1 };\n    case \"reset\":\n      return { count: 0 };\n    default:\n      throw new Error(\"Unknown action\");\n  }\n}\n\nconst [state, dispatch] = useReducer(reducer, { count: 0 });\n// <button onClick={() => dispatch({ type: \"add\" })}>",
+    "explanation_en": "The reducer describes every allowed state transition in one place. The component only dispatches action objects, such as type add, and React runs the reducer to get the new state. This makes logic easy to test and to read.",
+    "explanation_ru": "Редьюсер описывает все допустимые переходы состояния в одном месте. Компонент лишь отправляет объекты действий, например с типом add, а React вызывает редьюсер, чтобы получить новое состояние. Благодаря этому логику легко тестировать и читать.",
+    "tips_en": "A reducer must be pure: no requests, no random values and no mutation of the old state. useReducer works well together with useContext as a light alternative to Redux.",
+    "tips_ru": "Редьюсер должен быть чистым: без запросов, случайных значений и мутации старого состояния. useReducer хорошо работает вместе с useContext как лёгкая альтернатива Redux.",
+    "terms": [
+      {
+        "term": "Reducer",
+        "type": "Pure function (Чистая функция)",
+        "description": "Returns the next state from the current state and an action. (Возвращает следующее состояние по текущему состоянию и действию.)"
+      },
+      {
+        "term": "dispatch",
+        "type": "Function (Функция)",
+        "description": "Sends an action to the reducer. (Отправляет действие в редьюсер.)"
+      },
+      {
+        "term": "Action",
+        "type": "Plain object (Простой объект)",
+        "description": "Describes what happened, usually with a type field. (Описывает, что произошло, обычно с полем type.)"
+      }
+    ]
+  },
+  {
+    "category": "Frontend и React",
+    "subcategory": "События и формы",
+    "question": "How does event handling work in React?",
+    "translation": "Как работает обработка событий в React?",
+    "answer": "In React you pass a function to an event attribute written in camelCase, such as onClick or onChange. The handler receives a SyntheticEvent, a cross-browser wrapper around the native event with the same methods like preventDefault and stopPropagation. You pass the function itself, not the result of calling it.",
+    "answer_translation": "В React в атрибут события, записанный в camelCase, например onClick или onChange, передаётся функция. Обработчик получает SyntheticEvent — кроссбраузерную обёртку над нативным событием с теми же методами, например preventDefault и stopPropagation. Передавать нужно саму функцию, а не результат её вызова.",
+    "example": "function Buttons() {\n  function handleClick(event) {\n    console.log(event.type, event.target.textContent);\n  }\n\n  return (\n    <>\n      <button onClick={handleClick}>Correct</button>\n      <button onClick={() => handleClick}>Not called</button>\n      <button onClick={handleClick()}>Called at render</button>\n    </>\n  );\n}",
+    "explanation_en": "The first button passes the function reference, which is the right way. The third one calls handleClick during rendering and passes undefined, which is a common bug. Wrapping in an arrow function is needed only when you must pass arguments.",
+    "explanation_ru": "Первая кнопка передаёт ссылку на функцию, и это правильный способ. Третья вызывает handleClick во время рендера и передаёт undefined, что является частой ошибкой. Стрелочная обёртка нужна только когда требуется передать аргументы.",
+    "tips_en": "Do not write onClick={handleClick()}, because the call happens during rendering. React attaches events to the root container and uses delegation, so there is no listener on each element.",
+    "tips_ru": "Не пишите onClick={handleClick()}, потому что вызов произойдёт при рендере. React вешает события на корневой контейнер и использует делегирование, поэтому у каждого элемента нет своего слушателя.",
+    "terms": [
+      {
+        "term": "SyntheticEvent",
+        "type": "React wrapper (Обёртка React)",
+        "description": "A cross-browser wrapper around the native event. (Кроссбраузерная обёртка над нативным событием.)"
+      },
+      {
+        "term": "onClick",
+        "type": "Event attribute (Атрибут события)",
+        "description": "Runs a function when the element is clicked. (Запускает функцию при клике на элемент.)"
+      },
+      {
+        "term": "preventDefault",
+        "type": "Event method (Метод события)",
+        "description": "Stops the default browser action. (Отменяет действие браузера по умолчанию.)"
+      }
+    ]
+  },
+  {
+    "category": "Frontend и React",
+    "subcategory": "События и формы",
+    "question": "What is the difference between controlled and uncontrolled components?",
+    "translation": "В чём разница между контролируемыми и неконтролируемыми компонентами?",
+    "answer": "In a controlled component the form value lives in React state: the input gets value from state and updates it in onChange. In an uncontrolled component the DOM keeps the value, and you read it when needed with a ref or FormData. Controlled inputs are easier to validate and synchronize, while uncontrolled ones need less code.",
+    "answer_translation": "В контролируемом компоненте значение формы живёт в состоянии React: input получает value из состояния и обновляет его в onChange. В неконтролируемом компоненте значение хранит DOM, а вы читаете его при необходимости через ref или FormData. Контролируемые поля проще проверять и синхронизировать, а неконтролируемым нужно меньше кода.",
+    "example": "function Form() {\n  const [name, setName] = useState(\"\");\n  const emailRef = useRef(null);\n\n  function submit() {\n    console.log(name, emailRef.current.value);\n  }\n\n  return (\n    <>\n      <input value={name} onChange={(e) => setName(e.target.value)} />\n      <input defaultValue=\"\" ref={emailRef} />\n      <button onClick={submit}>Send</button>\n    </>\n  );\n}",
+    "explanation_en": "The first input is controlled: React state is the single source of truth for its text. The second is uncontrolled: defaultValue only sets the initial text, and the value is read from the ref on submit.",
+    "explanation_ru": "Первое поле контролируемое: состояние React — единственный источник истины для его текста. Второе неконтролируемое: defaultValue лишь задаёт начальный текст, а значение читается из рефа при отправке.",
+    "tips_en": "If you set value without onChange, the input becomes read-only and React warns about it. A file input is always uncontrolled because its value can only be set by the user.",
+    "tips_ru": "Если задать value без onChange, поле станет доступным только для чтения, и React выдаст предупреждение. Поле выбора файла всегда неконтролируемое, так как его значение может задать только пользователь.",
+    "terms": [
+      {
+        "term": "Controlled component",
+        "type": "Form pattern (Паттерн форм)",
+        "description": "Input value is stored and driven by React state. (Значение поля хранится в состоянии React и управляется им.)"
+      },
+      {
+        "term": "Uncontrolled component",
+        "type": "Form pattern (Паттерн форм)",
+        "description": "Input value is stored by the DOM itself. (Значение поля хранится самим DOM.)"
+      },
+      {
+        "term": "defaultValue",
+        "type": "Input attribute (Атрибут поля)",
+        "description": "Sets only the initial value of an uncontrolled input. (Задаёт только начальное значение неконтролируемого поля.)"
+      }
+    ]
+  },
+  {
+    "category": "Frontend и React",
+    "subcategory": "События и формы",
+    "question": "How do you handle form submission in React?",
+    "translation": "Как обрабатывать отправку формы в React?",
+    "answer": "You attach an onSubmit handler to the form element, and call event.preventDefault() to stop the browser from reloading the page. Then you take the data from state or from FormData and send it, for example with fetch. It is better to use a form with a submit button than a click handler, so that pressing Enter also works.",
+    "answer_translation": "К элементу form подключается обработчик onSubmit, в котором вызывается event.preventDefault(), чтобы браузер не перезагружал страницу. Затем данные берутся из состояния или из FormData и отправляются, например через fetch. Лучше использовать форму с кнопкой отправки, а не обработчик клика, чтобы работало и нажатие Enter.",
+    "example": "function LoginForm() {\n  function handleSubmit(event) {\n    event.preventDefault();\n    const data = new FormData(event.currentTarget);\n    fetch(\"/api/login\", {\n      method: \"POST\",\n      body: JSON.stringify(Object.fromEntries(data)),\n    });\n  }\n\n  return (\n    <form onSubmit={handleSubmit}>\n      <input name=\"email\" type=\"email\" />\n      <button type=\"submit\">Log in</button>\n    </form>\n  );\n}",
+    "explanation_en": "preventDefault stops the default page reload. FormData collects all fields by their name attributes, and Object.fromEntries turns them into a plain object for the request. No state is needed because the inputs are uncontrolled.",
+    "explanation_ru": "preventDefault останавливает стандартную перезагрузку страницы. FormData собирает все поля по атрибутам name, а Object.fromEntries превращает их в обычный объект для запроса. Состояние не нужно, так как поля неконтролируемые.",
+    "tips_en": "Disable the submit button while the request is running to avoid double sending. In React 19, form actions and useActionState offer a new way, but onSubmit is still widely used.",
+    "tips_ru": "Отключайте кнопку отправки на время запроса, чтобы избежать двойной отправки. В React 19 появились form actions и useActionState как новый способ, но onSubmit всё ещё широко используется.",
+    "terms": [
+      {
+        "term": "onSubmit",
+        "type": "Form event (Событие формы)",
+        "description": "Fires when the form is submitted. (Срабатывает при отправке формы.)"
+      },
+      {
+        "term": "FormData",
+        "type": "Browser API (API браузера)",
+        "description": "Collects form fields as key and value pairs. (Собирает поля формы в пары ключ и значение.)"
+      },
+      {
+        "term": "event.currentTarget",
+        "type": "Event property (Свойство события)",
+        "description": "The element the handler is attached to. (Элемент, к которому подключён обработчик.)"
+      }
+    ]
+  },
+  {
+    "category": "Frontend и React",
+    "subcategory": "События и формы",
+    "question": "How do you validate a form in React?",
+    "translation": "Как выполнять валидацию формы в React?",
+    "answer": "Validation checks user input and shows errors before sending data. In a controlled form you can compute errors from the current state on each render, or run the checks on submit and store them in an errors state. For complex forms people use libraries such as React Hook Form with Zod or Yup. The server must always validate again.",
+    "answer_translation": "Валидация проверяет ввод пользователя и показывает ошибки до отправки данных. В контролируемой форме ошибки можно вычислять из текущего состояния при каждом рендере либо проверять при отправке и хранить в состоянии errors. Для сложных форм используют библиотеки, например React Hook Form вместе с Zod или Yup. Сервер всё равно обязан проверять данные повторно.",
+    "example": "function Signup() {\n  const [email, setEmail] = useState(\"\");\n  const [touched, setTouched] = useState(false);\n\n  const error = !email.includes(\"@\") ? \"Enter a valid email\" : \"\";\n\n  return (\n    <form onSubmit={(e) => { e.preventDefault(); if (!error) send(email); }}>\n      <input value={email} onChange={(e) => setEmail(e.target.value)} onBlur={() => setTouched(true)} />\n      {touched && error && <p role=\"alert\">{error}</p>}\n      <button disabled={Boolean(error)}>Sign up</button>\n    </form>\n  );\n}",
+    "explanation_en": "The error is derived from the current email value, so no extra state is needed for it. The touched flag delays the message until the user leaves the field. The button stays disabled while the value is invalid.",
+    "explanation_ru": "Ошибка вычисляется из текущего значения email, поэтому для неё не нужно отдельное состояние. Флаг touched откладывает сообщение, пока пользователь не покинет поле. Пока значение некорректно, кнопка остаётся отключённой.",
+    "tips_en": "Client validation is only a convenience for users, not security. Mention that derived values should be computed, not stored in state, because stored copies get out of sync.",
+    "tips_ru": "Клиентская валидация — лишь удобство для пользователя, а не защита. Отметьте, что производные значения нужно вычислять, а не хранить в состоянии, так как сохранённые копии рассинхронизируются.",
+    "terms": [
+      {
+        "term": "Validation",
+        "type": "Form check (Проверка формы)",
+        "description": "Verifies that input follows the required rules. (Проверяет, что ввод соответствует нужным правилам.)"
+      },
+      {
+        "term": "Derived state",
+        "type": "Concept (Понятие)",
+        "description": "A value calculated from other state during render. (Значение, вычисляемое из другого состояния во время рендера.)"
+      },
+      {
+        "term": "React Hook Form",
+        "type": "Library (Библиотека)",
+        "description": "Manages form state and validation with little code. (Управляет состоянием и валидацией форм с небольшим объёмом кода.)"
+      }
+    ]
+  },
+  {
+    "category": "Frontend и React",
+    "subcategory": "Списки и условный рендеринг",
+    "question": "Why are keys needed when rendering lists in React?",
+    "translation": "Зачем нужен key при отрисовке списков в React?",
+    "answer": "A key is a special attribute that gives each list element a stable identity. During reconciliation React uses keys to match old and new elements, so it can reorder, add or remove items correctly and keep their state. Keys must be unique among siblings and should come from the data, like a database id.",
+    "answer_translation": "Key — это специальный атрибут, который даёт каждому элементу списка стабильную идентичность. При согласовании (reconciliation) React использует ключи, чтобы сопоставить старые и новые элементы, поэтому он корректно переставляет, добавляет и удаляет элементы и сохраняет их состояние. Ключи должны быть уникальны среди соседей и браться из данных, например из id в базе.",
+    "example": "const users = [\n  { id: 7, name: \"Anna\" },\n  { id: 9, name: \"Boris\" },\n];\n\n<ul>\n  {users.map((user) => (\n    <li key={user.id}>\n      <input defaultValue={user.name} />\n    </li>\n  ))}\n</ul>",
+    "explanation_en": "Each li gets the key from the user id. If the array is reordered, React moves the existing inputs together with their typed text. With index keys, the text would stay in place and appear next to the wrong user.",
+    "explanation_ru": "Каждый li получает ключ из id пользователя. Если массив переупорядочить, React переместит существующие поля вместе с введённым текстом. С индексами в качестве ключей текст остался бы на месте и оказался рядом с чужим пользователем.",
+    "tips_en": "Index as a key is acceptable only for static lists that never reorder or filter. Never use Math.random() as a key: it changes every render and destroys the state.",
+    "tips_ru": "Индекс как ключ допустим только для статичных списков, которые никогда не переупорядочиваются и не фильтруются. Никогда не используйте Math.random() как ключ: он меняется при каждом рендере и разрушает состояние.",
+    "terms": [
+      {
+        "term": "key",
+        "type": "Special attribute (Специальный атрибут)",
+        "description": "Identifies a list item between renders. (Определяет элемент списка между рендерами.)"
+      },
+      {
+        "term": "Reconciliation",
+        "type": "React process (Процесс React)",
+        "description": "Matches old and new elements to update the DOM. (Сопоставляет старые и новые элементы для обновления DOM.)"
+      },
+      {
+        "term": "Stable identity",
+        "type": "Concept (Понятие)",
+        "description": "The same data always has the same key. (Одним и тем же данным всегда соответствует один и тот же ключ.)"
+      }
+    ]
+  },
+  {
+    "category": "Frontend и React",
+    "subcategory": "Списки и условный рендеринг",
+    "question": "How do you render a list from an array in React?",
+    "translation": "Как отрисовать список из массива в React?",
+    "answer": "You use the array method map inside JSX curly braces and return an element for each item. Each element needs a key. To show only some items or sort them, you apply filter or sort to a copy of the array before map. It is also good to handle an empty list with a message.",
+    "answer_translation": "Внутри фигурных скобок JSX используется метод массива map, который возвращает элемент для каждого значения. Каждому элементу нужен key. Чтобы показать только часть элементов или отсортировать их, перед map применяют filter или sort к копии массива. Также стоит обработать пустой список сообщением.",
+    "example": "function TaskList({ tasks }) {\n  const active = tasks.filter((t) => !t.done);\n\n  if (active.length === 0) return <p>No tasks</p>;\n\n  return (\n    <ul>\n      {active.map((task) => (\n        <li key={task.id}>{task.title}</li>\n      ))}\n    </ul>\n  );\n}",
+    "explanation_en": "The component first filters out finished tasks and returns a message if nothing is left. Otherwise map turns every active task into a li with a key. The original tasks array is not modified.",
+    "explanation_ru": "Сначала компонент отфильтровывает завершённые задачи и возвращает сообщение, если ничего не осталось. Иначе map превращает каждую активную задачу в li с ключом. Исходный массив tasks не изменяется.",
+    "tips_en": "sort() mutates the array, so write [...items].sort(). Forgetting to return a value inside map with curly braces is a typical beginner bug.",
+    "tips_ru": "sort() изменяет массив, поэтому пишите [...items].sort(). Забытый return внутри map с фигурными скобками — типичная ошибка новичков.",
+    "terms": [
+      {
+        "term": "map",
+        "type": "Array method (Метод массива)",
+        "description": "Creates a new array by transforming each element. (Создаёт новый массив, преобразуя каждый элемент.)"
+      },
+      {
+        "term": "filter",
+        "type": "Array method (Метод массива)",
+        "description": "Returns only elements that pass a condition. (Возвращает только элементы, прошедшие условие.)"
+      },
+      {
+        "term": "Early return",
+        "type": "Technique (Приём)",
+        "description": "Returns from the component before the main markup. (Выходит из компонента до основной разметки.)"
+      }
+    ]
+  },
+  {
+    "category": "Frontend и React",
+    "subcategory": "Списки и условный рендеринг",
+    "question": "How does conditional rendering work in React?",
+    "translation": "Как работает условный рендеринг в React?",
+    "answer": "Conditional rendering means showing different UI depending on state or props. You use ordinary JavaScript: an if statement with an early return, the ternary operator for two variants, and the logical AND operator to show something or nothing. React does not render null, undefined, true and false.",
+    "answer_translation": "Условный рендеринг — это показ разного интерфейса в зависимости от состояния или props. Используется обычный JavaScript: оператор if с ранним возвратом, тернарный оператор для двух вариантов и логическое И, чтобы показать что-то или ничего. React не отображает null, undefined, true и false.",
+    "example": "function Inbox({ messages, loading }) {\n  if (loading) return <Spinner />;\n\n  return (\n    <section>\n      {messages.length > 0 ? (\n        <MessageList items={messages} />\n      ) : (\n        <p>Inbox is empty</p>\n      )}\n      {messages.length > 0 && <button>Mark all as read</button>}\n    </section>\n  );\n}",
+    "explanation_en": "While loading, the component returns only a spinner. After that the ternary chooses between the list and an empty message, and the AND operator adds a button only when there are messages.",
+    "explanation_ru": "Пока идёт загрузка, компонент возвращает только индикатор. Затем тернарный оператор выбирает между списком и сообщением о пустоте, а оператор И добавляет кнопку только при наличии сообщений.",
+    "tips_en": "Careful with {count && <X />}: when count is 0, React renders the number 0. Write count > 0 && ... instead.",
+    "tips_ru": "Осторожно с {count && <X />}: при count равном 0 React отобразит число 0. Пишите count > 0 && ... вместо этого.",
+    "terms": [
+      {
+        "term": "Conditional rendering",
+        "type": "Technique (Приём)",
+        "description": "Shows different UI depending on a condition. (Показывает разный интерфейс в зависимости от условия.)"
+      },
+      {
+        "term": "Ternary operator",
+        "type": "JavaScript operator (Оператор JavaScript)",
+        "description": "Chooses one of two values by a condition. (Выбирает одно из двух значений по условию.)"
+      },
+      {
+        "term": "Short-circuit &&",
+        "type": "JavaScript operator (Оператор JavaScript)",
+        "description": "Returns the right side only if the left side is truthy. (Возвращает правую часть, только если левая истинна.)"
+      }
+    ]
+  },
+  {
+    "category": "Frontend и React",
+    "subcategory": "Жизненный цикл и производительность",
+    "question": "What is the component lifecycle and how do hooks replace lifecycle methods?",
+    "translation": "Что такое жизненный цикл компонента и как хуки заменяют его методы?",
+    "answer": "A component goes through three phases: mounting when it appears, updating when props or state change, and unmounting when it is removed. In function components, useEffect covers all three. An effect with an empty array works like componentDidMount, an effect with dependencies like componentDidUpdate, and its cleanup function like componentWillUnmount.",
+    "answer_translation": "Компонент проходит три фазы: монтирование, когда он появляется, обновление, когда меняются props или состояние, и размонтирование, когда он удаляется. В функциональных компонентах все три покрывает useEffect. Эффект с пустым массивом работает как componentDidMount, эффект с зависимостями — как componentDidUpdate, а его cleanup-функция — как componentWillUnmount.",
+    "example": "function Chat({ roomId }) {\n  useEffect(() => {\n    console.log(\"mounted\");\n    return () => console.log(\"unmounted\");\n  }, []);\n\n  useEffect(() => {\n    const conn = connect(roomId);\n    return () => conn.close();\n  }, [roomId]);\n\n  return <h1>Room {roomId}</h1>;\n}",
+    "explanation_en": "The first effect logs once on mount, and its cleanup logs once on unmount. The second effect opens a connection and closes the old one every time roomId changes, which covers the update phase.",
+    "explanation_ru": "Первый эффект один раз пишет в консоль при монтировании, а его cleanup — один раз при размонтировании. Второй эффект открывает соединение и закрывает старое при каждой смене roomId, что покрывает фазу обновления.",
+    "tips_en": "Do not think of hooks as a one-to-one copy of lifecycle methods: an effect describes synchronization with a value. Be ready to name the class methods, because old code still uses them.",
+    "tips_ru": "Не воспринимайте хуки как точную копию методов жизненного цикла: эффект описывает синхронизацию со значением. Будьте готовы назвать методы классов, так как старый код ещё их использует.",
+    "terms": [
+      {
+        "term": "Mounting",
+        "type": "Lifecycle phase (Фаза жизненного цикла)",
+        "description": "The component is created and added to the DOM. (Компонент создаётся и добавляется в DOM.)"
+      },
+      {
+        "term": "Unmounting",
+        "type": "Lifecycle phase (Фаза жизненного цикла)",
+        "description": "The component is removed from the DOM. (Компонент удаляется из DOM.)"
+      },
+      {
+        "term": "componentDidMount",
+        "type": "Class method (Метод класса)",
+        "description": "Runs once after the first render. (Выполняется один раз после первого рендера.)"
+      }
+    ]
+  },
+  {
+    "category": "Frontend и React",
+    "subcategory": "Жизненный цикл и производительность",
+    "question": "What does React.memo do and when does it help?",
+    "translation": "Что делает React.memo и когда он помогает?",
+    "answer": "React.memo wraps a component and skips its re-render when the props are the same as in the previous render. React compares the props shallowly, by reference. It helps for components that render often with unchanged props and are expensive to draw, but it is useless if you pass new objects or functions on every render.",
+    "answer_translation": "React.memo оборачивает компонент и пропускает его повторный рендер, если props такие же, как при предыдущем рендере. React сравнивает props поверхностно, по ссылке. Он помогает компонентам, которые часто рендерятся с неизменными props и дорого отрисовываются, но бесполезен, если при каждом рендере передавать новые объекты или функции.",
+    "example": "const Chart = React.memo(function Chart({ data }) {\n  console.log(\"Chart render\");\n  return <canvas data-points={data.length} />;\n});\n\nfunction Dashboard({ data }) {\n  const [theme, setTheme] = useState(\"light\");\n  return (\n    <>\n      <button onClick={() => setTheme(\"dark\")}>Dark</button>\n      <Chart data={data} />\n    </>\n  );\n}",
+    "explanation_en": "Changing the theme re-renders Dashboard, but Chart receives the same data reference and is skipped, so the log does not appear. If Dashboard created a new array for data on every render, memo would stop working.",
+    "explanation_ru": "Смена темы перерисовывает Dashboard, но Chart получает ту же ссылку на data и пропускается, поэтому записи в консоли нет. Если бы Dashboard создавал новый массив data при каждом рендере, memo перестал бы работать.",
+    "tips_en": "React.memo ignores state and context changes inside the component, because it only guards against parent re-renders. Combine it with useMemo and useCallback for props that are objects or functions.",
+    "tips_ru": "React.memo не влияет на изменения состояния и контекста внутри самого компонента, он лишь защищает от перерисовки из-за родителя. Сочетайте его с useMemo и useCallback для props-объектов и функций.",
+    "terms": [
+      {
+        "term": "React.memo",
+        "type": "Higher-order component (Компонент высшего порядка)",
+        "description": "Skips rendering when props are unchanged. (Пропускает рендер, если props не изменились.)"
+      },
+      {
+        "term": "Shallow comparison",
+        "type": "Comparison method (Способ сравнения)",
+        "description": "Compares values by reference, not by content. (Сравнивает значения по ссылке, а не по содержимому.)"
+      },
+      {
+        "term": "Re-render",
+        "type": "Update cycle (Цикл обновления)",
+        "description": "The component function runs again. (Функция компонента вызывается снова.)"
+      }
+    ]
+  },
+  {
+    "category": "Frontend и React",
+    "subcategory": "Жизненный цикл и производительность",
+    "question": "What is reconciliation and how does the diffing algorithm work?",
+    "translation": "Что такое reconciliation и как работает алгоритм сравнения (diffing)?",
+    "answer": "Reconciliation is the process in which React compares the new tree of elements with the previous one and finds the minimal set of DOM changes. The algorithm uses two heuristics: elements of different types produce different trees, so React rebuilds the subtree, and keys show which children in a list stayed the same. This gives linear complexity instead of cubic.",
+    "answer_translation": "Reconciliation — это процесс, в котором React сравнивает новое дерево элементов с предыдущим и находит минимальный набор изменений DOM. Алгоритм использует две эвристики: элементы разных типов дают разные деревья, поэтому React пересоздаёт поддерево, а ключи показывают, какие дочерние элементы списка остались прежними. Это даёт линейную сложность вместо кубической.",
+    "example": "function Panel({ isEditing }) {\n  return isEditing ? (\n    <form><input defaultValue=\"Hello\" /></form>\n  ) : (\n    <div><input defaultValue=\"Hello\" /></div>\n  );\n}",
+    "explanation_en": "When isEditing changes, the root type changes from form to div. React destroys the old subtree and creates a new one, so the input loses what the user typed. If both branches had the same root type, React would only update props and keep the state.",
+    "explanation_ru": "Когда isEditing меняется, тип корня меняется с form на div. React уничтожает старое поддерево и создаёт новое, поэтому поле теряет введённый пользователем текст. Если бы в обеих ветках был один тип корня, React только обновил бы props и сохранил состояние.",
+    "tips_en": "Never define a component inside another component: each render creates a new type, and the whole subtree is remounted. Mention also React Fiber, the engine that makes rendering interruptible.",
+    "tips_ru": "Никогда не объявляйте компонент внутри другого компонента: при каждом рендере создаётся новый тип, и всё поддерево монтируется заново. Упомяните также React Fiber — движок, который делает рендеринг прерываемым.",
+    "terms": [
+      {
+        "term": "Reconciliation",
+        "type": "React process (Процесс React)",
+        "description": "Finds the minimal DOM changes between two trees. (Находит минимальные изменения DOM между двумя деревьями.)"
+      },
+      {
+        "term": "Diffing",
+        "type": "Algorithm (Алгоритм)",
+        "description": "Compares the old and the new element trees. (Сравнивает старое и новое деревья элементов.)"
+      },
+      {
+        "term": "React Fiber",
+        "type": "Reconciler engine (Движок согласования)",
+        "description": "Splits rendering into small interruptible units of work. (Разбивает рендеринг на небольшие прерываемые единицы работы.)"
+      }
+    ]
+  },
+  {
+    "category": "Frontend и React",
+    "subcategory": "Жизненный цикл и производительность",
+    "question": "What are React.lazy and Suspense and why are they used?",
+    "translation": "Что такое React.lazy и Suspense и зачем они нужны?",
+    "answer": "React.lazy loads a component only when it is first rendered, using a dynamic import(), so the code is split into a separate chunk. Suspense wraps such components and shows a fallback, for example a spinner, while the chunk is loading. This reduces the initial bundle size and speeds up the first page load.",
+    "answer_translation": "React.lazy загружает компонент только при первом рендере с помощью динамического import(), поэтому код выделяется в отдельный чанк. Suspense оборачивает такие компоненты и показывает запасной интерфейс, например индикатор, пока чанк загружается. Это уменьшает начальный размер бандла и ускоряет первую загрузку страницы.",
+    "example": "import { lazy, Suspense } from \"react\";\n\nconst Settings = lazy(() => import(\"./Settings\"));\n\nfunction App({ page }) {\n  return (\n    <Suspense fallback={<p>Loading...</p>}>\n      {page === \"settings\" && <Settings />}\n    </Suspense>\n  );\n}",
+    "explanation_en": "The Settings code is not part of the main bundle. It is downloaded only when page equals settings, and until then Suspense displays the fallback. Lazy components must have a default export.",
+    "explanation_ru": "Код Settings не входит в основной бандл. Он скачивается только когда page равен settings, а до этого Suspense показывает запасной интерфейс. У lazy-компонентов должен быть экспорт по умолчанию.",
+    "tips_en": "The most common place for lazy loading is routes, because users open only one page at a time. Suspense also works with data fetching in modern frameworks.",
+    "tips_ru": "Чаще всего ленивую загрузку применяют к маршрутам, так как пользователь открывает одну страницу за раз. Suspense также работает с загрузкой данных в современных фреймворках.",
+    "terms": [
+      {
+        "term": "React.lazy",
+        "type": "React function (Функция React)",
+        "description": "Loads a component on demand. (Загружает компонент по требованию.)"
+      },
+      {
+        "term": "Suspense",
+        "type": "React component (Компонент React)",
+        "description": "Shows a fallback while children are loading. (Показывает запасной интерфейс, пока загружаются потомки.)"
+      },
+      {
+        "term": "Code splitting",
+        "type": "Optimization (Оптимизация)",
+        "description": "Divides the bundle into smaller chunks. (Делит бандл на более мелкие части.)"
+      }
+    ]
+  },
+  {
+    "category": "Frontend и React",
+    "subcategory": "Маршрутизация и состояние",
+    "question": "What is React Router and how does client-side routing work?",
+    "translation": "Что такое React Router и как работает клиентская маршрутизация?",
+    "answer": "React Router is a library that maps URLs to components in a single-page application. When the user clicks a Link, the library changes the address with the History API and renders another component without a full page reload. It also supports nested routes, dynamic parameters and hooks like useParams and useNavigate.",
+    "answer_translation": "React Router — это библиотека, которая сопоставляет URL с компонентами в одностраничном приложении. Когда пользователь нажимает Link, библиотека меняет адрес через History API и отображает другой компонент без полной перезагрузки страницы. Она также поддерживает вложенные маршруты, динамические параметры и хуки вроде useParams и useNavigate.",
+    "example": "import { BrowserRouter, Routes, Route, Link, useParams } from \"react-router-dom\";\n\nfunction User() {\n  const { id } = useParams();\n  return <h1>User {id}</h1>;\n}\n\n<BrowserRouter>\n  <Link to=\"/users/5\">Open user</Link>\n  <Routes>\n    <Route path=\"/\" element={<Home />} />\n    <Route path=\"/users/:id\" element={<User />} />\n  </Routes>\n</BrowserRouter>",
+    "explanation_en": "Routes picks the Route whose path matches the current URL. The part :id is a dynamic segment that User reads with useParams. Link changes the address without reloading the page.",
+    "explanation_ru": "Routes выбирает Route, путь которого соответствует текущему URL. Часть :id — динамический сегмент, который User читает через useParams. Link меняет адрес без перезагрузки страницы.",
+    "tips_en": "Use Link instead of a plain a tag, otherwise the page reloads. On the server you must return index.html for all paths, or direct links will give a 404.",
+    "tips_ru": "Используйте Link вместо обычного тега a, иначе страница перезагрузится. На сервере для всех путей нужно отдавать index.html, иначе прямые ссылки вернут 404.",
+    "terms": [
+      {
+        "term": "SPA",
+        "type": "Application type (Тип приложения)",
+        "description": "A single page that updates content without reloading. (Одна страница, которая обновляет содержимое без перезагрузки.)"
+      },
+      {
+        "term": "History API",
+        "type": "Browser API (API браузера)",
+        "description": "Changes the URL without a page reload. (Меняет URL без перезагрузки страницы.)"
+      },
+      {
+        "term": "useParams",
+        "type": "Hook (Хук)",
+        "description": "Reads dynamic parameters from the current URL. (Читает динамические параметры из текущего URL.)"
+      }
+    ]
+  },
+  {
+    "category": "Frontend и React",
+    "subcategory": "Маршрутизация и состояние",
+    "question": "When do you choose Context and when Redux for state management?",
+    "translation": "Когда выбирать Context, а когда Redux для управления состоянием?",
+    "answer": "Context is a built-in way to pass rarely changing data, such as theme or current user, down the tree. Redux is a dedicated store with a predictable update flow, middleware and developer tools. Choose Context for simple global values, and Redux for large shared state with many updates, complex logic and the need for debugging history.",
+    "answer_translation": "Context — это встроенный способ передавать вниз по дереву редко меняющиеся данные, например тему или текущего пользователя. Redux — отдельное хранилище с предсказуемым потоком обновлений, middleware и инструментами разработчика. Context выбирают для простых глобальных значений, а Redux — для большого общего состояния с частыми обновлениями, сложной логикой и потребностью в истории отладки.",
+    "example": "// Context: any change re-renders all consumers\nconst value = useMemo(() => ({ user, setUser }), [user]);\n<UserContext.Provider value={value}>...</UserContext.Provider>\n\n// Redux: components subscribe to the parts they need\nconst name = useSelector((state) => state.user.name);\nconst dispatch = useDispatch();\ndispatch({ type: \"user/rename\", payload: \"Anna\" });",
+    "explanation_en": "With Context, every consumer re-renders when the value changes, so memoizing the value matters. With Redux, useSelector subscribes a component only to the chosen slice of state, so unrelated updates are skipped.",
+    "explanation_ru": "В Context все потребители перерисовываются при изменении значения, поэтому важно мемоизировать value. В Redux useSelector подписывает компонент только на выбранную часть состояния, поэтому несвязанные обновления пропускаются.",
+    "tips_en": "Many apps need neither: server data is better handled by React Query or SWR. Alternatives such as Zustand are lighter than Redux and are worth mentioning.",
+    "tips_ru": "Многим приложениям не нужно ни то, ни другое: серверные данные лучше обрабатывать через React Query или SWR. Альтернативы вроде Zustand легче Redux, и о них стоит упомянуть.",
+    "terms": [
+      {
+        "term": "Context",
+        "type": "React feature (Возможность React)",
+        "description": "Passes values down without props. (Передаёт значения вниз без props.)"
+      },
+      {
+        "term": "Redux",
+        "type": "State library (Библиотека состояния)",
+        "description": "Keeps global state in one predictable store. (Хранит глобальное состояние в одном предсказуемом хранилище.)"
+      },
+      {
+        "term": "useSelector",
+        "type": "Redux hook (Хук Redux)",
+        "description": "Reads a part of the store and subscribes to it. (Читает часть хранилища и подписывается на неё.)"
+      }
+    ]
+  },
+  {
+    "category": "Frontend и React",
+    "subcategory": "Маршрутизация и состояние",
+    "question": "What is Redux Toolkit and how does it simplify Redux?",
+    "translation": "Что такое Redux Toolkit и чем он упрощает Redux?",
+    "answer": "Redux Toolkit is the official recommended way to write Redux. It removes boilerplate: configureStore sets up the store with good defaults, and createSlice generates action creators and the reducer together. It uses Immer inside, so you can write code that looks like mutation while the state is actually updated immutably.",
+    "answer_translation": "Redux Toolkit — официально рекомендуемый способ писать на Redux. Он убирает шаблонный код: configureStore настраивает хранилище с хорошими значениями по умолчанию, а createSlice одновременно создаёт генераторы действий и редьюсер. Внутри используется Immer, поэтому можно писать код, похожий на мутацию, а состояние на самом деле обновляется иммутабельно.",
+    "example": "import { configureStore, createSlice } from \"@reduxjs/toolkit\";\n\nconst counter = createSlice({\n  name: \"counter\",\n  initialState: { value: 0 },\n  reducers: {\n    increment(state) { state.value += 1; },\n    addBy(state, action) { state.value += action.payload; },\n  },\n});\n\nexport const { increment, addBy } = counter.actions;\nexport const store = configureStore({ reducer: { counter: counter.reducer } });",
+    "explanation_en": "createSlice builds the reducer and the action creators increment and addBy from one description. Writing state.value += 1 is safe because Immer turns it into an immutable update. configureStore also enables Redux DevTools automatically.",
+    "explanation_ru": "createSlice создаёт редьюсер и генераторы действий increment и addBy из одного описания. Запись state.value += 1 безопасна, потому что Immer превращает её в иммутабельное обновление. configureStore также автоматически подключает Redux DevTools.",
+    "tips_en": "Mutation style works only inside createSlice reducers, not in plain ones. For async requests mention createAsyncThunk and RTK Query.",
+    "tips_ru": "Стиль с мутацией работает только в редьюсерах createSlice, но не в обычных. Для асинхронных запросов упомяните createAsyncThunk и RTK Query.",
+    "terms": [
+      {
+        "term": "createSlice",
+        "type": "RTK function (Функция RTK)",
+        "description": "Generates a reducer and actions from one object. (Создаёт редьюсер и действия из одного объекта.)"
+      },
+      {
+        "term": "Immer",
+        "type": "Library (Библиотека)",
+        "description": "Lets you write mutations that become immutable updates. (Позволяет писать мутации, которые превращаются в иммутабельные обновления.)"
+      },
+      {
+        "term": "configureStore",
+        "type": "RTK function (Функция RTK)",
+        "description": "Creates a store with sensible default settings. (Создаёт хранилище с разумными настройками по умолчанию.)"
+      }
+    ]
+  },
+  {
+    "category": "Frontend и React",
+    "subcategory": "Маршрутизация и состояние",
+    "question": "How do you fetch data in a React component?",
+    "translation": "Как загружать данные в React-компоненте?",
+    "answer": "The basic way is to call fetch inside useEffect and keep three pieces of state: data, loading and error. The effect should cancel or ignore outdated requests to avoid race conditions. In real projects people usually use libraries such as TanStack Query or SWR, which add caching, retries and background updates.",
+    "answer_translation": "Базовый способ — вызвать fetch внутри useEffect и хранить три части состояния: data, loading и error. Эффект должен отменять или игнорировать устаревшие запросы, чтобы избежать состояния гонки. В реальных проектах обычно применяют библиотеки вроде TanStack Query или SWR, которые добавляют кэширование, повторные попытки и фоновое обновление.",
+    "example": "function Posts({ topic }) {\n  const [posts, setPosts] = useState([]);\n  const [status, setStatus] = useState(\"loading\");\n\n  useEffect(() => {\n    const controller = new AbortController();\n    setStatus(\"loading\");\n    fetch(`/api/posts?topic=${topic}`, { signal: controller.signal })\n      .then((r) => r.json())\n      .then((data) => { setPosts(data); setStatus(\"done\"); })\n      .catch((e) => { if (e.name !== \"AbortError\") setStatus(\"error\"); });\n    return () => controller.abort();\n  }, [topic]);\n\n  if (status === \"loading\") return <p>Loading...</p>;\n  if (status === \"error\") return <p>Failed to load</p>;\n  return <ul>{posts.map((p) => <li key={p.id}>{p.title}</li>)}</ul>;\n}",
+    "explanation_en": "The effect starts a request on every topic change and aborts the previous one in cleanup, so an old response cannot overwrite a newer one. The status value controls which screen is shown: loading, error or the list.",
+    "explanation_ru": "Эффект запускает запрос при каждой смене topic и отменяет предыдущий в cleanup, поэтому старый ответ не перезапишет более новый. Значение status определяет, какой экран показан: загрузка, ошибка или список.",
+    "tips_en": "Always handle loading and error states, and check res.ok because fetch does not reject on HTTP 404 or 500. Do not make the useEffect callback itself async.",
+    "tips_ru": "Всегда обрабатывайте состояния загрузки и ошибки и проверяйте res.ok, так как fetch не отклоняется при HTTP 404 или 500. Не делайте саму функцию useEffect асинхронной.",
+    "terms": [
+      {
+        "term": "fetch",
+        "type": "Browser API (API браузера)",
+        "description": "Sends an HTTP request and returns a Promise. (Отправляет HTTP-запрос и возвращает Promise.)"
+      },
+      {
+        "term": "Race condition",
+        "type": "Problem (Проблема)",
+        "description": "An old response arrives later and overwrites a new one. (Старый ответ приходит позже и затирает новый.)"
+      },
+      {
+        "term": "TanStack Query",
+        "type": "Library (Библиотека)",
+        "description": "Manages server data with caching and refetching. (Управляет серверными данными с кэшированием и повторной загрузкой.)"
+      }
+    ]
+  },
+  {
+    "category": "Frontend и React",
+    "subcategory": "HTML и CSS",
+    "question": "What is semantic HTML and why does it matter?",
+    "translation": "Что такое семантический HTML и почему он важен?",
+    "answer": "Semantic HTML uses elements that describe the meaning of content, such as header, nav, main, article, section, footer and button, instead of generic div and span. It improves accessibility for screen readers, helps search engines understand the page and makes code easier to read and maintain. Native elements also bring built-in behavior like keyboard support.",
+    "answer_translation": "Семантический HTML использует элементы, которые описывают смысл содержимого, например header, nav, main, article, section, footer и button, вместо универсальных div и span. Он улучшает доступность для скринридеров, помогает поисковым системам понимать страницу и облегчает чтение и поддержку кода. Нативные элементы также дают встроенное поведение, например поддержку клавиатуры.",
+    "example": "<body>\n  <header><nav><a href=\"/\">Home</a></nav></header>\n  <main>\n    <article>\n      <h1>Title</h1>\n      <p>Text</p>\n    </article>\n  </main>\n  <footer>2025</footer>\n</body>\n\n<!-- avoid: <div onclick=\"send()\">Send</div> -->\n<button type=\"button\">Send</button>",
+    "explanation_en": "Each element tells the browser and assistive tools what role its content has. A real button can be focused, activated with Enter or Space and is announced as a button. A clickable div has none of that without extra work.",
+    "explanation_ru": "Каждый элемент сообщает браузеру и вспомогательным технологиям, какую роль играет его содержимое. Настоящую кнопку можно фокусировать, активировать клавишами Enter или Space, и она озвучивается как кнопка. У кликабельного div этого нет без дополнительной работы.",
+    "tips_en": "A page should have one h1 and headings in logical order without skipping levels. Say that ARIA is a last resort: use native elements first.",
+    "tips_ru": "На странице должен быть один h1, а заголовки идут в логическом порядке без пропуска уровней. Скажите, что ARIA — крайняя мера: сначала используйте нативные элементы.",
+    "terms": [
+      {
+        "term": "Semantic element",
+        "type": "HTML element (HTML-элемент)",
+        "description": "Its name describes the meaning of the content. (Его название описывает смысл содержимого.)"
+      },
+      {
+        "term": "Screen reader",
+        "type": "Assistive tool (Вспомогательная технология)",
+        "description": "Reads page content aloud for blind users. (Зачитывает содержимое страницы вслух для незрячих пользователей.)"
+      },
+      {
+        "term": "SEO",
+        "type": "Optimization (Оптимизация)",
+        "description": "Helps search engines rank and understand the page. (Помогает поисковым системам понимать и ранжировать страницу.)"
+      }
+    ]
+  },
+  {
+    "category": "Frontend и React",
+    "subcategory": "HTML и CSS",
+    "question": "What is the CSS box model?",
+    "translation": "Что такое блочная модель CSS?",
+    "answer": "Every element is a rectangular box made of four layers from inside out: content, padding, border and margin. By default width and height set only the content area, so padding and border make the box bigger. With box-sizing: border-box, width includes content, padding and border, which makes layouts easier to calculate.",
+    "answer_translation": "Каждый элемент — это прямоугольный блок из четырёх слоёв изнутри наружу: content, padding, border и margin. По умолчанию width и height задают только область содержимого, поэтому padding и border увеличивают блок. При box-sizing: border-box ширина включает содержимое, padding и border, что упрощает расчёт макета.",
+    "example": "*, *::before, *::after {\n  box-sizing: border-box;\n}\n\n.card {\n  width: 300px;\n  padding: 20px;\n  border: 5px solid #333;\n  margin: 16px;\n}",
+    "explanation_en": "With border-box the card is exactly 300px wide including padding and border, so the content is 250px. With content-box, the visible width would be 350px. Margin is always outside and is not counted in the width.",
+    "explanation_ru": "При border-box карточка имеет ширину ровно 300px вместе с padding и border, поэтому содержимое занимает 250px. При content-box видимая ширина была бы 350px. Margin всегда снаружи и в ширину не входит.",
+    "tips_en": "Vertical margins of neighboring blocks can collapse into one, which is a frequent question. Margin does not collapse in flex and grid containers.",
+    "tips_ru": "Вертикальные отступы соседних блоков могут схлопываться в один — это частый вопрос. В flex- и grid-контейнерах margin не схлопывается.",
+    "terms": [
+      {
+        "term": "Box model",
+        "type": "CSS concept (Понятие CSS)",
+        "description": "Describes content, padding, border and margin of an element. (Описывает content, padding, border и margin элемента.)"
+      },
+      {
+        "term": "box-sizing",
+        "type": "CSS property (Свойство CSS)",
+        "description": "Defines what width and height include. (Определяет, что входит в width и height.)"
+      },
+      {
+        "term": "Margin collapse",
+        "type": "CSS behavior (Поведение CSS)",
+        "description": "Adjacent vertical margins merge into the larger one. (Соседние вертикальные отступы объединяются в больший.)"
+      }
+    ]
+  },
+  {
+    "category": "Frontend и React",
+    "subcategory": "HTML и CSS",
+    "question": "How does Flexbox work and which properties are the most important?",
+    "translation": "Как работает Flexbox и какие свойства самые важные?",
+    "answer": "Flexbox is a one-dimensional layout model that arranges items in a row or a column. You set display: flex on the container. flex-direction chooses the main axis, justify-content aligns items along it, align-items aligns them along the cross axis, and gap sets the spacing. Items can grow or shrink with flex-grow and flex-shrink.",
+    "answer_translation": "Flexbox — это одномерная модель раскладки, которая выстраивает элементы в строку или столбец. Контейнеру задаётся display: flex. flex-direction выбирает главную ось, justify-content выравнивает элементы вдоль неё, align-items — вдоль поперечной оси, а gap задаёт расстояние. Элементы могут растягиваться и сжиматься через flex-grow и flex-shrink.",
+    "example": ".toolbar {\n  display: flex;\n  flex-direction: row;\n  justify-content: space-between;\n  align-items: center;\n  gap: 12px;\n}\n\n.toolbar .search {\n  flex: 1;\n}",
+    "explanation_en": "The toolbar puts its children in a row and spreads them to the edges, with vertical centering. The search item has flex: 1, so it takes all the free space left by the other items.",
+    "explanation_ru": "Панель выстраивает потомков в строку и распределяет их по краям с вертикальным центрированием. У элемента search задано flex: 1, поэтому он занимает всё свободное место, оставшееся после других элементов.",
+    "tips_en": "Remember that justify-content and align-items swap their directions when flex-direction is column. For one-dimensional layouts use flex, for two-dimensional ones use grid.",
+    "tips_ru": "Помните, что при flex-direction: column justify-content и align-items меняются направлениями. Для одномерных раскладок используйте flex, для двумерных — grid.",
+    "terms": [
+      {
+        "term": "Main axis",
+        "type": "Flexbox concept (Понятие Flexbox)",
+        "description": "The direction in which items are placed. (Направление, в котором размещаются элементы.)"
+      },
+      {
+        "term": "justify-content",
+        "type": "CSS property (Свойство CSS)",
+        "description": "Aligns items along the main axis. (Выравнивает элементы вдоль главной оси.)"
+      },
+      {
+        "term": "align-items",
+        "type": "CSS property (Свойство CSS)",
+        "description": "Aligns items along the cross axis. (Выравнивает элементы вдоль поперечной оси.)"
+      }
+    ]
+  },
+  {
+    "category": "Frontend и React",
+    "subcategory": "HTML и CSS",
+    "question": "What is CSS Grid and how is it different from Flexbox?",
+    "translation": "Что такое CSS Grid и чем он отличается от Flexbox?",
+    "answer": "CSS Grid is a two-dimensional layout system that controls rows and columns at the same time. You define tracks with grid-template-columns and grid-template-rows, and items are placed into cells. Flexbox works in one direction and adapts to content, while Grid is better for page layouts and card galleries that must align in both directions.",
+    "answer_translation": "CSS Grid — это двумерная система раскладки, которая управляет строками и столбцами одновременно. Дорожки задаются через grid-template-columns и grid-template-rows, а элементы размещаются в ячейках. Flexbox работает в одном направлении и подстраивается под содержимое, а Grid лучше подходит для макетов страниц и галерей карточек, которые должны выравниваться в обоих направлениях.",
+    "example": ".gallery {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));\n  gap: 16px;\n}",
+    "explanation_en": "The repeat function with auto-fit and minmax creates as many columns of at least 200px as fit in the container. The columns share the free space equally. The gallery becomes responsive without any media query.",
+    "explanation_ru": "Функция repeat с auto-fit и minmax создаёт столько столбцов шириной не менее 200px, сколько помещается в контейнер. Столбцы поровну делят свободное место. Галерея становится адаптивной без единого медиазапроса.",
+    "tips_en": "The fr unit means a share of free space. Say that Grid and Flexbox are often combined: Grid for the page frame and Flexbox for components inside it.",
+    "tips_ru": "Единица fr означает долю свободного места. Скажите, что Grid и Flexbox часто сочетают: Grid для каркаса страницы, а Flexbox для компонентов внутри.",
+    "terms": [
+      {
+        "term": "CSS Grid",
+        "type": "Layout system (Система раскладки)",
+        "description": "Places items in rows and columns. (Размещает элементы по строкам и столбцам.)"
+      },
+      {
+        "term": "fr",
+        "type": "Grid unit (Единица Grid)",
+        "description": "A fraction of the available free space. (Доля доступного свободного места.)"
+      },
+      {
+        "term": "minmax()",
+        "type": "CSS function (Функция CSS)",
+        "description": "Sets the minimum and maximum size of a track. (Задаёт минимальный и максимальный размер дорожки.)"
+      }
+    ]
+  },
+  {
+    "category": "Frontend и React",
+    "subcategory": "HTML и CSS",
+    "question": "How does CSS specificity work and how do media queries make a design responsive?",
+    "translation": "Как работает специфичность CSS и как медиазапросы делают дизайн адаптивным?",
+    "answer": "Specificity decides which rule wins when several match: inline styles beat IDs, IDs beat classes, attributes and pseudo-classes, and those beat element selectors. Equal specificity is resolved by the last rule. Media queries apply styles only under conditions such as a minimum viewport width, which is the base of responsive design, usually written mobile-first.",
+    "answer_translation": "Специфичность определяет, какое правило победит при совпадении нескольких: инлайн-стили сильнее ID, ID сильнее классов, атрибутов и псевдоклассов, а они сильнее селекторов элементов. При равной специфичности побеждает последнее правило. Медиазапросы применяют стили только при условиях, например минимальной ширине окна, — это основа адаптивного дизайна, который обычно пишут по принципу mobile-first.",
+    "example": ".btn { color: black; }          /* 0,1,0 */\nbutton.btn { color: blue; }     /* 0,1,1 wins */\n#save { color: red; }           /* 1,0,0 wins over both */\n\n.menu { flex-direction: column; }\n\n@media (min-width: 768px) {\n  .menu { flex-direction: row; }\n}",
+    "explanation_en": "Specificity is counted as IDs, classes, then elements. The ID selector wins over the class selectors even if it comes earlier. The menu is a column on small screens and becomes a row from 768px up.",
+    "explanation_ru": "Специфичность считается как ID, классы, затем элементы. Селектор по ID побеждает селекторы классов, даже если стоит раньше. Меню на маленьких экранах идёт столбцом, а от 768px и шире становится строкой.",
+    "tips_en": "Avoid !important and long selector chains, because they make styles hard to override. In React, CSS Modules reduce conflicts by generating unique class names.",
+    "tips_ru": "Избегайте !important и длинных цепочек селекторов, так как они усложняют переопределение стилей. В React CSS Modules снижают конфликты, генерируя уникальные имена классов.",
+    "terms": [
+      {
+        "term": "Specificity",
+        "type": "CSS rule (Правило CSS)",
+        "description": "Weights selectors to decide which style applies. (Взвешивает селекторы, чтобы решить, какой стиль применится.)"
+      },
+      {
+        "term": "Media query",
+        "type": "CSS feature (Возможность CSS)",
+        "description": "Applies styles only when a condition is true. (Применяет стили только при выполнении условия.)"
+      },
+      {
+        "term": "Mobile-first",
+        "type": "Approach (Подход)",
+        "description": "Base styles are for small screens, wider ones are added. (Базовые стили для малых экранов, для широких стили добавляются.)"
+      }
+    ]
+  },
+  {
+    "category": "Frontend и React",
+    "subcategory": "JavaScript для фронтенда",
+    "question": "What is a closure in JavaScript and why does it matter in React?",
+    "translation": "Что такое замыкание в JavaScript и почему оно важно в React?",
+    "answer": "A closure is a function that remembers variables from the scope where it was created, even after that scope has finished. In React every render creates new functions that capture the props and state of that render. This is why event handlers and effects see the values of their own render, which can cause stale values if dependencies are missing.",
+    "answer_translation": "Замыкание — это функция, которая помнит переменные из области видимости, где была создана, даже после её завершения. В React каждый рендер создаёт новые функции, захватывающие props и состояние именно этого рендера. Поэтому обработчики событий и эффекты видят значения своего рендера, что может приводить к устаревшим значениям при пропущенных зависимостях.",
+    "example": "function makeCounter() {\n  let count = 0;\n  return () => ++count;\n}\n\nconst next = makeCounter();\nconsole.log(next(), next(), next()); // 1 2 3\n\n// React: stale closure\nuseEffect(() => {\n  const id = setInterval(() => console.log(count), 1000);\n  return () => clearInterval(id);\n}, []); // always logs the first count",
+    "explanation_en": "The returned function keeps access to count even after makeCounter returned, so each call increases the same variable. In the React part the interval callback captured count from the first render, and the empty array never refreshes it.",
+    "explanation_ru": "Возвращённая функция сохраняет доступ к count, даже когда makeCounter уже завершилась, поэтому каждый вызов увеличивает одну и ту же переменную. В части с React колбэк интервала захватил count из первого рендера, а пустой массив никогда его не обновляет.",
+    "tips_en": "Stale closure is a favorite interview topic. Fix it by adding the value to the dependencies, using the updater form of setState, or storing the latest value in a ref.",
+    "tips_ru": "Устаревшее замыкание — любимая тема собеседований. Исправляется добавлением значения в зависимости, формой обновления сеттера или хранением последнего значения в рефе.",
+    "terms": [
+      {
+        "term": "Closure",
+        "type": "JavaScript concept (Понятие JavaScript)",
+        "description": "A function with access to its outer scope variables. (Функция с доступом к переменным внешней области видимости.)"
+      },
+      {
+        "term": "Scope",
+        "type": "JavaScript concept (Понятие JavaScript)",
+        "description": "The area where a variable is available. (Область, где доступна переменная.)"
+      },
+      {
+        "term": "Stale closure",
+        "type": "Bug (Ошибка)",
+        "description": "A callback keeps an outdated value from an old render. (Колбэк хранит устаревшее значение из старого рендера.)"
+      }
+    ]
+  },
+  {
+    "category": "Frontend и React",
+    "subcategory": "JavaScript для фронтенда",
+    "question": "How does the event loop work in JavaScript?",
+    "translation": "Как работает цикл событий (event loop) в JavaScript?",
+    "answer": "JavaScript runs on a single thread with a call stack. Asynchronous operations like timers and network requests are handled by the browser, and their callbacks wait in queues. When the stack is empty, the event loop first runs all microtasks, such as promise callbacks, and then takes one macrotask, such as a setTimeout callback.",
+    "answer_translation": "JavaScript выполняется в одном потоке с стеком вызовов. Асинхронные операции, такие как таймеры и сетевые запросы, обрабатывает браузер, а их колбэки ждут в очередях. Когда стек пуст, цикл событий сначала выполняет все микрозадачи, например колбэки промисов, а затем берёт одну макрозадачу, например колбэк setTimeout.",
+    "example": "console.log(\"1 start\");\n\nsetTimeout(() => console.log(\"4 timeout\"), 0);\n\nPromise.resolve().then(() => console.log(\"3 promise\"));\n\nconsole.log(\"2 end\");",
+    "explanation_en": "The synchronous lines run first, so start and end are printed. Then the microtask queue runs the promise callback, and only after that the timer callback from the macrotask queue. The output order is 1, 2, 3, 4.",
+    "explanation_ru": "Сначала выполняются синхронные строки, поэтому выводятся start и end. Затем очередь микрозадач запускает колбэк промиса, и только после этого — колбэк таймера из очереди макрозадач. Порядок вывода: 1, 2, 3, 4.",
+    "tips_en": "A heavy synchronous loop blocks the whole page, including rendering. setTimeout with 0 does not mean immediately, only after the current code and microtasks.",
+    "tips_ru": "Тяжёлый синхронный цикл блокирует всю страницу, включая отрисовку. setTimeout с 0 не означает немедленно, а лишь после текущего кода и микрозадач.",
+    "terms": [
+      {
+        "term": "Call stack",
+        "type": "Runtime structure (Структура среды выполнения)",
+        "description": "Holds the functions that are being executed. (Хранит выполняющиеся функции.)"
+      },
+      {
+        "term": "Microtask",
+        "type": "Task type (Тип задачи)",
+        "description": "High-priority task, for example a promise callback. (Задача с высоким приоритетом, например колбэк промиса.)"
+      },
+      {
+        "term": "Macrotask",
+        "type": "Task type (Тип задачи)",
+        "description": "Task from timers or events, run one per loop turn. (Задача от таймеров или событий, выполняется по одной за оборот цикла.)"
+      }
+    ]
+  },
+  {
+    "category": "Frontend и React",
+    "subcategory": "JavaScript для фронтенда",
+    "question": "What are Promises and async/await?",
+    "translation": "Что такое Promise и async/await?",
+    "answer": "A Promise is an object that represents a result of an asynchronous operation and has one of three states: pending, fulfilled or rejected. You handle it with then and catch. The async/await syntax is a cleaner way to use promises: await pauses the async function until the promise settles, and errors are caught with try/catch.",
+    "answer_translation": "Promise — это объект, представляющий результат асинхронной операции, который находится в одном из трёх состояний: pending, fulfilled или rejected. Его обрабатывают через then и catch. Синтаксис async/await — более удобный способ работы с промисами: await приостанавливает async-функцию, пока промис не завершится, а ошибки ловятся через try/catch.",
+    "example": "async function loadDashboard() {\n  try {\n    const [user, orders] = await Promise.all([\n      fetch(\"/api/user\").then((r) => r.json()),\n      fetch(\"/api/orders\").then((r) => r.json()),\n    ]);\n    return { user, orders };\n  } catch (error) {\n    console.error(\"Load failed\", error);\n  }\n}",
+    "explanation_en": "Promise.all starts both requests at the same time and waits for both, which is faster than awaiting them one after another. If any request fails, the control goes to catch. The function itself returns a promise.",
+    "explanation_ru": "Promise.all запускает оба запроса одновременно и ждёт оба, что быстрее, чем ожидать их по очереди. Если какой-либо запрос завершается ошибкой, управление переходит в catch. Сама функция возвращает промис.",
+    "tips_en": "await inside a loop runs requests sequentially, so use Promise.all for independent ones. Also know Promise.allSettled and Promise.race.",
+    "tips_ru": "await внутри цикла выполняет запросы последовательно, поэтому для независимых используйте Promise.all. Также знайте Promise.allSettled и Promise.race.",
+    "terms": [
+      {
+        "term": "Promise",
+        "type": "Async object (Асинхронный объект)",
+        "description": "Represents a future result or error. (Представляет будущий результат или ошибку.)"
+      },
+      {
+        "term": "async/await",
+        "type": "Syntax (Синтаксис)",
+        "description": "Writes asynchronous code in a sequential style. (Позволяет писать асинхронный код в последовательном стиле.)"
+      },
+      {
+        "term": "Promise.all",
+        "type": "Static method (Статический метод)",
+        "description": "Waits for all promises or fails on the first error. (Ждёт все промисы или завершается ошибкой на первой неудаче.)"
+      }
+    ]
+  },
+  {
+    "category": "Frontend и React",
+    "subcategory": "JavaScript для фронтенда",
+    "question": "What is event delegation and event bubbling?",
+    "translation": "Что такое делегирование событий и всплытие событий?",
+    "answer": "Bubbling means that an event fired on an element then travels up through its ancestors. Event delegation uses this: instead of adding a listener to every child, you add one to a parent and use event.target to find which child was clicked. It saves memory and works for elements added later. React itself uses delegation on the root.",
+    "answer_translation": "Всплытие означает, что событие, возникшее на элементе, затем поднимается по его предкам. Делегирование использует это: вместо слушателя на каждом потомке вешается один слушатель на родителя, а event.target показывает, по какому потомку кликнули. Это экономит память и работает для элементов, добавленных позже. Сам React использует делегирование на корне.",
+    "example": "const list = document.querySelector(\"#todo-list\");\n\nlist.addEventListener(\"click\", (event) => {\n  const item = event.target.closest(\"li\");\n  if (!item || !list.contains(item)) return;\n  item.classList.toggle(\"done\");\n});",
+    "explanation_en": "Only the ul has a listener. A click on any li bubbles up to it, and closest finds the list item even if the click hit a nested element. New items work without extra code.",
+    "explanation_ru": "Слушатель есть только у ul. Клик по любому li всплывает до него, а closest находит элемент списка, даже если клик пришёлся на вложенный элемент. Новые элементы работают без дополнительного кода.",
+    "tips_en": "event.target is the element that was clicked, and event.currentTarget is the element with the listener. Do not confuse them. stopPropagation stops bubbling, but use it rarely.",
+    "tips_ru": "event.target — элемент, по которому кликнули, а event.currentTarget — элемент со слушателем. Не путайте их. stopPropagation останавливает всплытие, но применять его нужно редко.",
+    "terms": [
+      {
+        "term": "Bubbling",
+        "type": "Event phase (Фаза события)",
+        "description": "The event moves from the target up to the root. (Событие движется от цели вверх к корню.)"
+      },
+      {
+        "term": "Delegation",
+        "type": "Pattern (Паттерн)",
+        "description": "One parent listener handles events of many children. (Один слушатель на родителе обрабатывает события многих потомков.)"
+      },
+      {
+        "term": "event.target",
+        "type": "Event property (Свойство события)",
+        "description": "The element where the event started. (Элемент, на котором началось событие.)"
+      }
+    ]
+  },
+  {
+    "category": "Frontend и React",
+    "subcategory": "JavaScript для фронтенда",
+    "question": "Which ES6+ features are most used in React code?",
+    "translation": "Какие возможности ES6+ чаще всего используются в React-коде?",
+    "answer": "React code relies heavily on modern JavaScript: arrow functions, const and let, destructuring of props and arrays, the spread operator for copying objects and arrays immutably, template literals, optional chaining and nullish coalescing, and ES modules with import and export. Array methods like map, filter and reduce are used to transform data for rendering.",
+    "answer_translation": "React-код активно опирается на современный JavaScript: стрелочные функции, const и let, деструктуризацию props и массивов, оператор spread для иммутабельного копирования объектов и массивов, шаблонные строки, опциональную цепочку и оператор нулевого слияния, а также ES-модули с import и export. Методы массивов map, filter и reduce используются для преобразования данных перед отрисовкой.",
+    "example": "const user = { name: \"Anna\", address: { city: \"Astana\" }, tags: [\"a\", \"b\"] };\n\nconst { name, address: { city } } = user;\nconst [firstTag, ...otherTags] = user.tags;\n\nconst updated = { ...user, name: \"Olga\" };\nconst country = user.address?.country ?? \"Unknown\";\n\nconsole.log(`${name} from ${city}`, firstTag, otherTags, updated.name, country);",
+    "explanation_en": "Destructuring extracts name and city, and the rest syntax collects the remaining tags. Spread makes a copy of the user with a changed name, leaving the original intact. The optional chaining with ?? gives the default when the value is missing.",
+    "explanation_ru": "Деструктуризация извлекает name и city, а rest-синтаксис собирает оставшиеся теги. Spread создаёт копию пользователя с изменённым именем, не затрагивая оригинал. Опциональная цепочка вместе с ?? даёт значение по умолчанию, если данных нет.",
+    "tips_en": "?? replaces only null and undefined, while || also replaces 0 and an empty string. Spread makes a shallow copy, so nested objects still share references.",
+    "tips_ru": "?? заменяет только null и undefined, а || заменяет также 0 и пустую строку. Spread делает поверхностную копию, поэтому вложенные объекты по-прежнему разделяют ссылки.",
+    "terms": [
+      {
+        "term": "Destructuring",
+        "type": "Syntax (Синтаксис)",
+        "description": "Unpacks values from objects or arrays into variables. (Распаковывает значения из объектов или массивов в переменные.)"
+      },
+      {
+        "term": "Spread operator",
+        "type": "Syntax (Синтаксис)",
+        "description": "Expands an object or array into a new one. (Разворачивает объект или массив в новый.)"
+      },
+      {
+        "term": "Optional chaining",
+        "type": "Operator (Оператор)",
+        "description": "Stops safely when a value is null or undefined. (Безопасно останавливается, если значение null или undefined.)"
+      }
+    ]
+  },
+  {
+    "category": "Frontend и React",
+    "subcategory": "Тестирование, сборка и доступность",
+    "question": "How do you test React components with Jest and React Testing Library?",
+    "translation": "Как тестировать React-компоненты с помощью Jest и React Testing Library?",
+    "answer": "Jest is the test runner and assertion library, and React Testing Library renders components and queries them the way a user sees them: by role, label or text. The idea is to test behavior, not implementation details. You render the component, interact with it using userEvent and check what appears on the screen.",
+    "answer_translation": "Jest — это раннер тестов и библиотека проверок, а React Testing Library отображает компоненты и ищет элементы так, как их видит пользователь: по роли, подписи или тексту. Идея в том, чтобы тестировать поведение, а не детали реализации. Вы рендерите компонент, взаимодействуете с ним через userEvent и проверяете, что появилось на экране.",
+    "example": "import { render, screen } from \"@testing-library/react\";\nimport userEvent from \"@testing-library/user-event\";\nimport Counter from \"./Counter\";\n\ntest(\"increments the counter on click\", async () => {\n  render(<Counter />);\n\n  await userEvent.click(screen.getByRole(\"button\", { name: /clicked 0/i }));\n\n  expect(screen.getByRole(\"button\")).toHaveTextContent(\"Clicked 1\");\n});",
+    "explanation_en": "The test renders the component, finds the button by its accessible role and name, clicks it as a user would and checks the new text. It does not look at state or internal variables, so refactoring will not break it.",
+    "explanation_ru": "Тест рендерит компонент, находит кнопку по доступной роли и имени, кликает по ней как пользователь и проверяет новый текст. Он не смотрит на состояние и внутренние переменные, поэтому рефакторинг его не сломает.",
+    "tips_en": "Prefer getByRole and getByLabelText over test ids. Use findBy queries for async content and mock network requests with a tool such as MSW.",
+    "tips_ru": "Предпочитайте getByRole и getByLabelText вместо test id. Для асинхронного содержимого используйте запросы findBy, а сетевые запросы подменяйте инструментом вроде MSW.",
+    "terms": [
+      {
+        "term": "Jest",
+        "type": "Test runner (Раннер тестов)",
+        "description": "Runs tests and provides expect assertions. (Запускает тесты и предоставляет проверки expect.)"
+      },
+      {
+        "term": "React Testing Library",
+        "type": "Testing library (Библиотека тестирования)",
+        "description": "Tests components through user-visible behavior. (Тестирует компоненты через видимое пользователю поведение.)"
+      },
+      {
+        "term": "getByRole",
+        "type": "Query (Запрос)",
+        "description": "Finds an element by its accessible role. (Находит элемент по его доступной роли.)"
+      }
+    ]
+  },
+  {
+    "category": "Frontend и React",
+    "subcategory": "Тестирование, сборка и доступность",
+    "question": "What do bundlers like Vite and Webpack do?",
+    "translation": "Что делают сборщики, такие как Vite и Webpack?",
+    "answer": "A bundler takes your source files and their dependencies, transforms them (JSX, TypeScript, CSS) and produces optimized files for the browser. It performs minification, tree shaking and code splitting. Webpack bundles everything before serving, while Vite serves source files as native ES modules in development and uses Rollup for the production build, so it starts much faster.",
+    "answer_translation": "Сборщик берёт исходные файлы и их зависимости, преобразует их (JSX, TypeScript, CSS) и создаёт оптимизированные файлы для браузера. Он выполняет минификацию, tree shaking и разделение кода. Webpack собирает всё перед запуском, а Vite в разработке отдаёт исходники как нативные ES-модули и использует Rollup для продакшн-сборки, поэтому стартует намного быстрее.",
+    "example": "// vite.config.js\nimport { defineConfig } from \"vite\";\nimport react from \"@vitejs/plugin-react\";\n\nexport default defineConfig({\n  plugins: [react()],\n  server: { port: 3000 },\n  build: { sourcemap: true },\n});\n\n// package.json scripts: \"dev\": \"vite\", \"build\": \"vite build\"",
+    "explanation_en": "The config enables the React plugin, sets the dev server port and asks for source maps in the build. The dev command starts a fast server with hot module replacement, and the build command creates the optimized production files.",
+    "explanation_ru": "Конфигурация подключает плагин React, задаёт порт сервера разработки и включает source maps в сборке. Команда dev запускает быстрый сервер с горячей заменой модулей, а команда build создаёт оптимизированные файлы для продакшна.",
+    "tips_en": "Create React App is no longer recommended, and Vite or a framework like Next.js is the common choice. Explain tree shaking as removing unused exports from the final bundle.",
+    "tips_ru": "Create React App больше не рекомендуется, обычный выбор — Vite или фреймворк вроде Next.js. Объясняйте tree shaking как удаление неиспользуемых экспортов из итогового бандла.",
+    "terms": [
+      {
+        "term": "Bundler",
+        "type": "Build tool (Инструмент сборки)",
+        "description": "Combines modules into optimized browser files. (Объединяет модули в оптимизированные файлы для браузера.)"
+      },
+      {
+        "term": "Tree shaking",
+        "type": "Optimization (Оптимизация)",
+        "description": "Removes code that is never used. (Удаляет код, который никогда не используется.)"
+      },
+      {
+        "term": "HMR",
+        "type": "Dev feature (Возможность разработки)",
+        "description": "Updates modules in the browser without a full reload. (Обновляет модули в браузере без полной перезагрузки.)"
+      }
+    ]
+  },
+  {
+    "category": "Frontend и React",
+    "subcategory": "Тестирование, сборка и доступность",
+    "question": "What is web accessibility (a11y) and how do you support it in React?",
+    "translation": "Что такое веб-доступность (a11y) и как её обеспечивать в React?",
+    "answer": "Accessibility means that people with disabilities can use your site with a keyboard, a screen reader or other assistive tools. In React you use semantic elements, connect labels to inputs with htmlFor, give images meaningful alt text, manage focus after route changes and dialogs, keep enough color contrast and add ARIA attributes only when native elements are not enough.",
+    "answer_translation": "Доступность означает, что люди с ограничениями могут пользоваться сайтом с помощью клавиатуры, скринридера или других вспомогательных средств. В React используют семантические элементы, связывают подписи с полями через htmlFor, задают изображениям осмысленный alt, управляют фокусом после смены маршрута и в диалогах, обеспечивают достаточный контраст цветов и добавляют ARIA-атрибуты только когда нативных элементов недостаточно.",
+    "example": "function SearchForm({ error }) {\n  return (\n    <form role=\"search\">\n      <label htmlFor=\"q\">Search</label>\n      <input id=\"q\" aria-invalid={Boolean(error)} aria-describedby=\"q-err\" />\n      {error && <p id=\"q-err\" role=\"alert\">{error}</p>}\n      <button type=\"submit\">Find</button>\n    </form>\n  );\n}",
+    "explanation_en": "The label is tied to the input by htmlFor and id, so a screen reader announces it. aria-invalid and aria-describedby connect the field with its error, and role alert makes the message announced at once.",
+    "explanation_ru": "Подпись связана с полем через htmlFor и id, поэтому скринридер её озвучивает. aria-invalid и aria-describedby связывают поле с ошибкой, а role alert заставляет озвучить сообщение сразу.",
+    "tips_en": "Check that the whole page works with the keyboard only, using Tab and Enter. Useful tools are the eslint-plugin-jsx-a11y, Lighthouse and the axe extension.",
+    "tips_ru": "Проверьте, что вся страница работает только с клавиатуры через Tab и Enter. Полезные инструменты: eslint-plugin-jsx-a11y, Lighthouse и расширение axe.",
+    "terms": [
+      {
+        "term": "a11y",
+        "type": "Abbreviation (Сокращение)",
+        "description": "Short form of accessibility: a, 11 letters, y. (Краткая форма слова accessibility: a, 11 букв, y.)"
+      },
+      {
+        "term": "ARIA",
+        "type": "Attribute set (Набор атрибутов)",
+        "description": "Adds accessibility information to elements. (Добавляет информацию о доступности элементам.)"
+      },
+      {
+        "term": "Focus management",
+        "type": "Technique (Приём)",
+        "description": "Moves keyboard focus to the right element. (Перемещает фокус клавиатуры на нужный элемент.)"
+      }
+    ]
+  }
+]

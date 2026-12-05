@@ -1,0 +1,1067 @@
+[
+  {
+    "category": "Git",
+    "subcategory": "Основы Git и система контроля версий",
+    "question": "What is Git and why does a developer need it?",
+    "translation": "Что такое Git и зачем он нужен разработчику?",
+    "answer": "Git is a distributed version control system that records snapshots of a project over time. Every developer has a full copy of the history locally, so you can commit, view history and create branches offline. Git lets a team work in parallel, review changes, find who changed a line and safely roll back to a working state.",
+    "answer_translation": "Git — это распределённая система контроля версий, которая сохраняет снимки проекта во времени. У каждого разработчика есть полная локальная копия истории, поэтому коммитить, смотреть историю и создавать ветки можно без сети. Git позволяет команде работать параллельно, проверять изменения, находить автора строки и безопасно возвращаться к рабочему состоянию.",
+    "example": "git init\ngit config user.name \"Anna\"\ngit config user.email \"anna@example.com\"\ngit status\ngit log --oneline\ngit blame app.py",
+    "explanation_en": "git init creates a repository in the current folder, and git config sets the author that will appear in commits. git status shows the current state, git log --oneline lists history in short form, and git blame shows who last changed each line of a file.",
+    "explanation_ru": "git init создаёт репозиторий в текущей папке, а git config задаёт автора, который будет указан в коммитах. git status показывает текущее состояние, git log --oneline выводит историю в краткой форме, а git blame показывает, кто последним менял каждую строку файла.",
+    "tips_en": "Stress that Git is distributed: there is no need for a central server to commit. Do not say Git stores file differences; it stores snapshots of the whole tree, with unchanged files reused.",
+    "tips_ru": "Подчеркните, что Git распределённый: для коммитов не нужен центральный сервер. Не говорите, что Git хранит различия файлов: он хранит снимки всего дерева, а неизменённые файлы переиспользуются.",
+    "terms": [
+      {
+        "term": "VCS",
+        "type": "Tool category (Категория инструментов)",
+        "description": "A system that tracks changes to files over time. (Система, отслеживающая изменения файлов во времени.)"
+      },
+      {
+        "term": "Distributed",
+        "type": "Architecture (Архитектура)",
+        "description": "Every clone contains the full repository history. (Каждый клон содержит полную историю репозитория.)"
+      },
+      {
+        "term": "Snapshot",
+        "type": "Git concept (Понятие Git)",
+        "description": "The saved state of all tracked files at a commit. (Сохранённое состояние всех отслеживаемых файлов в коммите.)"
+      }
+    ]
+  },
+  {
+    "category": "Git",
+    "subcategory": "Основы Git и система контроля версий",
+    "question": "What is the difference between Git, GitHub and other hosting platforms?",
+    "translation": "В чём разница между Git, GitHub и другими платформами для хранения репозиториев?",
+    "answer": "Git is the open-source tool that runs on your computer and manages history. GitHub, GitLab and Bitbucket are web services that host Git repositories and add collaboration features: pull requests or merge requests, issues, code review and CI/CD. You can use Git without any of them, and the same repository can be pushed to several hosts.",
+    "answer_translation": "Git — это инструмент с открытым исходным кодом, который работает на вашем компьютере и управляет историей. GitHub, GitLab и Bitbucket — веб-сервисы, которые хранят Git-репозитории и добавляют средства совместной работы: pull request или merge request, задачи, ревью кода и CI/CD. Git можно использовать без них, а один репозиторий можно отправлять на несколько хостингов.",
+    "example": "git remote add origin git@github.com:anna/shop.git\ngit remote add backup git@gitlab.com:anna/shop.git\ngit push origin main\ngit push backup main\ngit remote -v",
+    "explanation_en": "One local repository gets two remotes: origin on GitHub and backup on GitLab. The same commits are pushed to both, which shows that the history belongs to Git and the hosting is only a place to store and share it.",
+    "explanation_ru": "К одному локальному репозиторию подключены два удалённых: origin на GitHub и backup на GitLab. Одни и те же коммиты отправляются в оба, что показывает: история принадлежит Git, а хостинг — лишь место для хранения и обмена.",
+    "tips_en": "Pull requests, issues and Actions are platform features, not Git commands. Interviewers check that you do not mix them.",
+    "tips_ru": "Pull request, issues и Actions — это возможности платформы, а не команды Git. Интервьюеры проверяют, что вы их не путаете.",
+    "terms": [
+      {
+        "term": "GitHub",
+        "type": "Hosting platform (Платформа хостинга)",
+        "description": "A web service for Git repositories and teamwork. (Веб-сервис для Git-репозиториев и командной работы.)"
+      },
+      {
+        "term": "Pull request",
+        "type": "Platform feature (Возможность платформы)",
+        "description": "A request to review and merge a branch. (Запрос на проверку и слияние ветки.)"
+      },
+      {
+        "term": "Remote",
+        "type": "Git concept (Понятие Git)",
+        "description": "A named link to another copy of the repository. (Именованная ссылка на другую копию репозитория.)"
+      }
+    ]
+  },
+  {
+    "category": "Git",
+    "subcategory": "Репозиторий, коммиты и staging area",
+    "question": "What are the Working Directory, the Staging Area and the Git Repository?",
+    "translation": "Что такое Working Directory, Staging Area и Git Repository?",
+    "answer": "The working directory holds the files you edit. The staging area (index) is a preparation zone that lists exactly what will go into the next commit. The repository, stored in the .git folder, keeps the committed history. A change moves from the working directory to the index with git add, and to the repository with git commit.",
+    "answer_translation": "Рабочая директория содержит файлы, которые вы редактируете. Staging area (индекс) — область подготовки, в которой перечислено, что попадёт в следующий коммит. Репозиторий, хранящийся в папке .git, содержит историю коммитов. Изменение переходит из рабочей директории в индекс командой git add, а в репозиторий — командой git commit.",
+    "example": "echo \"v2\" >> notes.txt\ngit status -s          # \" M notes.txt\"  not staged\ngit add notes.txt\ngit status -s          # \"M  notes.txt\"  staged\ngit diff               # working dir vs index (empty now)\ngit diff --staged      # index vs last commit",
+    "explanation_en": "The first status shows the change only in the working directory. After git add the same file is staged. git diff compares the working directory with the index, while git diff --staged compares the index with the last commit.",
+    "explanation_ru": "Первый status показывает изменение только в рабочей директории. После git add тот же файл находится в индексе. git diff сравнивает рабочую директорию с индексом, а git diff --staged сравнивает индекс с последним коммитом.",
+    "tips_en": "Draw the three areas as a flow in your answer. Mention that the staging area lets you split unrelated edits into separate, clean commits.",
+    "tips_ru": "Нарисуйте три области как поток данных. Упомяните, что staging area позволяет разделить несвязанные правки на отдельные чистые коммиты.",
+    "terms": [
+      {
+        "term": "Working directory",
+        "type": "Git area (Область Git)",
+        "description": "Your files on disk that you edit. (Ваши файлы на диске, которые вы редактируете.)"
+      },
+      {
+        "term": "Staging area",
+        "type": "Git area (Область Git)",
+        "description": "Holds the changes selected for the next commit. (Хранит изменения, выбранные для следующего коммита.)"
+      },
+      {
+        "term": ".git",
+        "type": "Repository folder (Папка репозитория)",
+        "description": "Stores the objects and history of the project. (Хранит объекты и историю проекта.)"
+      }
+    ]
+  },
+  {
+    "category": "Git",
+    "subcategory": "Репозиторий, коммиты и staging area",
+    "question": "How does git add prepare changes for a commit?",
+    "translation": "Как git add подготавливает изменения к коммиту?",
+    "answer": "git add copies the current version of the chosen files into the staging area. You can add a file, a folder, or everything with git add -A. The patch mode git add -p lets you stage individual hunks of a file. If you stage something by mistake, git restore --staged removes it from the index without losing your edits.",
+    "answer_translation": "git add копирует текущую версию выбранных файлов в staging area. Можно добавить файл, папку или всё сразу через git add -A. Режим git add -p позволяет добавлять отдельные фрагменты файла. Если вы добавили что-то по ошибке, git restore --staged убирает это из индекса, не теряя ваших правок.",
+    "example": "git add -p src/cart.js          # choose hunks interactively\ngit add docs/                   # whole folder\ngit restore --staged docs/old.md   # unstage, keep the edit\ngit status",
+    "explanation_en": "The first command asks about every changed hunk, so only a related part of cart.js is staged. The second stages a folder. The third removes one file from the index while its changes stay in the working directory.",
+    "explanation_ru": "Первая команда спрашивает про каждый изменённый фрагмент, поэтому в индекс попадает только связанная часть cart.js. Вторая добавляет папку. Третья убирает один файл из индекса, а его изменения остаются в рабочей директории.",
+    "tips_en": "git add stages the content at the moment of the command: if you edit the file again, you must add it again. Avoid blind git add . when you have .env or build files.",
+    "tips_ru": "git add фиксирует содержимое на момент команды: если вы снова изменили файл, его нужно добавить ещё раз. Избегайте слепого git add ., если рядом лежат .env или файлы сборки.",
+    "terms": [
+      {
+        "term": "git add -p",
+        "type": "Git command option (Опция команды Git)",
+        "description": "Interactively stages selected parts of a file. (Интерактивно добавляет в индекс выбранные части файла.)"
+      },
+      {
+        "term": "Hunk",
+        "type": "Diff concept (Понятие diff)",
+        "description": "A contiguous block of changed lines. (Непрерывный блок изменённых строк.)"
+      },
+      {
+        "term": "git restore --staged",
+        "type": "Git command (Команда Git)",
+        "description": "Removes a file from the staging area. (Убирает файл из staging area.)"
+      }
+    ]
+  },
+  {
+    "category": "Git",
+    "subcategory": "Репозиторий, коммиты и staging area",
+    "question": "How do git commit and git log work?",
+    "translation": "Как работают git commit и git log?",
+    "answer": "git commit saves the staged changes as a new snapshot with an author, a time, a message and a link to its parent commit. Each commit has a unique SHA-1 hash. git log shows the history, and options like --oneline, --graph and --author make it readable. A good commit is small, focused and has a message that explains why the change was made.",
+    "answer_translation": "git commit сохраняет подготовленные изменения как новый снимок с автором, временем, сообщением и ссылкой на родительский коммит. У каждого коммита есть уникальный хеш SHA-1. git log показывает историю, а опции --oneline, --graph и --author делают её читаемой. Хороший коммит небольшой, целенаправленный и имеет сообщение, объясняющее, зачем сделано изменение.",
+    "example": "git commit -m \"Validate email on signup\"\ngit commit --amend --no-edit     # add staged files to the last commit\n\ngit log --oneline --graph --decorate -5\ngit log --author=\"Anna\" --since=\"2 weeks ago\" -- src/auth/\ngit show a1b2c3d",
+    "explanation_en": "The first commit saves staged work, and --amend rewrites only the last commit, so use it before pushing. git log with --graph and --decorate shows branches and tags, while the second log filters by author, date and path. git show prints one commit in detail.",
+    "explanation_ru": "Первый коммит сохраняет подготовленную работу, а --amend переписывает только последний коммит, поэтому использовать его нужно до push. git log с --graph и --decorate показывает ветки и теги, а второй log фильтрует по автору, дате и пути. git show подробно выводит один коммит.",
+    "tips_en": "Write messages in the imperative mood and explain the reason, not only the action. Be ready to say that amend changes the hash, so it is dangerous for already pushed commits.",
+    "tips_ru": "Пишите сообщения в повелительном наклонении и объясняйте причину, а не только действие. Будьте готовы сказать, что amend меняет хеш, поэтому опасен для уже отправленных коммитов.",
+    "terms": [
+      {
+        "term": "Commit",
+        "type": "Git object (Объект Git)",
+        "description": "A saved snapshot with metadata and a parent link. (Сохранённый снимок с метаданными и ссылкой на родителя.)"
+      },
+      {
+        "term": "SHA-1 hash",
+        "type": "Identifier (Идентификатор)",
+        "description": "A unique id calculated from commit contents. (Уникальный id, вычисляемый из содержимого коммита.)"
+      },
+      {
+        "term": "--amend",
+        "type": "Commit option (Опция коммита)",
+        "description": "Replaces the last commit with a new one. (Заменяет последний коммит новым.)"
+      }
+    ]
+  },
+  {
+    "category": "Git",
+    "subcategory": "Ветвление и объединение изменений",
+    "question": "What are branches in Git and how are they used in practice?",
+    "translation": "Что такое ветки в Git и как они применяются на практике?",
+    "answer": "A branch is a lightweight movable pointer to a commit, so creating one is instant and cheap. Teams use branches to isolate work: a feature branch for each task, a branch for a bug fix, and a stable main branch that is always deployable. HEAD points to the branch you are currently on, and new commits move that branch forward.",
+    "answer_translation": "Ветка — это лёгкий подвижный указатель на коммит, поэтому её создание мгновенно и дёшево. Команды используют ветки для изоляции работы: ветка функции на каждую задачу, ветка для исправления ошибки и стабильная main, которая всегда готова к выпуску. HEAD указывает на ветку, в которой вы находитесь, а новые коммиты двигают эту ветку вперёд.",
+    "example": "git switch -c feature/login     # create and switch\ngit commit -am \"Add login form\"\ngit branch -vv                  # local branches and upstreams\ngit branch -r                   # remote-tracking branches\ngit branch -d feature/login     # delete a merged branch",
+    "explanation_en": "git switch -c creates a branch and moves HEAD to it. git branch -vv lists local branches with their upstream, and -r lists remote-tracking ones such as origin/main. -d deletes a branch only if it is already merged.",
+    "explanation_ru": "git switch -c создаёт ветку и переключает на неё HEAD. git branch -vv показывает локальные ветки с их upstream, а -r — remote-tracking ветки вроде origin/main. -d удаляет ветку, только если она уже слита.",
+    "tips_en": "Distinguish local branches from remote-tracking branches: origin/main is your last known copy of the remote, not the remote itself. Know one branching strategy, for example GitHub Flow or Git Flow.",
+    "tips_ru": "Различайте локальные ветки и remote-tracking ветки: origin/main — это ваша последняя известная копия удалённой ветки, а не сама удалённая ветка. Знайте одну стратегию ветвления, например GitHub Flow или Git Flow.",
+    "terms": [
+      {
+        "term": "Branch",
+        "type": "Git reference (Ссылка Git)",
+        "description": "A movable pointer to a commit. (Подвижный указатель на коммит.)"
+      },
+      {
+        "term": "HEAD",
+        "type": "Git pointer (Указатель Git)",
+        "description": "Shows the commit or branch you are on now. (Показывает коммит или ветку, на которой вы сейчас находитесь.)"
+      },
+      {
+        "term": "Feature branch",
+        "type": "Workflow concept (Понятие рабочего процесса)",
+        "description": "A branch created for one task or feature. (Ветка, созданная для одной задачи или функции.)"
+      }
+    ]
+  },
+  {
+    "category": "Git",
+    "subcategory": "Ветвление и объединение изменений",
+    "question": "What is the difference between git merge and git rebase?",
+    "translation": "В чём разница между git merge и git rebase?",
+    "answer": "git merge joins two histories by creating a merge commit, or by moving the pointer forward when it is a fast-forward, and it keeps the original commits unchanged. git rebase takes your commits and replays them on top of another branch, which creates new commits and gives a linear history. Rebase rewrites history, so never rebase commits that others already use.",
+    "answer_translation": "git merge объединяет две истории, создавая merge-коммит или просто сдвигая указатель при fast-forward, и сохраняет исходные коммиты без изменений. git rebase берёт ваши коммиты и воспроизводит их поверх другой ветки, создавая новые коммиты и давая линейную историю. Rebase переписывает историю, поэтому нельзя делать rebase коммитов, которыми уже пользуются другие.",
+    "example": "# Merge: keeps history as it happened\ngit switch main\ngit merge feature/login\n\n# Rebase: put my commits on top of the latest main\ngit switch feature/login\ngit fetch origin\ngit rebase origin/main\ngit push --force-with-lease     # only if the branch was already pushed",
+    "explanation_en": "The merge variant brings the feature into main and may add a merge commit. The rebase variant updates the feature branch so it starts from the newest main. After rebasing a pushed branch, the hash values differ, so the push needs --force-with-lease, which refuses to overwrite work you have not seen.",
+    "explanation_ru": "Вариант с merge вносит функцию в main и может добавить merge-коммит. Вариант с rebase обновляет ветку функции, чтобы она начиналась от свежего main. После rebase уже отправленной ветки хеши меняются, поэтому для push нужен --force-with-lease, который не перезапишет чужую работу, которую вы не видели.",
+    "tips_en": "Give the golden rule: do not rebase shared or public branches. Many teams rebase their own feature branch and then merge it, or use squash merge to keep main tidy.",
+    "tips_ru": "Назовите золотое правило: не делайте rebase общих или публичных веток. Многие команды делают rebase своей ветки функции и затем merge либо используют squash merge, чтобы main оставался аккуратным.",
+    "terms": [
+      {
+        "term": "Merge commit",
+        "type": "Git object (Объект Git)",
+        "description": "A commit with two parents that joins histories. (Коммит с двумя родителями, объединяющий истории.)"
+      },
+      {
+        "term": "Fast-forward",
+        "type": "Merge type (Тип слияния)",
+        "description": "Moves the branch pointer without a new commit. (Сдвигает указатель ветки без нового коммита.)"
+      },
+      {
+        "term": "Rebase",
+        "type": "Git operation (Операция Git)",
+        "description": "Replays commits on top of a new base. (Воспроизводит коммиты поверх новой базы.)"
+      }
+    ]
+  },
+  {
+    "category": "Git",
+    "subcategory": "Ветвление и объединение изменений",
+    "question": "How do you resolve a merge conflict?",
+    "translation": "Как разрешить конфликт слияния (merge conflict)?",
+    "answer": "A conflict happens when both branches changed the same lines, so Git cannot choose automatically. Git stops, marks the file with conflict markers, and waits. You edit the file to the correct final content, remove the markers, stage the file and finish the operation with git commit, or git rebase --continue during a rebase. You can always cancel with --abort.",
+    "answer_translation": "Конфликт возникает, когда обе ветки изменили одни и те же строки и Git не может выбрать автоматически. Git останавливается, отмечает файл маркерами конфликта и ждёт. Вы редактируете файл до правильного итогового вида, удаляете маркеры, добавляете файл в индекс и завершаете операцию через git commit, а при rebase — через git rebase --continue. Отменить всё можно командой --abort.",
+    "example": "git merge feature/login\n# CONFLICT (content): Merge conflict in config.yml\n\ngit status                      # see \"both modified\"\n# config.yml now contains:\n# <<<<<<< HEAD\n# port: 8080\n# =======\n# port: 3000\n# >>>>>>> feature/login\n\n# edit the file, keep the right value, delete the markers\ngit add config.yml\ngit commit                      # finish the merge\n# or cancel: git merge --abort",
+    "explanation_en": "The part above ======= is your current branch (HEAD), and the part below is the incoming branch. After choosing the final value and removing all three marker lines, git add tells Git the conflict is solved. git merge --abort returns everything to the state before the merge.",
+    "explanation_ru": "Часть выше ======= относится к текущей ветке (HEAD), а часть ниже — к вливаемой ветке. После выбора итогового значения и удаления всех трёх строк с маркерами git add сообщает Git, что конфликт решён. git merge --abort возвращает всё в состояние до слияния.",
+    "tips_en": "Do not just accept one side: talk to the author if the intent is unclear, and run the tests after resolving. Mention git mergetool and the IDE merge editor, and that frequent small merges reduce conflicts.",
+    "tips_ru": "Не принимайте одну сторону вслепую: если замысел неясен, поговорите с автором, а после разрешения запустите тесты. Упомяните git mergetool и редактор слияния в IDE, а также что частые небольшие слияния уменьшают число конфликтов.",
+    "terms": [
+      {
+        "term": "Merge conflict",
+        "type": "Git situation (Ситуация Git)",
+        "description": "Both branches changed the same lines. (Обе ветки изменили одни и те же строки.)"
+      },
+      {
+        "term": "Conflict markers",
+        "type": "File markup (Разметка файла)",
+        "description": "The <<<<<<<, ======= and >>>>>>> lines added by Git. (Строки <<<<<<<, ======= и >>>>>>>, добавленные Git.)"
+      },
+      {
+        "term": "git merge --abort",
+        "type": "Git command (Команда Git)",
+        "description": "Cancels a merge and restores the previous state. (Отменяет слияние и восстанавливает прежнее состояние.)"
+      }
+    ]
+  },
+  {
+    "category": "Git",
+    "subcategory": "Удалённые репозитории",
+    "question": "What is the difference between git fetch and git pull?",
+    "translation": "В чём разница между git fetch и git pull?",
+    "answer": "git fetch downloads new commits and updates remote-tracking branches such as origin/main, but it does not touch your local branches or files, so it is always safe. git pull is git fetch followed by an integration step, a merge by default or a rebase with --rebase. Use fetch when you want to look at changes before combining them.",
+    "answer_translation": "git fetch скачивает новые коммиты и обновляет remote-tracking ветки, такие как origin/main, но не трогает ваши локальные ветки и файлы, поэтому всегда безопасен. git pull — это git fetch с последующим шагом интеграции: по умолчанию merge или rebase при --rebase. Используйте fetch, когда хотите посмотреть изменения до их объединения.",
+    "example": "git fetch origin\ngit log --oneline main..origin/main     # what is new on the remote\ngit diff main origin/main --stat\ngit merge origin/main                   # integrate when ready\n\n# equivalent in one step:\ngit pull --rebase origin main",
+    "explanation_en": "After fetch, nothing in your working branch has changed yet. The log and diff commands show what is new on the remote branch. Then you decide to merge, or use pull --rebase to fetch and rebase in a single command.",
+    "explanation_ru": "После fetch в вашей рабочей ветке ещё ничего не изменилось. Команды log и diff показывают, что нового в удалённой ветке. Затем вы решаете, делать ли merge, или использовать pull --rebase, чтобы выполнить fetch и rebase одной командой.",
+    "tips_en": "Say it clearly: pull = fetch + merge (or rebase). Mention git config pull.rebase true if the team prefers a linear history.",
+    "tips_ru": "Скажите чётко: pull = fetch + merge (или rebase). Упомяните git config pull.rebase true, если команда предпочитает линейную историю.",
+    "terms": [
+      {
+        "term": "git fetch",
+        "type": "Git command (Команда Git)",
+        "description": "Downloads remote changes without merging them. (Скачивает удалённые изменения без их слияния.)"
+      },
+      {
+        "term": "git pull",
+        "type": "Git command (Команда Git)",
+        "description": "Fetches and then integrates remote changes. (Скачивает и затем интегрирует удалённые изменения.)"
+      },
+      {
+        "term": "origin/main",
+        "type": "Remote-tracking branch (Remote-tracking ветка)",
+        "description": "Your local record of the remote main branch. (Ваша локальная запись об удалённой ветке main.)"
+      }
+    ]
+  },
+  {
+    "category": "Git",
+    "subcategory": "Удалённые репозитории",
+    "question": "How do git push, remotes and upstream branches work?",
+    "translation": "Как работают git push, remote и upstream-ветки?",
+    "answer": "A remote is a named URL of another repository, usually called origin. git push sends your local commits to a branch on the remote. An upstream branch is the remote branch that a local branch is linked to; once it is set, plain git push and git pull know where to go, and git status shows how far ahead or behind you are.",
+    "answer_translation": "Remote — это именованный URL другого репозитория, обычно с именем origin. git push отправляет ваши локальные коммиты в ветку на удалённом репозитории. Upstream-ветка — это удалённая ветка, с которой связана локальная; после её настройки простые git push и git pull знают, куда обращаться, а git status показывает, насколько вы впереди или позади.",
+    "example": "git remote -v\ngit push -u origin feature/login        # first push, sets upstream\ngit status -sb                          # ## feature/login...origin/feature/login [ahead 1]\ngit push origin --delete feature/login  # delete the remote branch\ngit push --force-with-lease             # safer than --force after a rebase",
+    "explanation_en": "The -u flag links the local branch with origin/feature/login, so later pushes need no arguments. status -sb shows the ahead or behind counters. Deleting a remote branch is a separate command, and --force-with-lease is the safer way to overwrite after a rebase.",
+    "explanation_ru": "Флаг -u связывает локальную ветку с origin/feature/login, поэтому следующие push не требуют аргументов. status -sb показывает счётчики ahead и behind. Удаление удалённой ветки — отдельная команда, а --force-with-lease — более безопасный способ перезаписи после rebase.",
+    "tips_en": "Never use plain git push --force on a shared branch. If push is rejected as non-fast-forward, the remote has commits you do not have: fetch and integrate first.",
+    "tips_ru": "Никогда не используйте простой git push --force в общей ветке. Если push отклонён как non-fast-forward, в удалённой ветке есть коммиты, которых у вас нет: сначала сделайте fetch и интеграцию.",
+    "terms": [
+      {
+        "term": "Remote",
+        "type": "Git concept (Понятие Git)",
+        "description": "A named reference to another repository. (Именованная ссылка на другой репозиторий.)"
+      },
+      {
+        "term": "Upstream branch",
+        "type": "Git concept (Понятие Git)",
+        "description": "The remote branch a local branch tracks. (Удалённая ветка, которую отслеживает локальная.)"
+      },
+      {
+        "term": "--force-with-lease",
+        "type": "Push option (Опция push)",
+        "description": "Overwrites only if the remote has not changed unexpectedly. (Перезаписывает, только если удалённая ветка не изменилась неожиданно.)"
+      }
+    ]
+  },
+  {
+    "category": "Git",
+    "subcategory": "Управление историей и временными изменениями",
+    "question": "What is the difference between git reset and git revert?",
+    "translation": "В чём разница между git reset и git revert?",
+    "answer": "git reset moves the current branch pointer to another commit and can also change the index and the working directory, so it rewrites history and is meant for local, unpublished work. git revert creates a new commit that undoes an earlier commit and leaves history intact, so it is the safe choice for commits that are already pushed.",
+    "answer_translation": "git reset перемещает указатель текущей ветки на другой коммит и может также изменить индекс и рабочую директорию, поэтому он переписывает историю и предназначен для локальной, неопубликованной работы. git revert создаёт новый коммит, отменяющий более ранний, и оставляет историю нетронутой, поэтому это безопасный выбор для уже отправленных коммитов.",
+    "example": "git reset --soft HEAD~1     # undo commit, keep changes staged\ngit reset --mixed HEAD~1    # undo commit, keep changes unstaged (default)\ngit reset --hard HEAD~1     # undo commit AND discard changes - dangerous\n\ngit revert a1b2c3d          # new commit that undoes a1b2c3d\ngit reflog                  # find a lost commit after a bad reset",
+    "explanation_en": "The three reset modes differ in what they keep: soft keeps the index, mixed keeps only files, and hard throws everything away. revert adds an opposite commit instead of deleting anything. git reflog records where HEAD has been, so a commit lost by reset --hard can often be recovered.",
+    "explanation_ru": "Три режима reset различаются тем, что сохраняют: soft оставляет индекс, mixed оставляет только файлы, а hard отбрасывает всё. revert добавляет противоположный коммит, ничего не удаляя. git reflog записывает, где побывал HEAD, поэтому коммит, потерянный из-за reset --hard, часто можно вернуть.",
+    "tips_en": "Say that reset --hard destroys uncommitted work and cannot be undone for files that were never committed. Rule of thumb: reset for local cleanup, revert for shared branches.",
+    "tips_ru": "Скажите, что reset --hard уничтожает незакоммиченную работу, и для файлов, которые никогда не коммитились, это нельзя отменить. Правило: reset для локальной очистки, revert для общих веток.",
+    "terms": [
+      {
+        "term": "git reset",
+        "type": "Git command (Команда Git)",
+        "description": "Moves the branch pointer and optionally changes files. (Перемещает указатель ветки и при необходимости меняет файлы.)"
+      },
+      {
+        "term": "git revert",
+        "type": "Git command (Команда Git)",
+        "description": "Adds a commit that reverses an earlier commit. (Добавляет коммит, отменяющий более ранний коммит.)"
+      },
+      {
+        "term": "reflog",
+        "type": "Git log (Журнал Git)",
+        "description": "Local record of where HEAD pointed over time. (Локальная запись о том, куда указывал HEAD со временем.)"
+      }
+    ]
+  },
+  {
+    "category": "Git",
+    "subcategory": "Управление историей и временными изменениями",
+    "question": "How do git stash and git cherry-pick work?",
+    "translation": "Как работают git stash и git cherry-pick?",
+    "answer": "git stash temporarily saves your uncommitted changes and gives you a clean working directory, so you can switch tasks and restore the work later with git stash pop. git cherry-pick takes one existing commit from another branch and applies it as a new commit on the current branch, which is useful for moving a single fix, for example a hotfix, between branches.",
+    "answer_translation": "git stash временно сохраняет ваши незакоммиченные изменения и даёт чистую рабочую директорию, чтобы можно было переключиться на другую задачу, а затем вернуть работу через git stash pop. git cherry-pick берёт один существующий коммит из другой ветки и применяет его как новый коммит в текущей ветке, что полезно для переноса одного исправления, например хотфикса, между ветками.",
+    "example": "git stash push -m \"wip: cart refactor\"   # save tracked changes\ngit stash list\ngit switch main\ngit stash pop                            # restore and drop from the list\n\ngit switch release/1.4\ngit cherry-pick a1b2c3d                  # copy one fix from main\ngit cherry-pick --abort                  # if it conflicts and you give up",
+    "explanation_en": "The stash holds half-done work while you switch branches, and pop brings it back. The cherry-pick copies the effect of commit a1b2c3d onto release/1.4 with a new hash. Conflicts are resolved like in a merge.",
+    "explanation_ru": "Stash хранит недоделанную работу, пока вы переключаете ветки, а pop возвращает её. Cherry-pick копирует результат коммита a1b2c3d в release/1.4 с новым хешем. Конфликты разрешаются так же, как при merge.",
+    "tips_en": "By default stash ignores untracked files; add -u to include them. Warn that cherry-picking the same change to many branches creates duplicate commits, which can cause confusing conflicts later.",
+    "tips_ru": "По умолчанию stash не сохраняет неотслеживаемые файлы; добавьте -u, чтобы включить их. Предупредите, что перенос одного изменения во многие ветки создаёт дублирующиеся коммиты, которые позже могут вызвать запутанные конфликты.",
+    "terms": [
+      {
+        "term": "git stash",
+        "type": "Git command (Команда Git)",
+        "description": "Shelves uncommitted changes for later. (Откладывает незакоммиченные изменения на потом.)"
+      },
+      {
+        "term": "git cherry-pick",
+        "type": "Git command (Команда Git)",
+        "description": "Applies a chosen commit onto the current branch. (Применяет выбранный коммит к текущей ветке.)"
+      },
+      {
+        "term": "Hotfix",
+        "type": "Workflow concept (Понятие рабочего процесса)",
+        "description": "An urgent fix applied to a released version. (Срочное исправление, применяемое к выпущенной версии.)"
+      }
+    ]
+  },
+  {
+    "category": "Linux",
+    "subcategory": "Основы Linux и файловая система",
+    "question": "What are the main features of Linux and why does it matter for backend development?",
+    "translation": "Каковы основные особенности Linux и какова его роль в Backend-разработке?",
+    "answer": "Linux is an open-source, multi-user, multitasking operating system built around the Linux kernel and a set of GNU and other tools, packaged as distributions such as Ubuntu, Debian or Rocky Linux. Most servers, cloud instances and containers run Linux, so backend developers deploy, configure and debug their applications there, mostly through the command line over SSH.",
+    "answer_translation": "Linux — это операционная система с открытым кодом, многопользовательская и многозадачная, построенная вокруг ядра Linux и набора инструментов GNU и других, которая поставляется в виде дистрибутивов, таких как Ubuntu, Debian или Rocky Linux. На Linux работает большинство серверов, облачных машин и контейнеров, поэтому бэкенд-разработчики развёртывают, настраивают и отлаживают приложения именно там, в основном через командную строку по SSH.",
+    "example": "ssh deploy@203.0.113.10\ncat /etc/os-release\nuname -r\nwhoami && hostname",
+    "explanation_en": "The commands connect to a server, show the distribution name and version, print the kernel release, and display the current user and the host name. These are usually the first checks after logging in to an unfamiliar machine.",
+    "explanation_ru": "Команды подключаются к серверу, показывают название и версию дистрибутива, выводят версию ядра, а также текущего пользователя и имя хоста. Обычно это первые проверки после входа на незнакомую машину.",
+    "tips_en": "Separate the kernel from the distribution: Linux is technically the kernel, and Ubuntu is a distribution. Mention that containers share the host kernel, which explains why Docker on Linux is lightweight.",
+    "tips_ru": "Разделяйте ядро и дистрибутив: Linux технически — это ядро, а Ubuntu — дистрибутив. Упомяните, что контейнеры используют ядро хоста, что объясняет лёгкость Docker на Linux.",
+    "terms": [
+      {
+        "term": "Kernel",
+        "type": "OS component (Компонент ОС)",
+        "description": "The core that manages hardware, memory and processes. (Ядро, управляющее оборудованием, памятью и процессами.)"
+      },
+      {
+        "term": "Distribution",
+        "type": "Software package (Программный набор)",
+        "description": "A kernel bundled with tools and a package manager. (Ядро в комплекте с инструментами и менеджером пакетов.)"
+      },
+      {
+        "term": "SSH",
+        "type": "Network protocol (Сетевой протокол)",
+        "description": "Secure remote login to a server. (Безопасный удалённый вход на сервер.)"
+      }
+    ]
+  },
+  {
+    "category": "Linux",
+    "subcategory": "Основы Linux и файловая система",
+    "question": "How is the Linux file system organized, and what are absolute and relative paths?",
+    "translation": "Как устроена файловая система Linux, что такое абсолютные и относительные пути?",
+    "answer": "Linux has a single directory tree that starts at the root /. An absolute path starts with / and is valid from anywhere, while a relative path is resolved from the current directory, and . means here and .. means the parent. Key directories are /etc for configuration, /var for logs and variable data, /home for users, /usr for programs, /tmp for temporary files and /proc for process information.",
+    "answer_translation": "В Linux единое дерево каталогов, начинающееся с корня /. Абсолютный путь начинается с / и действует из любого места, а относительный вычисляется от текущего каталога, где . означает текущий, а .. — родительский. Ключевые каталоги: /etc для конфигурации, /var для логов и изменяемых данных, /home для пользователей, /usr для программ, /tmp для временных файлов и /proc для информации о процессах.",
+    "example": "pwd                          # /home/anna/app\nls -la ../logs               # relative path\ncat /etc/nginx/nginx.conf    # absolute path\ncd ~ && cd -                 # home, then back to previous dir\nls -ld /var/log /tmp",
+    "explanation_en": "pwd prints the current directory, so ../logs means a sibling folder of app. The absolute path to nginx.conf works from any directory. cd ~ goes to the home directory and cd - returns to the previous one. ls -ld shows the directories themselves instead of their contents.",
+    "explanation_ru": "pwd выводит текущий каталог, поэтому ../logs означает соседнюю с app папку. Абсолютный путь к nginx.conf работает из любого каталога. cd ~ переходит в домашний каталог, а cd - возвращает в предыдущий. ls -ld показывает сами каталоги, а не их содержимое.",
+    "tips_en": "Linux has no drive letters: other disks are mounted into the tree. Remember that paths are case-sensitive and that everything, including devices, is represented as a file.",
+    "tips_ru": "В Linux нет букв дисков: другие диски монтируются в дерево. Помните, что пути чувствительны к регистру и что всё, включая устройства, представлено файлами.",
+    "terms": [
+      {
+        "term": "Root directory",
+        "type": "File system element (Элемент файловой системы)",
+        "description": "The top of the tree, written as /. (Вершина дерева, обозначаемая /.)"
+      },
+      {
+        "term": "Absolute path",
+        "type": "Path type (Тип пути)",
+        "description": "A path that starts from the root directory. (Путь, начинающийся от корневого каталога.)"
+      },
+      {
+        "term": "/etc",
+        "type": "System directory (Системный каталог)",
+        "description": "Holds system and application configuration files. (Содержит конфигурационные файлы системы и приложений.)"
+      }
+    ]
+  },
+  {
+    "category": "Linux",
+    "subcategory": "Права доступа и пользователи",
+    "question": "How do read, write and execute permissions work, and how do chmod and numeric modes work?",
+    "translation": "Как работают права чтения, записи и выполнения, как устроены chmod и числовые разрешения?",
+    "answer": "Each file has permissions for three classes: the owner (u), the group (g) and others (o). Each class can have read (r=4), write (w=2) and execute (x=1), and the numeric mode is the sum per class, so 640 means rw- for the owner, r-- for the group and no access for others. For directories, x means permission to enter and access items inside.",
+    "answer_translation": "У каждого файла есть права для трёх классов: владельца (u), группы (g) и остальных (o). Каждый класс может иметь чтение (r=4), запись (w=2) и выполнение (x=1), а числовой режим — это сумма по каждому классу, поэтому 640 означает rw- для владельца, r-- для группы и отсутствие доступа для остальных. Для каталогов x означает право входить и обращаться к элементам внутри.",
+    "example": "ls -l app.sh\n# -rw-r--r-- 1 anna dev 120 Jan 5 10:00 app.sh\n\nchmod u+x app.sh          # symbolic: add execute for owner\nchmod 640 config.env      # numeric: rw-r-----\nchmod -R g+w uploads/     # recursive, group write\n# avoid: chmod -R 777 /var/www  (anyone can modify everything)",
+    "explanation_en": "The first line of ls output reads as file type, then rw- for the owner, r-- for the group and r-- for others. u+x changes only the owner execute bit, and 640 sets all bits at once. The commented 777 is a common bad practice because it gives write access to every user.",
+    "explanation_ru": "Первая строка вывода ls читается как тип файла, затем rw- для владельца, r-- для группы и r-- для остальных. u+x меняет только бит выполнения владельца, а 640 задаёт все биты сразу. Закомментированный 777 — частая плохая практика, так как даёт право записи всем пользователям.",
+    "tips_en": "Be ready to convert numbers quickly: 755 for scripts and directories, 644 for regular files, 600 for private keys. Never solve a permission error with 777; find the correct owner or group instead.",
+    "tips_ru": "Будьте готовы быстро переводить числа: 755 для скриптов и каталогов, 644 для обычных файлов, 600 для приватных ключей. Никогда не решайте ошибку доступа через 777, а найдите правильного владельца или группу.",
+    "terms": [
+      {
+        "term": "chmod",
+        "type": "Linux command (Команда Linux)",
+        "description": "Changes the permission bits of a file. (Изменяет биты прав файла.)"
+      },
+      {
+        "term": "Numeric mode",
+        "type": "Permission notation (Запись прав)",
+        "description": "Octal digits where r=4, w=2, x=1. (Восьмеричные цифры, где r=4, w=2, x=1.)"
+      },
+      {
+        "term": "Execute bit",
+        "type": "Permission (Право)",
+        "description": "Allows running a file or entering a directory. (Разрешает запускать файл или входить в каталог.)"
+      }
+    ]
+  },
+  {
+    "category": "Linux",
+    "subcategory": "Права доступа и пользователи",
+    "question": "How do file owners, groups, chown and sudo work?",
+    "translation": "Как работают владельцы файлов, группы, chown и sudo?",
+    "answer": "Every file belongs to one user and one group. chown changes the owner and group and usually requires root, and chgrp changes only the group. Users can be members of several groups, which is the normal way to share access. sudo runs a single command with another user's rights, usually root, and is configured in /etc/sudoers, edited with visudo.",
+    "answer_translation": "Каждый файл принадлежит одному пользователю и одной группе. chown меняет владельца и группу и обычно требует прав root, а chgrp меняет только группу. Пользователь может состоять в нескольких группах, и это обычный способ предоставить общий доступ. sudo выполняет одну команду с правами другого пользователя, обычно root, и настраивается в /etc/sudoers, который редактируют через visudo.",
+    "example": "id anna                                  # uid, gid and groups\nsudo chown -R www-data:www-data /var/www/site\nsudo usermod -aG docker anna             # add to a group (re-login needed)\nsudo -u postgres psql -c \"SELECT 1;\"     # run as another user\nsudo visudo                              # safely edit sudoers",
+    "explanation_en": "id lists the user and groups. chown -R sets both owner and group recursively, which is typical for a web directory. usermod -aG appends a group, and without -a the other groups would be replaced. sudo -u runs one command as another user, and visudo checks syntax before saving.",
+    "explanation_ru": "id показывает пользователя и группы. chown -R рекурсивно задаёт и владельца, и группу, что типично для веб-каталога. usermod -aG добавляет группу, а без -a остальные группы были бы заменены. sudo -u выполняет одну команду от другого пользователя, а visudo проверяет синтаксис перед сохранением.",
+    "tips_en": "Do not work as root all the time: use a normal user and sudo for what needs it. Do not edit /etc/sudoers with a plain editor, because a syntax error can lock you out of sudo.",
+    "tips_ru": "Не работайте постоянно под root: используйте обычного пользователя и sudo для нужных действий. Не редактируйте /etc/sudoers обычным редактором, так как синтаксическая ошибка может лишить вас доступа к sudo.",
+    "terms": [
+      {
+        "term": "chown",
+        "type": "Linux command (Команда Linux)",
+        "description": "Changes the owner and group of files. (Меняет владельца и группу файлов.)"
+      },
+      {
+        "term": "sudo",
+        "type": "Privilege tool (Инструмент привилегий)",
+        "description": "Runs a command with elevated rights. (Выполняет команду с повышенными правами.)"
+      },
+      {
+        "term": "usermod -aG",
+        "type": "Linux command option (Опция команды Linux)",
+        "description": "Appends a user to a supplementary group. (Добавляет пользователя в дополнительную группу.)"
+      }
+    ]
+  },
+  {
+    "category": "Linux",
+    "subcategory": "Процессы и системные службы",
+    "question": "What are processes and PIDs, and how do ps, top, kill and signals work?",
+    "translation": "Что такое процессы и PID, как работают ps, top, kill и сигналы?",
+    "answer": "A process is a running program with a unique PID and a parent process. ps shows a snapshot, top shows a live view of CPU and memory use, and pgrep finds PIDs by name. kill does not always kill: it sends a signal. SIGTERM (15) politely asks a process to stop and lets it clean up, while SIGKILL (9) ends it immediately without cleanup and should be the last resort.",
+    "answer_translation": "Процесс — это запущенная программа с уникальным PID и родительским процессом. ps показывает снимок, top — живую картину использования CPU и памяти, а pgrep находит PID по имени. kill не всегда убивает: он отправляет сигнал. SIGTERM (15) вежливо просит процесс завершиться и позволяет ему выполнить очистку, а SIGKILL (9) завершает процесс немедленно без очистки и должен быть крайней мерой.",
+    "example": "ps aux --sort=-%mem | head -5      # top memory consumers\npgrep -fa node                     # PIDs and command lines\nkill 4821                          # SIGTERM (default)\nkill -HUP 4821                     # many daemons reload config\nkill -9 4821                       # SIGKILL, only if SIGTERM failed",
+    "explanation_en": "The first command lists the five processes using the most memory. pgrep -fa matches the full command line. kill without a number sends SIGTERM, HUP often asks a service to reload its configuration, and -9 cannot be caught by the process, so files and connections may be left in a bad state.",
+    "explanation_ru": "Первая команда выводит пять процессов с наибольшим потреблением памяти. pgrep -fa ищет по полной командной строке. kill без номера отправляет SIGTERM, HUP часто просит службу перечитать конфигурацию, а -9 процесс перехватить не может, поэтому файлы и соединения могут остаться в плохом состоянии.",
+    "tips_en": "Always try kill (SIGTERM) before kill -9 and explain why. Know that a zombie process is a finished process whose parent has not read its exit status.",
+    "tips_ru": "Всегда сначала пробуйте kill (SIGTERM) и только потом kill -9 и объясняйте почему. Знайте, что зомби-процесс — это завершившийся процесс, чей родитель не прочитал его код возврата.",
+    "terms": [
+      {
+        "term": "PID",
+        "type": "Process identifier (Идентификатор процесса)",
+        "description": "A unique number of a running process. (Уникальный номер запущенного процесса.)"
+      },
+      {
+        "term": "SIGTERM",
+        "type": "Signal (Сигнал)",
+        "description": "A polite request to terminate, which can be handled. (Вежливая просьба завершиться, которую процесс может обработать.)"
+      },
+      {
+        "term": "SIGKILL",
+        "type": "Signal (Сигнал)",
+        "description": "Forced termination that cannot be caught. (Принудительное завершение, которое нельзя перехватить.)"
+      }
+    ]
+  },
+  {
+    "category": "Linux",
+    "subcategory": "Процессы и системные службы",
+    "question": "What is systemd and how do you manage services with systemctl?",
+    "translation": "Что такое systemd и как управлять службами через systemctl?",
+    "answer": "systemd is the init system and service manager on most modern distributions. It starts services at boot, supervises them and restarts them on failure. A service is described by a unit file, and you control it with systemctl: start and stop act now, enable makes it start at boot, and status shows the state and the latest log lines.",
+    "answer_translation": "systemd — это система инициализации и менеджер служб в большинстве современных дистрибутивов. Он запускает службы при загрузке, следит за ними и перезапускает при сбоях. Служба описывается unit-файлом, а управляют ей через systemctl: start и stop действуют сразу, enable включает запуск при загрузке, а status показывает состояние и последние строки лога.",
+    "example": "# /etc/systemd/system/myapp.service\n[Unit]\nDescription=My API\nAfter=network.target\n\n[Service]\nUser=deploy\nWorkingDirectory=/opt/myapp\nExecStart=/usr/bin/node server.js\nRestart=on-failure\nEnvironmentFile=/etc/myapp.env\n\n[Install]\nWantedBy=multi-user.target\n\n# shell:\n# sudo systemctl daemon-reload\n# sudo systemctl enable --now myapp\n# systemctl status myapp",
+    "explanation_en": "The unit runs the app as an unprivileged user after the network is up, restarts it when it fails and reads settings from an environment file. After creating or changing a unit you must run daemon-reload. enable --now starts it immediately and also at every boot.",
+    "explanation_ru": "Unit запускает приложение под непривилегированным пользователем после поднятия сети, перезапускает его при сбое и читает настройки из файла окружения. После создания или изменения unit нужно выполнить daemon-reload. enable --now запускает службу сразу и при каждой загрузке.",
+    "tips_en": "Distinguish start from enable, a very common question. Mention that restart stops and starts, while reload asks the service to re-read its config without dropping connections, if it supports that.",
+    "tips_ru": "Различайте start и enable — это очень частый вопрос. Упомяните, что restart останавливает и запускает, а reload просит службу перечитать конфигурацию без разрыва соединений, если она это поддерживает.",
+    "terms": [
+      {
+        "term": "systemd",
+        "type": "Init system (Система инициализации)",
+        "description": "Starts and supervises services on modern Linux. (Запускает и контролирует службы в современном Linux.)"
+      },
+      {
+        "term": "Unit file",
+        "type": "Configuration file (Файл конфигурации)",
+        "description": "Describes how to run a service. (Описывает, как запускать службу.)"
+      },
+      {
+        "term": "systemctl enable",
+        "type": "Command (Команда)",
+        "description": "Makes a service start automatically at boot. (Включает автоматический запуск службы при загрузке.)"
+      }
+    ]
+  },
+  {
+    "category": "Linux",
+    "subcategory": "Командная оболочка и работа с файлами",
+    "question": "How do environment variables and the shell work?",
+    "translation": "Как работают переменные окружения и оболочка (shell)?",
+    "answer": "The shell is the program that reads commands and starts other programs, and Bash is the most common one. Environment variables are name-value pairs inherited by child processes, and they are used for configuration such as PATH or database URLs. A plain shell variable is visible only to the current shell until you export it. Persistent values go into files like ~/.bashrc or a service environment file.",
+    "answer_translation": "Оболочка — это программа, которая читает команды и запускает другие программы, самая распространённая — Bash. Переменные окружения — это пары имя-значение, наследуемые дочерними процессами, и их используют для конфигурации, например PATH или адреса базы данных. Обычная переменная оболочки видна только текущей оболочке, пока вы её не экспортируете. Постоянные значения помещают в файлы вроде ~/.bashrc или файл окружения службы.",
+    "example": "APP_MODE=dev                       # shell variable, not inherited\nexport APP_MODE                    # now child processes see it\nAPP_PORT=8080 node server.js       # only for this one command\necho \"$PATH\" | tr ':' '\n'\nexport PATH=\"$HOME/bin:$PATH\"      # prepend a directory\nprintenv | grep APP_",
+    "explanation_en": "The first two lines show the difference between a local variable and an exported one. The third form sets a variable for a single command only. PATH is a colon-separated list of directories searched for programs, and quoting expansions like $PATH avoids word-splitting bugs.",
+    "explanation_ru": "Первые две строки показывают разницу между локальной и экспортированной переменной. Третья форма задаёт переменную только для одной команды. PATH — это список каталогов через двоеточие, в которых ищутся программы, а кавычки вокруг подстановок вроде $PATH предотвращают ошибки разбиения на слова.",
+    "tips_en": "Never put secrets in the command line, because it is visible in ps and shell history. Know the difference between login and non-login shells and which startup file each one reads.",
+    "tips_ru": "Не передавайте секреты в командной строке, так как они видны в ps и истории оболочки. Знайте разницу между login и non-login оболочками и какой файл запуска читает каждая.",
+    "terms": [
+      {
+        "term": "Environment variable",
+        "type": "Process setting (Настройка процесса)",
+        "description": "A name-value pair inherited by child processes. (Пара имя-значение, наследуемая дочерними процессами.)"
+      },
+      {
+        "term": "export",
+        "type": "Bash builtin (Встроенная команда Bash)",
+        "description": "Makes a variable available to child processes. (Делает переменную доступной дочерним процессам.)"
+      },
+      {
+        "term": "PATH",
+        "type": "Environment variable (Переменная окружения)",
+        "description": "Lists directories searched for executables. (Перечисляет каталоги, где ищутся исполняемые файлы.)"
+      }
+    ]
+  },
+  {
+    "category": "Linux",
+    "subcategory": "Командная оболочка и работа с файлами",
+    "question": "How do pipes, redirection, grep and find work together?",
+    "translation": "Как работают пайпы, перенаправление ввода-вывода, grep и find вместе?",
+    "answer": "A pipe | connects the standard output of one command to the standard input of the next. Redirection sends streams to files: > overwrites, >> appends, 2> redirects errors, and 2>&1 merges errors into output. grep filters lines by a pattern, and find searches the file tree by name, size or time, and can run a command on each result.",
+    "answer_translation": "Пайп | соединяет стандартный вывод одной команды со стандартным вводом следующей. Перенаправление отправляет потоки в файлы: > перезаписывает, >> дописывает, 2> перенаправляет ошибки, а 2>&1 объединяет ошибки с обычным выводом. grep фильтрует строки по шаблону, а find ищет в дереве файлов по имени, размеру или времени и может выполнять команду для каждого результата.",
+    "example": "grep -rn \"ERROR\" /var/log/myapp/ 2>/dev/null\ngrep \" 500 \" access.log | awk '{print $1}' | sort | uniq -c | sort -rn | head\nfind /var/log -name \"*.log\" -mtime +14 -size +10M\nfind /tmp/build -name \"*.tmp\" -print0 | xargs -0 rm -f\n./deploy.sh >> deploy.log 2>&1",
+    "explanation_en": "The first line searches logs recursively and hides permission errors. The second counts the IPs behind the 500 responses and shows the most frequent ones. The third finds large logs older than two weeks. The fourth deletes matches safely even with spaces in names, and the last one appends both output and errors to a log file.",
+    "explanation_ru": "Первая строка рекурсивно ищет по логам и скрывает ошибки доступа. Вторая подсчитывает IP-адреса, стоящие за ответами 500, и показывает самые частые. Третья находит большие логи старше двух недель. Четвёртая безопасно удаляет найденное даже при пробелах в именах, а последняя дописывает в лог и вывод, и ошибки.",
+    "tips_en": "Check find results with -print before adding rm or -delete, because deletion cannot be undone. Remember that the order matters: 2>&1 must come after the file redirection.",
+    "tips_ru": "Проверяйте результаты find с помощью -print перед добавлением rm или -delete, так как удаление нельзя отменить. Помните, что порядок важен: 2>&1 должно стоять после перенаправления в файл.",
+    "terms": [
+      {
+        "term": "Pipe",
+        "type": "Shell operator (Оператор оболочки)",
+        "description": "Passes one command's output as input to another. (Передаёт вывод одной команды на вход другой.)"
+      },
+      {
+        "term": "stderr",
+        "type": "Standard stream (Стандартный поток)",
+        "description": "The stream used for error messages, number 2. (Поток для сообщений об ошибках, номер 2.)"
+      },
+      {
+        "term": "find",
+        "type": "Linux command (Команда Linux)",
+        "description": "Searches the directory tree by file attributes. (Ищет по дереву каталогов по атрибутам файлов.)"
+      }
+    ]
+  },
+  {
+    "category": "Linux",
+    "subcategory": "Сеть, логи и диагностика",
+    "question": "How do you diagnose network connections and DNS with ss, curl and other tools?",
+    "translation": "Как диагностировать сетевые подключения и DNS с помощью ss, curl и других инструментов?",
+    "answer": "Work from the bottom up: check the interface and address with ip a, reachability with ping, name resolution with dig, then the listening ports with ss and the application layer with curl. ss -tulpn shows which process listens on which port, dig shows what a DNS server returns, and curl -v shows the TCP, TLS and HTTP exchange step by step.",
+    "answer_translation": "Двигайтесь снизу вверх: проверьте интерфейс и адрес через ip a, доступность через ping, разрешение имён через dig, затем слушающие порты через ss и прикладной уровень через curl. ss -tulpn показывает, какой процесс слушает какой порт, dig показывает, что возвращает DNS-сервер, а curl -v шаг за шагом показывает обмен TCP, TLS и HTTP.",
+    "example": "ip -br a                                   # interfaces and addresses\nsudo ss -tulpn | grep :8080                # who listens on 8080\ndig +short api.example.com                 # DNS answer\ncurl -sv -o /dev/null https://api.example.com/health\ncurl -s -w \"%{http_code} %{time_total}s\\n\" -o /dev/null http://localhost:8080/health",
+    "explanation_en": "The commands check the addresses, find the process bound to port 8080, resolve a name and then test HTTPS with verbose output. The last curl prints only the status code and total time, which is convenient for health checks. Listening on 127.0.0.1 versus 0.0.0.0 explains many cases where a service works locally but not from outside.",
+    "explanation_ru": "Команды проверяют адреса, находят процесс на порту 8080, разрешают имя и затем тестируют HTTPS с подробным выводом. Последний curl печатает только код ответа и общее время, что удобно для проверок состояния. Прослушивание 127.0.0.1 вместо 0.0.0.0 объясняет многие случаи, когда служба работает локально, но недоступна снаружи.",
+    "tips_en": "Explain your method layer by layer instead of listing tools. Mention the firewall as another cause, and that netstat is legacy and ss replaces it.",
+    "tips_ru": "Объясняйте метод по уровням, а не просто перечисляйте инструменты. Упомяните файрвол как ещё одну причину и то, что netstat устарел, а его заменяет ss.",
+    "terms": [
+      {
+        "term": "ss",
+        "type": "Linux command (Команда Linux)",
+        "description": "Shows sockets and listening ports. (Показывает сокеты и слушающие порты.)"
+      },
+      {
+        "term": "dig",
+        "type": "DNS tool (Инструмент DNS)",
+        "description": "Queries DNS servers and shows their answers. (Отправляет запросы DNS-серверам и показывает ответы.)"
+      },
+      {
+        "term": "0.0.0.0",
+        "type": "Bind address (Адрес привязки)",
+        "description": "Listens on all network interfaces. (Слушает на всех сетевых интерфейсах.)"
+      }
+    ]
+  },
+  {
+    "category": "Linux",
+    "subcategory": "Сеть, логи и диагностика",
+    "question": "How do system logs and journalctl work?",
+    "translation": "Как работают системные логи и journalctl?",
+    "answer": "On systemd distributions most logs go into the journal, a binary log that you read with journalctl. You can filter by service with -u, by time with --since, by priority with -p, and follow new lines with -f. Traditional text logs still live in /var/log, for example auth.log or nginx/error.log, and logrotate prevents them from filling the disk.",
+    "answer_translation": "В дистрибутивах с systemd большинство логов попадает в журнал — бинарный лог, который читают через journalctl. Фильтровать можно по службе через -u, по времени через --since, по приоритету через -p, а новые строки отслеживать через -f. Традиционные текстовые логи по-прежнему находятся в /var/log, например auth.log или nginx/error.log, а logrotate не даёт им заполнить диск.",
+    "example": "journalctl -u myapp --since \"1 hour ago\" --no-pager\njournalctl -u myapp -f                    # follow live\njournalctl -p err -b                      # errors since last boot\njournalctl --disk-usage\ntail -n 100 -f /var/log/nginx/error.log",
+    "explanation_en": "The first command shows one service for the last hour, and -f works like tail -f. -p err keeps only error level and worse, and -b limits output to the current boot. disk-usage shows how much space the journal takes, and tail is used for plain text files.",
+    "explanation_ru": "Первая команда показывает одну службу за последний час, а -f работает как tail -f. -p err оставляет только уровень error и выше, а -b ограничивает вывод текущей загрузкой. disk-usage показывает, сколько места занимает журнал, а tail используют для обычных текстовых файлов.",
+    "tips_en": "Say that logs should go to stdout for containerized and systemd apps, and rotation should be configured. When asked how to find the cause of a crash, start with the time of the first error, not the last one.",
+    "tips_ru": "Скажите, что логи в контейнерных и systemd-приложениях должны идти в stdout, а ротация должна быть настроена. На вопрос, как найти причину сбоя, начинайте со времени первой ошибки, а не последней.",
+    "terms": [
+      {
+        "term": "journalctl",
+        "type": "Linux command (Команда Linux)",
+        "description": "Reads logs stored by systemd-journald. (Читает логи, хранимые systemd-journald.)"
+      },
+      {
+        "term": "logrotate",
+        "type": "Log utility (Утилита логов)",
+        "description": "Rotates and compresses old log files. (Ротирует и сжимает старые файлы логов.)"
+      },
+      {
+        "term": "/var/log",
+        "type": "System directory (Системный каталог)",
+        "description": "The standard location of text log files. (Стандартное место текстовых файлов логов.)"
+      }
+    ]
+  },
+  {
+    "category": "Linux",
+    "subcategory": "Сеть, логи и диагностика",
+    "question": "How do you find the cause of a problem on a Linux server?",
+    "translation": "Как искать причины ошибок и диагностировать проблемы на Linux-сервере?",
+    "answer": "Start by defining the symptom and the time, then check resources and the service itself: disk space and inodes, memory, CPU load, then the service status and its logs. Most outages come from a full disk, an out-of-memory kill, a crashed service or a wrong configuration after a deploy. Change one thing at a time and note what you did.",
+    "answer_translation": "Начните с определения симптома и времени, затем проверьте ресурсы и саму службу: место на диске и inode, память, нагрузку на CPU, затем статус службы и её логи. Большинство сбоев вызваны заполненным диском, убийством процесса из-за нехватки памяти, упавшей службой или неверной конфигурацией после деплоя. Меняйте одну вещь за раз и записывайте свои действия.",
+    "example": "systemctl status myapp --no-pager          # is it running?\njournalctl -u myapp -n 50 --no-pager       # why did it stop?\ndf -h && df -i                             # disk space and inodes\nfree -m                                    # memory\nuptime                                     # load average\nsudo dmesg -T | grep -i \"out of memory\"    # OOM killer\ndu -sh /var/* 2>/dev/null | sort -h | tail -5   # biggest directories",
+    "explanation_en": "The sequence moves from the service to the resources. df -i matters because a disk can be out of inodes with free space left. The dmesg search reveals when the kernel killed a process for memory, and du points to the directory that eats the space.",
+    "explanation_ru": "Последовательность идёт от службы к ресурсам. df -i важен, потому что на диске могут закончиться inode при свободном месте. Поиск в dmesg показывает, когда ядро убило процесс из-за памяти, а du указывает на каталог, который занимает место.",
+    "tips_en": "Show a calm routine: symptom, logs, resources, recent changes, hypothesis, fix. Avoid destructive actions like rm -rf in a panic, and say that you would first check what a command does and keep a backup.",
+    "tips_ru": "Покажите спокойную последовательность: симптом, логи, ресурсы, недавние изменения, гипотеза, исправление. Избегайте разрушительных действий вроде rm -rf в панике и скажите, что сначала проверите, что делает команда, и сохраните резервную копию.",
+    "terms": [
+      {
+        "term": "Inode",
+        "type": "File system structure (Структура файловой системы)",
+        "description": "Stores metadata of a file; each file uses one. (Хранит метаданные файла; каждый файл занимает один.)"
+      },
+      {
+        "term": "OOM killer",
+        "type": "Kernel mechanism (Механизм ядра)",
+        "description": "Kills processes when the system runs out of memory. (Убивает процессы, когда в системе заканчивается память.)"
+      },
+      {
+        "term": "Load average",
+        "type": "Metric (Метрика)",
+        "description": "The average number of processes waiting to run. (Среднее число процессов, ожидающих выполнения.)"
+      }
+    ]
+  },
+  {
+    "category": "Docker",
+    "subcategory": "Основы Docker и контейнеризация",
+    "question": "What is Docker and which problems does containerization solve?",
+    "translation": "Что такое Docker и какие проблемы решает контейнеризация?",
+    "answer": "Docker is a platform for packaging an application together with its runtime, libraries and configuration into an image and running it as an isolated container. It solves the problem of different environments: the same image behaves the same on a laptop, in CI and in production. It also makes deployments repeatable, isolates dependencies and lets many services share one machine.",
+    "answer_translation": "Docker — это платформа, которая упаковывает приложение вместе со средой выполнения, библиотеками и конфигурацией в образ и запускает его как изолированный контейнер. Она решает проблему различий окружений: один и тот же образ ведёт себя одинаково на ноутбуке, в CI и в продакшне. Она также делает развёртывания повторяемыми, изолирует зависимости и позволяет многим сервисам делить одну машину.",
+    "example": "docker --version\ndocker run --rm hello-world\ndocker run -d --name cache -p 6379:6379 redis:7-alpine\ndocker ps\ndocker rm -f cache",
+    "explanation_en": "hello-world checks that the installation works, and --rm removes the container after it exits. The Redis line starts a real service in the background without installing it on the host. docker ps shows it, and rm -f stops and deletes it. The host stays clean.",
+    "explanation_ru": "hello-world проверяет, что установка работает, а --rm удаляет контейнер после завершения. Строка с Redis запускает настоящий сервис в фоне без установки на хост. docker ps показывает его, а rm -f останавливает и удаляет. Хост остаётся чистым.",
+    "tips_en": "Avoid the phrase it works on my machine without explanation: say that an image fixes the whole environment. Mention that a container is a process isolated by kernel features, namespaces and cgroups.",
+    "tips_ru": "Не ограничивайтесь фразой «у меня работает» без пояснения: скажите, что образ фиксирует всё окружение. Упомяните, что контейнер — это процесс, изолированный средствами ядра: namespaces и cgroups.",
+    "terms": [
+      {
+        "term": "Container",
+        "type": "Runtime unit (Единица выполнения)",
+        "description": "An isolated process created from an image. (Изолированный процесс, созданный из образа.)"
+      },
+      {
+        "term": "Image",
+        "type": "Package (Пакет)",
+        "description": "A read-only template with the app and its dependencies. (Шаблон только для чтения с приложением и его зависимостями.)"
+      },
+      {
+        "term": "Docker Hub",
+        "type": "Registry (Реестр)",
+        "description": "A public service for sharing images. (Публичный сервис для обмена образами.)"
+      }
+    ]
+  },
+  {
+    "category": "Docker",
+    "subcategory": "Основы Docker и контейнеризация",
+    "question": "What is the difference between Docker containers and virtual machines?",
+    "translation": "В чём разница между Docker-контейнерами и виртуальными машинами?",
+    "answer": "A virtual machine runs a full guest operating system with its own kernel on virtualized hardware, managed by a hypervisor. A container shares the host kernel and isolates only the process, its file system and resources. Containers therefore start in seconds, use much less memory and disk, but offer weaker isolation than VMs because the kernel is shared.",
+    "answer_translation": "Виртуальная машина запускает полноценную гостевую операционную систему со своим ядром на виртуализированном оборудовании под управлением гипервизора. Контейнер использует ядро хоста и изолирует только процесс, его файловую систему и ресурсы. Поэтому контейнеры запускаются за секунды, занимают намного меньше памяти и диска, но изоляция у них слабее, чем у ВМ, так как ядро общее.",
+    "example": "docker run --rm alpine uname -r      # kernel of the HOST\ndocker run --rm alpine cat /etc/os-release\ndocker images alpine                  # image is only a few MB\ndocker stats --no-stream",
+    "explanation_en": "Both containers print the same kernel version as the host, which proves the kernel is shared, while the userland comes from Alpine. The alpine image is only a few megabytes, because it has no kernel. docker stats shows the real CPU and memory use of containers.",
+    "explanation_ru": "Оба контейнера выводят ту же версию ядра, что и хост, что доказывает общее ядро, а пользовательское окружение берётся из Alpine. Образ alpine занимает всего несколько мегабайт, потому что в нём нет ядра. docker stats показывает реальное потребление CPU и памяти контейнерами.",
+    "tips_en": "Do not say containers are always better: VMs are right for strong isolation, other kernels or legacy systems. Note that Docker on macOS and Windows runs inside a lightweight Linux VM.",
+    "tips_ru": "Не говорите, что контейнеры всегда лучше: ВМ подходят для сильной изоляции, других ядер или устаревших систем. Отметьте, что Docker на macOS и Windows работает внутри лёгкой виртуальной машины Linux.",
+    "terms": [
+      {
+        "term": "Hypervisor",
+        "type": "Virtualization software (ПО виртуализации)",
+        "description": "Runs virtual machines on physical hardware. (Запускает виртуальные машины на физическом оборудовании.)"
+      },
+      {
+        "term": "Namespaces",
+        "type": "Kernel feature (Возможность ядра)",
+        "description": "Give a process its own isolated view of the system. (Дают процессу собственное изолированное представление о системе.)"
+      },
+      {
+        "term": "cgroups",
+        "type": "Kernel feature (Возможность ядра)",
+        "description": "Limit and account CPU, memory and I/O of processes. (Ограничивают и учитывают CPU, память и ввод-вывод процессов.)"
+      }
+    ]
+  },
+  {
+    "category": "Docker",
+    "subcategory": "Docker Images и Dockerfile",
+    "question": "What is the difference between a Docker image and a container?",
+    "translation": "В чём разница между Docker Image и Container?",
+    "answer": "An image is an immutable, layered template that contains the file system and metadata needed to run an application. A container is a running or stopped instance of an image with a thin writable layer on top. One image can start many containers, and changes made inside a container are lost when it is removed, unless they are stored in a volume.",
+    "answer_translation": "Образ — это неизменяемый слоистый шаблон, содержащий файловую систему и метаданные, необходимые для запуска приложения. Контейнер — это запущенный или остановленный экземпляр образа с тонким записываемым слоем сверху. Один образ может запустить много контейнеров, а изменения внутри контейнера теряются при его удалении, если они не сохранены в томе.",
+    "example": "docker pull nginx:1.27-alpine\ndocker run -d --name web1 nginx:1.27-alpine\ndocker run -d --name web2 nginx:1.27-alpine\ndocker exec web1 sh -c 'echo test > /tmp/x'\ndocker exec web2 ls /tmp/x          # No such file: separate writable layers\ndocker diff web1                     # what changed in web1",
+    "explanation_en": "Two containers start from one image. The file created in web1 does not exist in web2, because each container has its own writable layer. docker diff shows the changes of a single container, and the image itself is not changed.",
+    "explanation_ru": "Два контейнера запускаются из одного образа. Файл, созданный в web1, отсутствует в web2, потому что у каждого контейнера свой записываемый слой. docker diff показывает изменения одного контейнера, а сам образ не меняется.",
+    "tips_en": "A common analogy is class and object, or a recipe and a dish. Always use a specific tag instead of latest in real projects, because latest can change under you.",
+    "tips_ru": "Частая аналогия — класс и объект или рецепт и блюдо. В реальных проектах всегда указывайте конкретный тег вместо latest, так как latest может измениться без вашего ведома.",
+    "terms": [
+      {
+        "term": "Image",
+        "type": "Immutable template (Неизменяемый шаблон)",
+        "description": "A read-only layered package used to create containers. (Слоистый пакет только для чтения, из которого создаются контейнеры.)"
+      },
+      {
+        "term": "Writable layer",
+        "type": "Container layer (Слой контейнера)",
+        "description": "A thin layer where a container stores its changes. (Тонкий слой, где контейнер хранит свои изменения.)"
+      },
+      {
+        "term": "Tag",
+        "type": "Image label (Метка образа)",
+        "description": "A name for a version of an image, like 1.27-alpine. (Имя версии образа, например 1.27-alpine.)"
+      }
+    ]
+  },
+  {
+    "category": "Docker",
+    "subcategory": "Docker Images и Dockerfile",
+    "question": "What is the structure of a Dockerfile, and how do CMD and ENTRYPOINT differ?",
+    "translation": "Какова структура Dockerfile и чем отличаются CMD и ENTRYPOINT?",
+    "answer": "A Dockerfile is a list of instructions for building an image: FROM sets the base image, WORKDIR sets the working directory, COPY adds files, RUN executes a command during the build, and CMD or ENTRYPOINT define what runs when the container starts. ENTRYPOINT is the fixed executable, and CMD gives default arguments that are easy to override on docker run.",
+    "answer_translation": "Dockerfile — это список инструкций для сборки образа: FROM задаёт базовый образ, WORKDIR — рабочий каталог, COPY добавляет файлы, RUN выполняет команду во время сборки, а CMD или ENTRYPOINT определяют, что запускается при старте контейнера. ENTRYPOINT — это постоянный исполняемый файл, а CMD задаёт аргументы по умолчанию, которые легко заменить в docker run.",
+    "example": "FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nENTRYPOINT [\"uvicorn\"]\nCMD [\"main:app\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]\n\n# docker run api                          -> uvicorn main:app --host 0.0.0.0 --port 8000\n# docker run api main:app --port 9000     -> CMD replaced, ENTRYPOINT stays\n# docker run --entrypoint sh -it api      -> ENTRYPOINT replaced",
+    "explanation_en": "FROM to COPY prepare the image, and RUN runs at build time only. Arguments given after the image name replace CMD, while ENTRYPOINT stays unless --entrypoint is used. The exec form with a JSON array is preferred, because the process receives signals directly.",
+    "explanation_ru": "От FROM до COPY идёт подготовка образа, а RUN выполняется только во время сборки. Аргументы после имени образа заменяют CMD, а ENTRYPOINT остаётся, пока не используется --entrypoint. Предпочтительна exec-форма с JSON-массивом, так как процесс получает сигналы напрямую.",
+    "tips_en": "Explain RUN versus CMD: one runs at build, the other at start. Prefer the exec form, otherwise the shell form wraps the app in sh and docker stop may not reach it.",
+    "tips_ru": "Объясните разницу между RUN и CMD: одна работает при сборке, другая при старте. Предпочитайте exec-форму, иначе shell-форма оборачивает приложение в sh, и docker stop может до него не дойти.",
+    "terms": [
+      {
+        "term": "Dockerfile",
+        "type": "Build file (Файл сборки)",
+        "description": "Text instructions that describe how to build an image. (Текстовые инструкции, описывающие сборку образа.)"
+      },
+      {
+        "term": "ENTRYPOINT",
+        "type": "Dockerfile instruction (Инструкция Dockerfile)",
+        "description": "Sets the main executable of the container. (Задаёт основной исполняемый файл контейнера.)"
+      },
+      {
+        "term": "CMD",
+        "type": "Dockerfile instruction (Инструкция Dockerfile)",
+        "description": "Sets default arguments or a default command. (Задаёт аргументы или команду по умолчанию.)"
+      },
+      {
+        "term": "Exec form",
+        "type": "Instruction syntax (Синтаксис инструкции)",
+        "description": "A JSON array form that runs the process directly. (Форма JSON-массива, запускающая процесс напрямую.)"
+      }
+    ]
+  },
+  {
+    "category": "Docker",
+    "subcategory": "Docker Images и Dockerfile",
+    "question": "What are image layers, the build context and .dockerignore?",
+    "translation": "Что такое слои образов, build context и для чего нужен .dockerignore?",
+    "answer": "Each instruction that changes the file system creates a read-only layer, and Docker caches layers, so a rebuild reuses everything before the first changed instruction. The build context is the set of files sent to the builder with docker build, and .dockerignore excludes files from it. Ordering instructions from rarely to frequently changing keeps builds fast.",
+    "answer_translation": "Каждая инструкция, изменяющая файловую систему, создаёт слой только для чтения, а Docker кэширует слои, поэтому при пересборке используется всё, что идёт до первой изменившейся инструкции. Build context — это набор файлов, отправляемых сборщику командой docker build, а .dockerignore исключает файлы из него. Порядок инструкций от редко к часто меняющимся ускоряет сборку.",
+    "example": "# Dockerfile\nFROM node:20-alpine\nWORKDIR /app\nCOPY package.json package-lock.json ./\nRUN npm ci\nCOPY . .\nCMD [\"node\", \"server.js\"]\n\n# .dockerignore\nnode_modules\n.git\n.env\n*.log\nDockerfile\n.dockerignore\n\n# docker build -t shop-api:1.0 .\n# docker history shop-api:1.0",
+    "explanation_en": "Dependencies are installed before the source is copied, so editing code reuses the cached npm ci layer. .dockerignore keeps node_modules, git history and the .env file out of the context, which makes the build faster and prevents secrets from entering the image. docker history lists the layers and their sizes.",
+    "explanation_ru": "Зависимости устанавливаются до копирования исходников, поэтому правка кода использует кэшированный слой npm ci. .dockerignore не пускает в контекст node_modules, историю git и файл .env, что ускоряет сборку и не даёт секретам попасть в образ. docker history показывает слои и их размеры.",
+    "tips_en": "Remember that a file deleted in a later layer still stays in the earlier layer and in the image size. Combine commands that create temporary files, such as apt-get update and install, in one RUN.",
+    "tips_ru": "Помните, что файл, удалённый в более позднем слое, остаётся в предыдущем слое и в размере образа. Объединяйте в один RUN команды, создающие временные файлы, например apt-get update и install.",
+    "terms": [
+      {
+        "term": "Layer",
+        "type": "Image part (Часть образа)",
+        "description": "A cached read-only result of one instruction. (Кэшируемый результат одной инструкции только для чтения.)"
+      },
+      {
+        "term": "Build context",
+        "type": "Build input (Входные данные сборки)",
+        "description": "The files sent to the builder by docker build. (Файлы, отправляемые сборщику командой docker build.)"
+      },
+      {
+        "term": ".dockerignore",
+        "type": "Configuration file (Файл конфигурации)",
+        "description": "Lists files excluded from the build context. (Перечисляет файлы, исключаемые из контекста сборки.)"
+      }
+    ]
+  },
+  {
+    "category": "Docker",
+    "subcategory": "Работа с контейнерами",
+    "question": "How do you create, run, stop and remove containers?",
+    "translation": "Как создавать, запускать, останавливать и удалять контейнеры?",
+    "answer": "docker run creates and starts a container from an image. With -d it runs in the background and with --name you set a readable name. docker ps lists running containers, and -a also shows stopped ones. docker stop sends SIGTERM and after a timeout SIGKILL, docker start restarts a stopped container, and docker rm deletes it, with prune commands removing many at once.",
+    "answer_translation": "docker run создаёт и запускает контейнер из образа. С -d он работает в фоне, а с --name задаётся понятное имя. docker ps показывает запущенные контейнеры, а -a — также остановленные. docker stop отправляет SIGTERM и после тайм-аута SIGKILL, docker start перезапускает остановленный контейнер, а docker rm удаляет его, причём команды prune удаляют сразу много.",
+    "example": "docker run -d --name api --restart unless-stopped shop-api:1.0\ndocker ps -a --format \"table {{.Names}}\\t{{.Status}}\"\ndocker exec -it api sh              # shell inside the running container\ndocker stop -t 20 api               # 20 s grace period\ndocker start api\ndocker rm -f api                    # stop and delete\ndocker container prune              # delete ALL stopped containers",
+    "explanation_en": "--restart unless-stopped brings the container back after a crash or reboot. exec -it opens an interactive shell for debugging. stop -t gives the app 20 seconds to finish before SIGKILL. container prune is destructive, because it removes every stopped container, so check docker ps -a first.",
+    "explanation_ru": "--restart unless-stopped возвращает контейнер после сбоя или перезагрузки. exec -it открывает интерактивную оболочку для отладки. stop -t даёт приложению 20 секунд на завершение до SIGKILL. container prune разрушителен, так как удаляет все остановленные контейнеры, поэтому сначала проверьте docker ps -a.",
+    "tips_en": "Know the difference between stop and kill, and between exec and attach. For one-off commands use docker run --rm so that containers do not pile up.",
+    "tips_ru": "Знайте разницу между stop и kill и между exec и attach. Для разовых команд используйте docker run --rm, чтобы контейнеры не накапливались.",
+    "terms": [
+      {
+        "term": "docker run",
+        "type": "Docker command (Команда Docker)",
+        "description": "Creates and starts a new container. (Создаёт и запускает новый контейнер.)"
+      },
+      {
+        "term": "docker exec",
+        "type": "Docker command (Команда Docker)",
+        "description": "Runs a command inside a running container. (Выполняет команду внутри запущенного контейнера.)"
+      },
+      {
+        "term": "Restart policy",
+        "type": "Container setting (Настройка контейнера)",
+        "description": "Defines when Docker restarts a container automatically. (Определяет, когда Docker автоматически перезапускает контейнер.)"
+      }
+    ]
+  },
+  {
+    "category": "Docker",
+    "subcategory": "Работа с контейнерами",
+    "question": "How do port publishing, environment variables and container logs work?",
+    "translation": "Как работают проброс портов, переменные окружения и просмотр логов контейнера?",
+    "answer": "The option -p host:container publishes a container port on the host, otherwise it is reachable only from Docker networks. Configuration is passed with -e or --env-file, so the same image can run in different environments. Logs are what the main process writes to stdout and stderr, and docker logs reads them, with -f to follow and --tail to limit lines.",
+    "answer_translation": "Опция -p хост:контейнер публикует порт контейнера на хосте, иначе он доступен только из сетей Docker. Конфигурация передаётся через -e или --env-file, поэтому один образ может работать в разных окружениях. Логи — это то, что основной процесс пишет в stdout и stderr, а docker logs читает их, где -f следит за новыми строками, а --tail ограничивает число строк.",
+    "example": "docker run -d --name api \\\n  -p 127.0.0.1:8080:3000 \\\n  -e NODE_ENV=production \\\n  --env-file ./api.env \\\n  shop-api:1.0\n\ndocker port api\ndocker logs -f --tail 100 --since 10m api\ndocker inspect -f '{{.Config.Env}}' api",
+    "explanation_en": "Host port 8080 maps to container port 3000, and the 127.0.0.1 prefix keeps it closed to other machines. Variables come from one explicit value and from a file that is not stored in Git. The logs command shows the last 100 lines from the past ten minutes and keeps following, and inspect shows the applied environment.",
+    "explanation_ru": "Порт хоста 8080 сопоставлен порту контейнера 3000, а префикс 127.0.0.1 не открывает его для других машин. Переменные берутся из одного явного значения и из файла, который не хранится в Git. Команда logs показывает последние 100 строк за десять минут и продолжает следить, а inspect показывает применённое окружение.",
+    "tips_en": "Remember the order host:container, which is easy to swap. Plain -p 8080:3000 opens the port on all interfaces, which is a security question. Apps should log to stdout, not to files inside the container.",
+    "tips_ru": "Помните порядок хост:контейнер, который легко перепутать. Простое -p 8080:3000 открывает порт на всех интерфейсах, а это вопрос безопасности. Приложения должны писать логи в stdout, а не в файлы внутри контейнера.",
+    "terms": [
+      {
+        "term": "Port publishing",
+        "type": "Networking option (Сетевая опция)",
+        "description": "Maps a host port to a container port. (Сопоставляет порт хоста порту контейнера.)"
+      },
+      {
+        "term": "--env-file",
+        "type": "Docker option (Опция Docker)",
+        "description": "Loads environment variables from a file. (Загружает переменные окружения из файла.)"
+      },
+      {
+        "term": "docker logs",
+        "type": "Docker command (Команда Docker)",
+        "description": "Shows stdout and stderr of a container. (Показывает stdout и stderr контейнера.)"
+      }
+    ]
+  },
+  {
+    "category": "Docker",
+    "subcategory": "Хранение данных и сети",
+    "question": "What is the difference between Docker volumes and bind mounts?",
+    "translation": "В чём разница между Docker Volumes и Bind Mounts?",
+    "answer": "A volume is storage created and managed by Docker, kept outside the container writable layer, so data survives container removal. It is the standard choice for databases and production data. A bind mount maps a specific host path into the container and is convenient in development to edit code live, but it depends on the host layout and permissions.",
+    "answer_translation": "Том (volume) — это хранилище, создаваемое и управляемое Docker, расположенное вне записываемого слоя контейнера, поэтому данные переживают удаление контейнера. Это стандартный выбор для баз данных и продакшн-данных. Bind mount сопоставляет конкретный путь хоста с путём в контейнере и удобен в разработке для правки кода на лету, но зависит от структуры и прав на хосте.",
+    "example": "# named volume: database data survives docker rm\ndocker volume create pgdata\ndocker run -d --name db -v pgdata:/var/lib/postgresql/data \\\n  -e POSTGRES_PASSWORD postgres:16\n\n# bind mount: live code in development, read-only config\ndocker run -d --name dev -v \"$(pwd)/src\":/app/src \\\n  --mount type=bind,src=\"$(pwd)/nginx.conf\",dst=/etc/nginx/nginx.conf,readonly \\\n  nginx:1.27-alpine\n\ndocker volume ls\ndocker volume rm pgdata     # deletes the data permanently",
+    "explanation_en": "The named volume pgdata stores the Postgres files, so removing and recreating db keeps the data. -e POSTGRES_PASSWORD without a value takes it from the host environment, so no secret is written in the command. The bind mounts expose local source and a read-only config. Removing a volume erases its data.",
+    "explanation_ru": "Именованный том pgdata хранит файлы Postgres, поэтому удаление и повторное создание db сохраняет данные. -e POSTGRES_PASSWORD без значения берёт его из окружения хоста, поэтому секрет не пишется в команду. Bind mount открывают локальные исходники и конфигурацию только для чтения. Удаление тома стирает его данные.",
+    "tips_en": "Say that data written to the container layer is lost on rm, and databases must use volumes. Mention tmpfs mounts as a third type for temporary in-memory data.",
+    "tips_ru": "Скажите, что данные, записанные в слой контейнера, теряются при rm, а базам данных нужны тома. Упомяните tmpfs-монтирование как третий тип для временных данных в памяти.",
+    "terms": [
+      {
+        "term": "Volume",
+        "type": "Docker storage (Хранилище Docker)",
+        "description": "Persistent data managed by Docker. (Постоянные данные, управляемые Docker.)"
+      },
+      {
+        "term": "Bind mount",
+        "type": "Docker storage (Хранилище Docker)",
+        "description": "Mounts a host path into a container. (Монтирует путь хоста в контейнер.)"
+      },
+      {
+        "term": "tmpfs",
+        "type": "Memory mount (Монтирование в памяти)",
+        "description": "Temporary storage kept only in RAM. (Временное хранилище, находящееся только в оперативной памяти.)"
+      }
+    ]
+  },
+  {
+    "category": "Docker",
+    "subcategory": "Хранение данных и сети",
+    "question": "How do Docker networks work and how do containers find each other by name?",
+    "translation": "Как работают сети Docker и как контейнеры находят друг друга по имени?",
+    "answer": "Containers on the same user-defined bridge network can reach each other by container name or service name, because Docker runs an embedded DNS server there. The default bridge network does not provide this name resolution. Inside a container, localhost means the container itself, so an app must connect to the database using its service name, not localhost.",
+    "answer_translation": "Контейнеры в одной пользовательской bridge-сети могут обращаться друг к другу по имени контейнера или сервиса, потому что там работает встроенный DNS-сервер Docker. В сети bridge по умолчанию такого разрешения имён нет. Внутри контейнера localhost означает сам контейнер, поэтому приложение должно подключаться к базе данных по имени сервиса, а не по localhost.",
+    "example": "docker network create appnet\ndocker run -d --name db --network appnet -e POSTGRES_PASSWORD postgres:16\ndocker run -d --name api --network appnet \\\n  -e DATABASE_HOST=db shop-api:1.0\n\ndocker run --rm --network appnet alpine nslookup db\ndocker network inspect appnet --format '{{range .Containers}}{{.Name}} {{end}}'",
+    "explanation_en": "Both containers join appnet, so api reaches Postgres as host db on port 5432 without publishing that port to the host. nslookup from a temporary container confirms that the name resolves. network inspect lists the members of the network.",
+    "explanation_ru": "Оба контейнера подключены к appnet, поэтому api обращается к Postgres как к хосту db на порту 5432 без публикации этого порта на хосте. nslookup из временного контейнера подтверждает, что имя разрешается. network inspect перечисляет участников сети.",
+    "tips_en": "The typical bug is DATABASE_HOST=localhost inside a container. Do not publish database ports to the host unless you need access from outside, and know the drivers bridge, host and none.",
+    "tips_ru": "Типичная ошибка — DATABASE_HOST=localhost внутри контейнера. Не публикуйте порты баз данных на хосте без необходимости внешнего доступа и знайте драйверы bridge, host и none.",
+    "terms": [
+      {
+        "term": "Bridge network",
+        "type": "Network driver (Сетевой драйвер)",
+        "description": "A private network connecting containers on one host. (Частная сеть, соединяющая контейнеры на одном хосте.)"
+      },
+      {
+        "term": "Embedded DNS",
+        "type": "Docker feature (Возможность Docker)",
+        "description": "Resolves container and service names on user networks. (Разрешает имена контейнеров и сервисов в пользовательских сетях.)"
+      },
+      {
+        "term": "localhost",
+        "type": "Network name (Сетевое имя)",
+        "description": "Inside a container it points to that container only. (Внутри контейнера указывает только на этот контейнер.)"
+      }
+    ]
+  },
+  {
+    "category": "Docker",
+    "subcategory": "Docker Compose",
+    "question": "What is Docker Compose and how do you organize a multi-container application?",
+    "translation": "Для чего нужен Docker Compose и как организовать многоконтейнерное приложение?",
+    "answer": "Docker Compose describes a multi-container application in one YAML file: services, their images or builds, ports, environment variables, volumes and networks. One command starts the whole stack. Compose creates a default network where services reach each other by service name, and depends_on with a healthcheck controls the startup order. It is mainly used for local development and simple deployments.",
+    "answer_translation": "Docker Compose описывает многоконтейнерное приложение в одном YAML-файле: сервисы, их образы или сборки, порты, переменные окружения, тома и сети. Одна команда запускает весь стек. Compose создаёт сеть по умолчанию, где сервисы обращаются друг к другу по имени, а depends_on с healthcheck управляет порядком запуска. Его в основном используют для локальной разработки и простых развёртываний.",
+    "example": "# compose.yaml\nservices:\n  api:\n    build: .\n    ports:\n      - \"8080:3000\"\n    environment:\n      DATABASE_URL: postgres://app:${DB_PASSWORD}@db:5432/shop\n    depends_on:\n      db:\n        condition: service_healthy\n  db:\n    image: postgres:16\n    environment:\n      POSTGRES_USER: app\n      POSTGRES_PASSWORD: ${DB_PASSWORD}\n      POSTGRES_DB: shop\n    volumes:\n      - pgdata:/var/lib/postgresql/data\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U app -d shop\"]\n      interval: 5s\n      retries: 5\nvolumes:\n  pgdata:\n\n# docker compose up -d --build\n# docker compose logs -f api\n# docker compose down        (add -v to delete volumes)",
+    "explanation_en": "The api service waits until db is healthy and connects using the service name db. The password comes from the DB_PASSWORD variable in a local .env file that Compose reads, so it is not written into the YAML. The named volume keeps the data, and down -v is the command that deletes it.",
+    "explanation_ru": "Сервис api ждёт, пока db станет healthy, и подключается по имени сервиса db. Пароль берётся из переменной DB_PASSWORD в локальном файле .env, который читает Compose, поэтому в YAML он не записан. Именованный том сохраняет данные, а down -v — команда, которая их удаляет.",
+    "tips_en": "Use docker compose, the current plugin, and mention that the version field is obsolete. Say that depends_on without a healthcheck only waits for the container to start, not for the database to be ready.",
+    "tips_ru": "Используйте docker compose — актуальный плагин, и упомяните, что поле version устарело. Скажите, что depends_on без healthcheck ждёт только запуска контейнера, а не готовности базы данных.",
+    "terms": [
+      {
+        "term": "Compose file",
+        "type": "Configuration file (Файл конфигурации)",
+        "description": "YAML that defines services, networks and volumes. (YAML, определяющий сервисы, сети и тома.)"
+      },
+      {
+        "term": "Service",
+        "type": "Compose element (Элемент Compose)",
+        "description": "A container definition managed by Compose. (Определение контейнера, которым управляет Compose.)"
+      },
+      {
+        "term": "healthcheck",
+        "type": "Container check (Проверка контейнера)",
+        "description": "A command that tells whether a service is ready. (Команда, которая показывает, готов ли сервис.)"
+      },
+      {
+        "term": "docker compose down",
+        "type": "Compose command (Команда Compose)",
+        "description": "Stops and removes the stack containers and networks. (Останавливает и удаляет контейнеры и сети стека.)"
+      }
+    ]
+  },
+  {
+    "category": "Docker",
+    "subcategory": "Сборка, безопасность и эксплуатация",
+    "question": "What are multi-stage builds and how do you reduce image size?",
+    "translation": "Что такое multi-stage builds и как уменьшить размер образа?",
+    "answer": "A multi-stage build uses several FROM instructions in one Dockerfile: early stages contain compilers and dev dependencies to build the app, and the final stage copies only the result with COPY --from. The final image has no build tools, so it is smaller and has a smaller attack surface. Small base images, a good .dockerignore and fewer layers help too.",
+    "answer_translation": "Multi-stage сборка использует несколько инструкций FROM в одном Dockerfile: ранние стадии содержат компиляторы и dev-зависимости для сборки приложения, а финальная стадия копирует только результат через COPY --from. В итоговом образе нет инструментов сборки, поэтому он меньше и имеет меньшую поверхность атаки. Также помогают небольшие базовые образы, хороший .dockerignore и меньшее число слоёв.",
+    "example": "FROM node:20-alpine AS build\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci\nCOPY . .\nRUN npm run build\n\nFROM nginx:1.27-alpine\nCOPY --from=build /app/dist /usr/share/nginx/html\nEXPOSE 80\n\n# docker build -t shop-web:1.0 .\n# docker images shop-web    # tens of MB instead of ~1 GB",
+    "explanation_en": "The build stage installs all packages and produces the static files in dist. The final stage starts from a clean nginx image and takes only dist, so Node.js and node_modules are not shipped. You can build a single stage with --target build for debugging.",
+    "explanation_ru": "Стадия build устанавливает все пакеты и создаёт статические файлы в dist. Финальная стадия начинается с чистого образа nginx и берёт только dist, поэтому Node.js и node_modules в образ не попадают. Для отладки можно собрать одну стадию через --target build.",
+    "tips_en": "Compare sizes in numbers when answering. Alpine images are small but use musl, which sometimes breaks native modules, and slim Debian images are a compromise. Mention BuildKit cache mounts for faster dependency installs.",
+    "tips_ru": "Сравнивайте размеры в числах. Образы Alpine маленькие, но используют musl, который иногда ломает нативные модули, а slim-образы Debian — компромисс. Упомяните кэш-монтирование BuildKit для ускорения установки зависимостей.",
+    "terms": [
+      {
+        "term": "Multi-stage build",
+        "type": "Build technique (Приём сборки)",
+        "description": "Uses several stages and keeps only the final one. (Использует несколько стадий и оставляет только финальную.)"
+      },
+      {
+        "term": "COPY --from",
+        "type": "Dockerfile option (Опция Dockerfile)",
+        "description": "Copies files from an earlier build stage. (Копирует файлы из предыдущей стадии сборки.)"
+      },
+      {
+        "term": "Attack surface",
+        "type": "Security concept (Понятие безопасности)",
+        "description": "The amount of code an attacker could exploit. (Объём кода, который может использовать злоумышленник.)"
+      }
+    ]
+  },
+  {
+    "category": "Docker",
+    "subcategory": "Сборка, безопасность и эксплуатация",
+    "question": "How do you secure containers: non-root user, secrets and resource limits?",
+    "translation": "Как обеспечить безопасность контейнеров: непривилегированный пользователь, секреты и ограничение ресурсов?",
+    "answer": "Run the process as a non-root user with USER, so a compromise gives less power. Never bake secrets into an image or a Dockerfile: pass them at runtime through files, Docker secrets or a secret manager, and use BuildKit secret mounts for build-time credentials. Limit memory and CPU, drop unneeded capabilities, use a read-only file system and pin image versions.",
+    "answer_translation": "Запускайте процесс от непривилегированного пользователя через USER, чтобы при взломе у атакующего было меньше возможностей. Никогда не вшивайте секреты в образ или Dockerfile: передавайте их во время выполнения через файлы, Docker secrets или менеджер секретов, а для учётных данных во время сборки используйте secret-монтирование BuildKit. Ограничивайте память и CPU, убирайте ненужные capabilities, используйте файловую систему только для чтения и фиксируйте версии образов.",
+    "example": "# Dockerfile\nFROM node:20-alpine\nWORKDIR /app\nCOPY --chown=node:node . .\nRUN --mount=type=secret,id=npmrc,target=/root/.npmrc npm ci --omit=dev\nUSER node\nCMD [\"node\", \"server.js\"]\n\n# build with a secret that never lands in a layer\n# docker build --secret id=npmrc,src=$HOME/.npmrc -t api:1.0 .\n\n# run with limits and a reduced privilege set\n# docker run -d --name api --memory 512m --cpus 1 \\\n#   --read-only --tmpfs /tmp --cap-drop ALL \\\n#   --security-opt no-new-privileges --env-file ./api.env api:1.0",
+    "explanation_en": "USER node runs the app without root, and the npmrc secret is mounted only during that RUN step, so it is not stored in the image. The run command limits memory and CPU, makes the file system read-only with a temporary /tmp, removes all capabilities and forbids gaining new privileges.",
+    "explanation_ru": "USER node запускает приложение без root, а секрет npmrc монтируется только на время этого шага RUN, поэтому в образе он не хранится. Команда run ограничивает память и CPU, делает файловую систему доступной только для чтения с временным /tmp, убирает все capabilities и запрещает получение новых привилегий.",
+    "tips_en": "Environment variables are convenient but visible in docker inspect, so mention secret files or a vault for sensitive values. Do not use --privileged or mount /var/run/docker.sock without a very good reason, since both give almost full control of the host. Scan images with a tool like Trivy.",
+    "tips_ru": "Переменные окружения удобны, но видны в docker inspect, поэтому для чувствительных значений упомяните файлы секретов или хранилище вроде vault. Не используйте --privileged и не монтируйте /var/run/docker.sock без веской причины, так как оба варианта дают почти полный контроль над хостом. Сканируйте образы инструментом вроде Trivy.",
+    "terms": [
+      {
+        "term": "Non-root user",
+        "type": "Security practice (Практика безопасности)",
+        "description": "Runs the process without administrator privileges. (Запускает процесс без прав администратора.)"
+      },
+      {
+        "term": "Docker secret",
+        "type": "Secret storage (Хранилище секретов)",
+        "description": "Delivers sensitive data to containers without baking it into images. (Доставляет чувствительные данные в контейнеры, не вшивая их в образы.)"
+      },
+      {
+        "term": "Capabilities",
+        "type": "Linux feature (Возможность Linux)",
+        "description": "Splits root power into smaller privileges. (Разделяет полномочия root на более мелкие привилегии.)"
+      },
+      {
+        "term": "--memory",
+        "type": "Resource limit (Ограничение ресурсов)",
+        "description": "Caps the memory a container may use. (Ограничивает память, которую может использовать контейнер.)"
+      }
+    ]
+  }
+]
